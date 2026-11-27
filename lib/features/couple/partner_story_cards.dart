@@ -221,13 +221,6 @@ class PartnerStoryCards extends ConsumerWidget {
           color: Colors.white,
           borderRadius: BorderRadius.circular(14),
           border: Border.all(color: AppTheme.borderLight),
-          boxShadow: [
-            BoxShadow(
-              color: Colors.black.withOpacity(0.02),
-              blurRadius: 6,
-              offset: const Offset(0, 2),
-            ),
-          ],
         ),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
@@ -734,24 +727,15 @@ class PartnerStoryCards extends ConsumerWidget {
       onTap: card.onTap,
       borderRadius: BorderRadius.circular(18),
       child: Container(
-        width: 165,
-        height: 190,
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
           color: Colors.white,
           borderRadius: BorderRadius.circular(18),
           border: Border.all(color: _border, width: 1.1),
-          boxShadow: [
-            BoxShadow(
-              color: _dark.withValues(alpha: 0.05),
-              blurRadius: 8,
-              offset: const Offset(0, 3),
-            ),
-          ],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.spaceBetween,
+          mainAxisSize: MainAxisSize.min,
           children: [
             // Top Row: Corner Badge Pill on top-left, matching icon on top-right
             Row(
@@ -815,16 +799,21 @@ class PartnerStoryCards extends ConsumerWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 8),
 
             // Bottom: Action Cue with Right Chevron
             Row(
               children: [
-                Text(
-                  card.actionLabel,
-                  style: TextStyle(
-                    fontSize: 11,
-                    fontWeight: FontWeight.w700,
-                    color: _deep,
+                Expanded(
+                  child: Text(
+                    card.actionLabel,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(
+                      fontSize: 11,
+                      fontWeight: FontWeight.w700,
+                      color: _deep,
+                    ),
                   ),
                 ),
                 const SizedBox(width: 4),
@@ -845,7 +834,9 @@ class PartnerStoryCards extends ConsumerWidget {
     final lockState = ref.watch(privacySyncProvider);
 
     // Her name from primary partner
-    final herName = couple.primaryPartner.name;
+    final herName = couple.primaryPartner.name.trim().isEmpty
+        ? 'Her'
+        : couple.primaryPartner.name.trim();
 
     // Check privacy-safe smart hint: Opted-in smart hint if active & shared
     final activeHint =
@@ -956,8 +947,8 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
             ),
             const SizedBox(height: 10),
           ],
-          SizedBox(
-            height: 190,
+          AspectRatio(
+            aspectRatio: 1.55,
             child: Row(
               children: [
                 SizedBox(
@@ -968,10 +959,7 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
                         : null,
                     tooltip: 'Previous card',
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 36,
-                      height: 40,
-                    ),
+                    constraints: const BoxConstraints.tightFor(width: 36),
                     icon: const Icon(Icons.arrow_back_ios_rounded, size: 16),
                     color: PartnerStoryCards._deep,
                     disabledColor: PartnerStoryCards._border,
@@ -996,10 +984,7 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
                         : null,
                     tooltip: 'Next card',
                     padding: EdgeInsets.zero,
-                    constraints: const BoxConstraints.tightFor(
-                      width: 36,
-                      height: 40,
-                    ),
+                    constraints: const BoxConstraints.tightFor(width: 36),
                     icon: const Icon(Icons.arrow_forward_ios_rounded, size: 16),
                     color: PartnerStoryCards._deep,
                     disabledColor: PartnerStoryCards._border,
