@@ -537,7 +537,11 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                   totalCount: visibleReminders.length,
                 ),
                 _gap,
-                const MoodStateInsightCard(),
+                const PartnerSupportInsightCard(),
+                _gap,
+                const ClinicalStageInsightCard(),
+                _gap,
+                const DoctorVisitQuestionsCard(),
                 _gap,
                 _TimelineQuizzesCard(
                   language: language,

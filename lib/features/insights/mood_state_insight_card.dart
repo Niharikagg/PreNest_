@@ -7,9 +7,16 @@ import '../../core/l10n/tts_service.dart';
 import '../profile/profile_provider.dart';
 import 'mood_state_insight_provider.dart';
 
-class MoodStateInsightCard extends ConsumerWidget {
-  const MoodStateInsightCard({super.key});
+class PartnerSupportInsightCard extends ConsumerStatefulWidget {
+  const PartnerSupportInsightCard({super.key});
 
+  @override
+  ConsumerState<PartnerSupportInsightCard> createState() =>
+      _PartnerSupportInsightCardState();
+}
+
+class _PartnerSupportInsightCardState
+    extends ConsumerState<PartnerSupportInsightCard> {
   static const Map<String, String> _moodEmojis = {
     'Calm': '😌',
     'Happy': '😊',
@@ -19,13 +26,13 @@ class MoodStateInsightCard extends ConsumerWidget {
     'Irritable': '⚡',
   };
 
+  bool _detailsExpanded = false;
+
   void _readAloudInsight(
-    WidgetRef ref,
     MoodStateInsight insight,
     bool isPartner,
     AppLanguage lang,
   ) {
-    final tts = ref.read(ttsServiceProvider);
     final buffer = StringBuffer();
 
     if (isPartner) {
@@ -47,11 +54,11 @@ class MoodStateInsightCard extends ConsumerWidget {
       }
     }
 
-    tts.speak(buffer.toString(), lang);
+    ref.read(ttsServiceProvider).speak(buffer.toString(), lang);
   }
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
+  Widget build(BuildContext context) {
     final insight = ref.watch(moodStateInsightProvider);
     final activeMood = ref.watch(activeMoodProvider);
     final currentLang = ref.watch(languageProvider);
@@ -60,8 +67,7 @@ class MoodStateInsightCard extends ConsumerWidget {
     final isPartner =
         activePartner.id == couple.secondaryPartner.id ||
         activePartner.role.toLowerCase() == 'him';
-
-    final stageColor = AppTheme.primaryTeal;
+    final otherName = couple.otherPartner.name.trim();
 
     return Card(
       elevation: 0,
@@ -71,60 +77,60 @@ class MoodStateInsightCard extends ConsumerWidget {
         side: const BorderSide(color: AppTheme.borderLight, width: 1.1),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(16.0),
+        padding: const EdgeInsets.all(12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            // Card Header: Title + TTS Audio Button
             Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Row(
-                  children: [
-                    Container(
-                      padding: const EdgeInsets.all(7),
-                      decoration: BoxDecoration(
-                        color: isPartner
-                            ? const Color(0xFFFEF3C7)
-                            : AppTheme.primaryTealLight,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Icon(
+                Container(
+                  padding: const EdgeInsets.all(7),
+                  decoration: BoxDecoration(
+                    color: isPartner
+                        ? const Color(0xFFFEF3C7)
+                        : AppTheme.primaryTealLight,
+                    borderRadius: BorderRadius.circular(10),
+                  ),
+                  child: Icon(
+                    isPartner
+                        ? Icons.favorite_rounded
+                        : Icons.psychology_outlined,
+                    size: 18,
+                    color: isPartner
+                        ? const Color(0xFFD97706)
+                        : AppTheme.primaryTeal,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
                         isPartner
-                            ? Icons.favorite_rounded
-                            : Icons.psychology_outlined,
-                        size: 18,
-                        color: isPartner
-                            ? const Color(0xFFD97706)
-                            : AppTheme.primaryTeal,
+                            ? 'Partner Support Insight'
+                            : 'Mood & State Insights',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 14.5,
+                          fontWeight: FontWeight.bold,
+                          color: AppTheme.textDark,
+                        ),
                       ),
-                    ),
-                    const SizedBox(width: 10),
-                    Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          isPartner
-                              ? 'Partner Support Insight'
-                              : 'Mood & State Insights',
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textDark,
-                          ),
+                      Text(
+                        isPartner
+                            ? 'Synthesized for ${otherName.isEmpty ? 'Partner' : otherName} • Private chats protected'
+                            : 'Source-linked non-diagnostic guidance',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(
+                          fontSize: 11,
+                          color: AppTheme.textMuted,
                         ),
-                        Text(
-                          isPartner
-                              ? 'Synthesized for ${couple.otherPartner.name} • Private chats protected'
-                              : 'Source-linked non-diagnostic guidance',
-                          style: const TextStyle(
-                            fontSize: 11,
-                            color: AppTheme.textMuted,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ],
+                      ),
+                    ],
+                  ),
                 ),
                 IconButton(
                   icon: const Icon(
@@ -135,67 +141,13 @@ class MoodStateInsightCard extends ConsumerWidget {
                   tooltip: 'Read insight aloud',
                   visualDensity: VisualDensity.compact,
                   onPressed: () =>
-                      _readAloudInsight(ref, insight, isPartner, currentLang),
+                      _readAloudInsight(insight, isPartner, currentLang),
                 ),
               ],
             ),
-            const SizedBox(height: 14),
-
-            // If primary view (Her), show 1-Tap Mood Check-In chips
-            if (!isPartner) ...[
-              const Text(
-                'Quick Mood Check-In (Tap to refresh insight)',
-                style: TextStyle(
-                  fontSize: 11.5,
-                  fontWeight: FontWeight.w600,
-                  color: AppTheme.textMuted,
-                ),
-              ),
-              const SizedBox(height: 8),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                physics: const BouncingScrollPhysics(),
-                child: Row(
-                  children: kAvailableMoodCheckIns.map((mood) {
-                    final isSelected = activeMood == mood;
-                    final emoji = _moodEmojis[mood] ?? '✨';
-                    return Padding(
-                      padding: const EdgeInsets.only(right: 8.0),
-                      child: ChoiceChip(
-                        selected: isSelected,
-                        label: Text('$emoji $mood'),
-                        labelStyle: TextStyle(
-                          fontSize: 12,
-                          fontWeight: isSelected
-                              ? FontWeight.bold
-                              : FontWeight.w500,
-                          color: isSelected
-                              ? AppTheme.primaryTealDark
-                              : AppTheme.textDark,
-                        ),
-                        selectedColor: AppTheme.primaryTealLight,
-                        backgroundColor: const Color(0xFFF8FAFC),
-                        side: BorderSide(
-                          color: isSelected
-                              ? AppTheme.primaryTeal
-                              : AppTheme.borderLight,
-                        ),
-                        onSelected: (val) {
-                          if (val) {
-                            ref.read(activeMoodProvider.notifier).setMood(mood);
-                          }
-                        },
-                      ),
-                    );
-                  }).toList(),
-                ),
-              ),
-              const SizedBox(height: 12),
-            ],
-
-            // Current State Summary Banner
+            const SizedBox(height: 8),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: isPartner
                     ? const Color(0xFFFFFBEB)
@@ -224,6 +176,8 @@ class MoodStateInsightCard extends ConsumerWidget {
                       isPartner
                           ? insight.partnerStateSummary
                           : insight.stateSummary,
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
                       style: TextStyle(
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
@@ -236,200 +190,347 @@ class MoodStateInsightCard extends ConsumerWidget {
                 ],
               ),
             ),
-            const SizedBox(height: 12),
-
-            // If partner view: prominent actionable partner support cue
-            if (isPartner) ...[
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: AppTheme.borderLight),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: TextButton(
+                onPressed: () =>
+                    setState(() => _detailsExpanded = !_detailsExpanded),
+                style: TextButton.styleFrom(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  visualDensity: VisualDensity.compact,
                 ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Row(
-                      children: const [
-                        Icon(
-                          Icons.volunteer_activism_rounded,
-                          size: 14,
-                          color: Color(0xFFE11D48),
-                        ),
-                        SizedBox(width: 6),
-                        Text(
-                          'Empathetic Action Suggestion',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textDark,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 4),
-                    Text(
-                      insight.partnerSupportCue,
-                      style: const TextStyle(
-                        fontSize: 12.5,
-                        color: AppTheme.textDark,
-                        height: 1.35,
-                      ),
-                    ),
-                  ],
+                child: Text(
+                  _detailsExpanded ? 'Hide details' : 'View insight',
+                  style: const TextStyle(
+                    color: AppTheme.primaryTeal,
+                    fontWeight: FontWeight.w700,
+                  ),
                 ),
-              ),
-              const SizedBox(height: 12),
-            ],
-
-            // Source-Linked Professional Guidance
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderLight),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.menu_book_rounded,
-                        size: 14,
-                        color: AppTheme.primaryTeal,
-                      ),
-                      const SizedBox(width: 6),
-                      const Text(
-                        'Clinical Stage Insight',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textDark,
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 6,
-                          vertical: 2,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFDCFCE7),
-                          borderRadius: BorderRadius.circular(6),
-                        ),
-                        child: const Text(
-                          'Non-Diagnostic',
-                          style: TextStyle(
-                            fontSize: 9.5,
-                            fontWeight: FontWeight.bold,
-                            color: Color(0xFF15803D),
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    insight.professionalGuidance,
-                    style: const TextStyle(
-                      fontSize: 12.5,
-                      color: AppTheme.textDark,
-                      height: 1.4,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      const Icon(
-                        Icons.verified_rounded,
-                        size: 12,
-                        color: AppTheme.primaryTeal,
-                      ),
-                      const SizedBox(width: 4),
-                      Expanded(
-                        child: Text(
-                          'Source: ${insight.sourceAttribution}',
-                          style: const TextStyle(
-                            fontSize: 10.5,
-                            fontWeight: FontWeight.w500,
-                            color: AppTheme.textMuted,
-                          ),
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
               ),
             ),
-            const SizedBox(height: 12),
-
-            // Questions for Your Doctor (Shown on Her view or Partner view)
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(
-                color: const Color(0xFFF8FAFC),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: AppTheme.borderLight),
-              ),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: const [
-                      Icon(
-                        Icons.contact_support_outlined,
-                        size: 14,
-                        color: Color(0xFF0284C7),
-                      ),
-                      SizedBox(width: 6),
-                      Text(
-                        'Questions for Your Next Doctor Visit',
-                        style: TextStyle(
-                          fontSize: 11.5,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.textDark,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const SizedBox(height: 6),
-                  ...insight.doctorQuestions.map((q) {
-                    return Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 2.5),
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
+            AnimatedSize(
+              duration: const Duration(milliseconds: 200),
+              alignment: Alignment.topCenter,
+              child: _detailsExpanded
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        if (!isPartner) ...[
                           const Text(
-                            '• ',
+                            'Quick Mood Check-In (Tap to refresh insight)',
                             style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF0284C7),
+                              fontSize: 11.5,
+                              fontWeight: FontWeight.w600,
+                              color: AppTheme.textMuted,
                             ),
                           ),
-                          Expanded(
+                          const SizedBox(height: 6),
+                          SingleChildScrollView(
+                            scrollDirection: Axis.horizontal,
+                            physics: const BouncingScrollPhysics(),
+                            child: Row(
+                              children: kAvailableMoodCheckIns.map((mood) {
+                                final isSelected = activeMood == mood;
+                                final emoji = _moodEmojis[mood] ?? '✨';
+                                return Padding(
+                                  padding: const EdgeInsets.only(right: 8),
+                                  child: ChoiceChip(
+                                    selected: isSelected,
+                                    label: Text('$emoji $mood'),
+                                    labelStyle: TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: isSelected
+                                          ? FontWeight.bold
+                                          : FontWeight.w500,
+                                      color: isSelected
+                                          ? AppTheme.primaryTealDark
+                                          : AppTheme.textDark,
+                                    ),
+                                    selectedColor: AppTheme.primaryTealLight,
+                                    backgroundColor: const Color(0xFFF8FAFC),
+                                    side: BorderSide(
+                                      color: isSelected
+                                          ? AppTheme.primaryTeal
+                                          : AppTheme.borderLight,
+                                    ),
+                                    onSelected: (selected) {
+                                      if (selected) {
+                                        ref
+                                            .read(activeMoodProvider.notifier)
+                                            .setMood(mood);
+                                      }
+                                    },
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                          ),
+                          const SizedBox(height: 8),
+                        ],
+                        if (isPartner)
+                          _insightDetailBox(
+                            title: 'Empathetic Action Suggestion',
                             child: Text(
-                              q,
+                              insight.partnerSupportCue,
                               style: const TextStyle(
-                                fontSize: 12,
+                                fontSize: 12.5,
                                 color: AppTheme.textDark,
-                                height: 1.3,
+                                height: 1.35,
                               ),
                             ),
                           ),
-                        ],
-                      ),
-                    );
-                  }),
-                ],
-              ),
+                      ],
+                    )
+                  : const SizedBox.shrink(),
             ),
           ],
         ),
       ),
     );
   }
+}
+
+class ClinicalStageInsightCard extends ConsumerStatefulWidget {
+  const ClinicalStageInsightCard({super.key});
+
+  @override
+  ConsumerState<ClinicalStageInsightCard> createState() =>
+      _ClinicalStageInsightCardState();
+}
+
+class _ClinicalStageInsightCardState
+    extends ConsumerState<ClinicalStageInsightCard> {
+  bool _clinicalExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final insight = ref.watch(moodStateInsightProvider);
+
+    return _insightDetailBox(
+      title: 'Clinical Stage Insight',
+      trailing: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+        decoration: BoxDecoration(
+          color: const Color(0xFFDCFCE7),
+          borderRadius: BorderRadius.circular(6),
+        ),
+        child: const Text(
+          'Non-Diagnostic',
+          style: TextStyle(
+            fontSize: 9.5,
+            fontWeight: FontWeight.bold,
+            color: Color(0xFF15803D),
+          ),
+        ),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            insight.professionalGuidance,
+            maxLines: _clinicalExpanded ? null : 2,
+            overflow: _clinicalExpanded
+                ? TextOverflow.visible
+                : TextOverflow.ellipsis,
+            style: const TextStyle(
+              fontSize: 12.5,
+              color: AppTheme.textDark,
+              height: 1.4,
+            ),
+          ),
+          TextButton(
+            onPressed: () =>
+                setState(() => _clinicalExpanded = !_clinicalExpanded),
+            style: TextButton.styleFrom(
+              padding: const EdgeInsets.symmetric(horizontal: 2),
+              visualDensity: VisualDensity.compact,
+            ),
+            child: Text(_clinicalExpanded ? 'Read less' : 'Read more'),
+          ),
+          if (_clinicalExpanded)
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Icon(
+                  Icons.verified_rounded,
+                  size: 12,
+                  color: AppTheme.primaryTeal,
+                ),
+                const SizedBox(width: 4),
+                Expanded(
+                  child: Text(
+                    'Source: ${insight.sourceAttribution}',
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      fontWeight: FontWeight.w500,
+                      color: AppTheme.textMuted,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+        ],
+      ),
+    );
+  }
+}
+
+class DoctorVisitQuestionsCard extends ConsumerStatefulWidget {
+  const DoctorVisitQuestionsCard({super.key});
+
+  @override
+  ConsumerState<DoctorVisitQuestionsCard> createState() =>
+      _DoctorVisitQuestionsCardState();
+}
+
+class _DoctorVisitQuestionsCardState
+    extends ConsumerState<DoctorVisitQuestionsCard> {
+  bool _questionsExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final questions = ref.watch(moodStateInsightProvider).doctorQuestions;
+    final countLabel =
+        '${questions.length} ${questions.length == 1 ? 'question' : 'questions'}';
+
+    return Container(
+      decoration: BoxDecoration(
+        color: const Color(0xFFF8FAFC),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: AppTheme.borderLight),
+      ),
+      child: Column(
+        children: [
+          InkWell(
+            onTap: () =>
+                setState(() => _questionsExpanded = !_questionsExpanded),
+            borderRadius: BorderRadius.circular(12),
+            child: Padding(
+              padding: const EdgeInsets.all(10),
+              child: Row(
+                children: [
+                  const Icon(
+                    Icons.contact_support_outlined,
+                    size: 14,
+                    color: Color(0xFF0284C7),
+                  ),
+                  const SizedBox(width: 6),
+                  const Expanded(
+                    child: Text(
+                      'Questions for Your Next Doctor Visit',
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.bold,
+                        color: AppTheme.textDark,
+                      ),
+                    ),
+                  ),
+                  Text(
+                    countLabel,
+                    style: const TextStyle(
+                      fontSize: 10.5,
+                      color: AppTheme.textMuted,
+                    ),
+                  ),
+                  Icon(
+                    _questionsExpanded
+                        ? Icons.expand_less_rounded
+                        : Icons.expand_more_rounded,
+                    color: AppTheme.textMuted,
+                  ),
+                ],
+              ),
+            ),
+          ),
+          AnimatedSize(
+            duration: const Duration(milliseconds: 200),
+            alignment: Alignment.topCenter,
+            child: _questionsExpanded
+                ? Padding(
+                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: questions
+                          .map(
+                            (question) => Padding(
+                              padding: const EdgeInsets.symmetric(
+                                vertical: 2.5,
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Text(
+                                    '• ',
+                                    style: TextStyle(
+                                      fontSize: 13,
+                                      fontWeight: FontWeight.bold,
+                                      color: Color(0xFF0284C7),
+                                    ),
+                                  ),
+                                  Expanded(
+                                    child: Text(
+                                      question,
+                                      style: const TextStyle(
+                                        fontSize: 12,
+                                        color: AppTheme.textDark,
+                                        height: 1.3,
+                                      ),
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          )
+                          .toList(),
+                    ),
+                  )
+                : const SizedBox.shrink(),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+Widget _insightDetailBox({
+  required String title,
+  required Widget child,
+  Widget? trailing,
+}) {
+  return Container(
+    padding: const EdgeInsets.all(10),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(12),
+      border: Border.all(color: AppTheme.borderLight),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
+          children: [
+            const Icon(
+              Icons.menu_book_rounded,
+              size: 14,
+              color: AppTheme.primaryTeal,
+            ),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(
+                title,
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  fontWeight: FontWeight.bold,
+                  color: AppTheme.textDark,
+                ),
+              ),
+            ),
+            ?trailing,
+          ],
+        ),
+        const SizedBox(height: 6),
+        child,
+      ],
+    ),
+  );
 }
