@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../couple/couple_hints_provider.dart';
@@ -378,6 +379,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ThemeData theme,
   ) {
     final isUser = message.isUser;
+    final isError = message.isError;
     final timeStr = TimeOfDay.fromDateTime(message.timestamp).format(context);
 
     return Padding(
@@ -428,7 +430,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: isUser ? theme.colorScheme.primary : Colors.white,
+                color: isUser
+                    ? theme.colorScheme.primary
+                    : isError
+                    ? theme.colorScheme.errorContainer
+                    : Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
@@ -438,7 +444,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 border: isUser
                     ? null
                     : Border.all(
-                        color: theme.colorScheme.outlineVariant,
+                        color: isError
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.outlineVariant,
                         width: 1,
                       ),
                 boxShadow: isUser
@@ -458,17 +466,78 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ],
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Text(
-                message.text,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isUser ? Colors.white : const Color(0xFF0F172A),
-                  height: 1.45,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isUser || isError)
+                    Text(
+                      message.text,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: isUser
+                            ? Colors.white
+                            : theme.colorScheme.onErrorContainer,
+                        height: 1.45,
+                      ),
+                    )
+                  else
+                    MarkdownBody(
+                      data: message.text,
+                      softLineBreak: true,
+                      styleSheet: _assistantMarkdownStyle(theme),
+                    ),
+                  if (message.retryPrompt != null) ...[
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: ref.read(chatProvider).isLoading
+                          ? null
+                          : () => ref
+                                .read(chatProvider.notifier)
+                                .retryLastFailedMessage(),
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Retry'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onErrorContainer,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  MarkdownStyleSheet _assistantMarkdownStyle(ThemeData theme) {
+    final bodyStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(color: const Color(0xFF0F172A), height: 1.45);
+    final headingStyle = bodyStyle.copyWith(fontWeight: FontWeight.w700);
+    final headingPadding = const EdgeInsets.only(bottom: 4);
+
+    return MarkdownStyleSheet.fromTheme(theme).copyWith(
+      p: bodyStyle,
+      pPadding: const EdgeInsets.only(bottom: 8),
+      h1: headingStyle.copyWith(fontSize: (bodyStyle.fontSize ?? 14) + 2),
+      h1Padding: headingPadding,
+      h2: headingStyle.copyWith(fontSize: (bodyStyle.fontSize ?? 14) + 1),
+      h2Padding: headingPadding,
+      h3: headingStyle,
+      h3Padding: headingPadding,
+      h4: headingStyle,
+      h4Padding: headingPadding,
+      h5: headingStyle,
+      h5Padding: headingPadding,
+      h6: headingStyle,
+      h6Padding: headingPadding,
+      em: bodyStyle.copyWith(fontStyle: FontStyle.italic),
+      strong: headingStyle,
+      listBullet: bodyStyle,
+      listIndent: 20,
+      listBulletPadding: const EdgeInsets.only(right: 6),
+      blockSpacing: 6,
     );
   }
 
