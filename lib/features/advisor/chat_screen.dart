@@ -2,7 +2,6 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../profile/profile_provider.dart';
-import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
 import 'ai_provider.dart';
 
@@ -40,7 +39,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
   void _handleSubmitted() {
     final text = _textController.text.trim();
-    if (text.isEmpty) return;
+    if (text.isEmpty || ref.read(chatProvider).isLoading) return;
 
     _textController.clear();
     ref.read(chatProvider.notifier).sendMessage(text);
@@ -52,6 +51,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final chatState = ref.watch(chatProvider);
     final couple = ref.watch(coupleProvider);
     final stage = ref.watch(stageProvider);
+    final aiService = ref.watch(aiServiceProvider);
     final theme = Theme.of(context);
 
     // Scroll down when messages change or loading state toggles
@@ -94,13 +94,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
       body: SafeArea(
         child: Column(
           children: [
-            // Sleek & compact top disclaimer banner
             Container(
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
               decoration: BoxDecoration(
-                color:
-                    theme.colorScheme.surfaceContainerHighest.withOpacity(0.55),
+                color: theme.colorScheme.surfaceContainerHighest.withOpacity(
+                  0.55,
+                ),
                 border: Border(
                   bottom: BorderSide(
                     color: theme.colorScheme.outlineVariant,
@@ -115,14 +115,18 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
                       Icon(
-                        Icons.shield_outlined,
+                        aiService.isConfigured
+                            ? Icons.cloud_outlined
+                            : Icons.cloud_off_outlined,
                         size: 14,
                         color: theme.colorScheme.primary,
                       ),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(
-                          'Support & general info only — consult your doctor for medical advice.',
+                          aiService.isConfigured
+                              ? 'Gemini uses the internet. Support and general information only; consult your doctor for medical advice.'
+                              : 'Gemini is not configured. Run with --dart-define=GEMINI_API_KEY=YOUR_API_KEY.',
                           style: TextStyle(
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
@@ -222,8 +226,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                       ),
                       const SizedBox(width: 10),
                       IconButton.filled(
-                        onPressed:
-                            chatState.isLoading ? null : _handleSubmitted,
+                        onPressed: chatState.isLoading
+                            ? null
+                            : _handleSubmitted,
                         icon: const Icon(Icons.send_rounded, size: 20),
                         tooltip: 'Send message',
                         style: IconButton.styleFrom(
@@ -254,8 +259,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 6.0),
       child: Column(
-        crossAxisAlignment:
-            isUser ? CrossAxisAlignment.end : CrossAxisAlignment.start,
+        crossAxisAlignment: isUser
+            ? CrossAxisAlignment.end
+            : CrossAxisAlignment.start,
         children: [
           Row(
             mainAxisSize: MainAxisSize.min,
@@ -298,7 +304,11 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: isUser ? theme.colorScheme.primary : Colors.white,
+                color: isUser
+                    ? theme.colorScheme.primary
+                    : message.isError
+                    ? theme.colorScheme.errorContainer
+                    : Colors.white,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(16),
                   topRight: const Radius.circular(16),
@@ -327,20 +337,174 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                         ),
                       ],
               ),
-              padding: const EdgeInsets.symmetric(
-                horizontal: 16,
-                vertical: 12,
-              ),
-              child: Text(
-                message.text,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isUser ? Colors.white : const Color(0xFF0F172A),
-                  height: 1.45,
-                ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  _buildMessageContent(message, theme),
+                  if (message.retryPrompt != null) ...[
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: ref.read(chatProvider).isLoading
+                          ? null
+                          : () => ref
+                                .read(chatProvider.notifier)
+                                .retryLastFailedMessage(),
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Retry'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onErrorContainer,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildMessageContent(ChatMessage message, ThemeData theme) {
+    final textStyle = theme.textTheme.bodyMedium?.copyWith(
+      color: message.isUser
+          ? Colors.white
+          : message.isError
+          ? theme.colorScheme.onErrorContainer
+          : const Color(0xFF0F172A),
+      height: 1.45,
+    );
+    if (message.isUser || message.isError) {
+      return Text(message.text, style: textStyle);
+    }
+
+    final blocks = <Widget>[];
+    final lines = message.text.split('\n');
+    final codeLines = <String>[];
+    var inCodeBlock = false;
+    for (final line in lines) {
+      if (line.trimLeft().startsWith('```')) {
+        if (inCodeBlock) {
+          blocks.add(_buildCodeBlock(codeLines.join('\n'), theme));
+          codeLines.clear();
+        }
+        inCodeBlock = !inCodeBlock;
+        continue;
+      }
+      if (inCodeBlock) {
+        codeLines.add(line);
+        continue;
+      }
+      if (line.trim().isEmpty) continue;
+
+      final heading = RegExp(r'^(#{1,6})\s+(.+)$').firstMatch(line);
+      if (heading != null) {
+        final headingLevel = heading.group(1)!.length;
+        final headingScale = switch (headingLevel) {
+          1 => 1.3,
+          2 => 1.2,
+          3 => 1.1,
+          _ => 1.0,
+        };
+        blocks.add(
+          _buildInlineMarkdown(
+            heading.group(2)!,
+            textStyle?.copyWith(
+              fontSize: (textStyle.fontSize ?? 14) * headingScale,
+              fontWeight: FontWeight.bold,
+            ),
+          ),
+        );
+        continue;
+      }
+      final bullet = RegExp(r'^\s*[-*]\s+(.+)$').firstMatch(line);
+      final numbered = RegExp(r'^\s*(\d+[.)])\s+(.+)$').firstMatch(line);
+      final listItem = bullet?.group(1) ?? numbered?.group(2);
+      if (listItem != null) {
+        blocks.add(
+          Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(bullet != null ? '• ' : '${numbered!.group(1)} '),
+              Expanded(child: _buildInlineMarkdown(listItem, textStyle)),
+            ],
+          ),
+        );
+      } else {
+        blocks.add(_buildInlineMarkdown(line, textStyle));
+      }
+    }
+    if (inCodeBlock) {
+      blocks.add(_buildCodeBlock(codeLines.join('\n'), theme));
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var index = 0; index < blocks.length; index++) ...[
+          if (index > 0) const SizedBox(height: 4),
+          blocks[index],
+        ],
+      ],
+    );
+  }
+
+  Widget _buildInlineMarkdown(String text, TextStyle? style) {
+    final baseStyle = style ?? const TextStyle();
+    final pattern = RegExp(r'(\*\*.+?\*\*|__.+?__|`[^`]+`|\*[^*]+\*|_[^_]+_)');
+    final spans = <TextSpan>[];
+    var lastMatchEnd = 0;
+    for (final match in pattern.allMatches(text)) {
+      if (match.start > lastMatchEnd) {
+        spans.add(TextSpan(text: text.substring(lastMatchEnd, match.start)));
+      }
+      final token = match.group(0)!;
+      final isBold = token.startsWith('**') || token.startsWith('__');
+      final isCode = token.startsWith('`');
+      final delimiterLength = isBold ? 2 : 1;
+      final content = token.substring(
+        delimiterLength,
+        token.length - delimiterLength,
+      );
+      spans.add(
+        TextSpan(
+          text: content,
+          style: baseStyle.copyWith(
+            fontWeight: isBold ? FontWeight.bold : baseStyle.fontWeight,
+            fontStyle: !isBold && !isCode
+                ? FontStyle.italic
+                : baseStyle.fontStyle,
+            fontFamily: isCode ? 'monospace' : baseStyle.fontFamily,
+            backgroundColor: isCode
+                ? const Color(0xFFE2E8F0)
+                : baseStyle.backgroundColor,
+          ),
+        ),
+      );
+      lastMatchEnd = match.end;
+    }
+    if (lastMatchEnd < text.length) {
+      spans.add(TextSpan(text: text.substring(lastMatchEnd)));
+    }
+    return RichText(
+      text: TextSpan(style: baseStyle, children: spans),
+    );
+  }
+
+  Widget _buildCodeBlock(String code, ThemeData theme) {
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(8),
+      decoration: BoxDecoration(
+        color: theme.colorScheme.surfaceContainerHighest,
+        borderRadius: BorderRadius.circular(6),
+      ),
+      child: Text(
+        code,
+        style: theme.textTheme.bodySmall?.copyWith(fontFamily: 'monospace'),
       ),
     );
   }
@@ -383,8 +547,10 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 bottomLeft: Radius.circular(4),
                 bottomRight: Radius.circular(16),
               ),
-              border:
-                  Border.all(color: theme.colorScheme.outlineVariant, width: 1),
+              border: Border.all(
+                color: theme.colorScheme.outlineVariant,
+                width: 1,
+              ),
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(

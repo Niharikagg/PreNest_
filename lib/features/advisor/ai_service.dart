@@ -1,57 +1,203 @@
+import 'dart:async';
+import 'dart:io';
+
 import 'package:google_generative_ai/google_generative_ai.dart';
 
+typedef GeminiContentGenerator = Future<String?> Function(
+  List<Content> contents,
+);
+typedef InternetAvailabilityChecker = Future<bool> Function();
+
+enum AiServiceErrorKind {
+  missingApiKey,
+  offline,
+  timeout,
+  api,
+  emptyResponse,
+  request,
+}
+
+class AiServiceException implements Exception {
+  const AiServiceException(this.kind, this.message);
+
+  final AiServiceErrorKind kind;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class AiService {
-  static const String systemInstruction =
-      'You are PreNest, an empathetic, supportive companion for couples navigating preconception, pregnancy, and postpartum. You provide emotional support, suggest ways partners can help each other, and explain general concepts. You NEVER diagnose, prescribe, or give definitive medical advice. Always end medical-related answers by suggesting they consult their doctor.';
+  static const String modelName = 'gemini-3.8-flash';
+  static const Duration defaultRequestTimeout = Duration(seconds: 30);
+  static const Duration defaultConnectivityTimeout = Duration(seconds: 4);
+  static const String systemInstruction = '''
+You are PreNest, a warm, clear assistant for people preparing for pregnancy or
+navigating pregnancy and postpartum. Give a direct, natural answer in simple
+English or natural Hinglish, matching the user's language. Keep answers brief
+(usually 2-4 sentences); use a short list only when it improves clarity. Avoid
+repeating points already covered or adding routine disclaimers.
 
-  final String _apiKey;
-  GenerativeModel? _model;
+Explain general pregnancy preparation, lab terminology, reproductive health,
+healthy lifestyle information, and descriptive trends in user-provided report
+values. Never diagnose, claim a lab value proves a disease, prescribe medicines,
+recommend treatment, or advise starting or stopping medication. Do not present
+reference ranges as a diagnosis. Mention uncertainty and recommend discussing
+personal results, symptoms, or care decisions with a healthcare professional
+when relevant. For urgent or severe symptoms, advise prompt medical care.
 
-  AiService({String? apiKey})
-      : _apiKey = apiKey ?? const String.fromEnvironment('GEMINI_API_KEY') {
-    if (_apiKey.isNotEmpty) {
+Do not ask for or infer identifying personal information. Use only information
+the user includes in the conversation.
+''';
+
+  AiService({
+    String? apiKey,
+    GeminiContentGenerator? generateContent,
+    InternetAvailabilityChecker? connectivityChecker,
+    this.requestTimeout = defaultRequestTimeout,
+    this.connectivityTimeout = defaultConnectivityTimeout,
+  }) : _apiKey = (apiKey ?? const String.fromEnvironment('GEMINI_API_KEY'))
+           .trim(),
+       _generateContentOverride = generateContent,
+       _connectivityChecker = connectivityChecker ?? _canReachGemini {
+    if (isConfigured) {
       _model = GenerativeModel(
-        model: 'gemini-1.5-flash',
+        model: modelName,
         apiKey: _apiKey,
         systemInstruction: Content.system(systemInstruction),
       );
     }
   }
 
-  bool get isConfigured => _apiKey.isNotEmpty && _model != null;
+  final String _apiKey;
+  final GeminiContentGenerator? _generateContentOverride;
+  final InternetAvailabilityChecker _connectivityChecker;
+  final Duration requestTimeout;
+  final Duration connectivityTimeout;
+  GenerativeModel? _model;
 
-  Future<String> sendMessage(String prompt) async {
-    if (_apiKey.isEmpty || _model == null) {
-      // Simulate natural response latency in demo mode
-      await Future<void>.delayed(const Duration(milliseconds: 600));
-      return _generateDemoResponse(prompt);
+  bool get isConfigured => _apiKey.isNotEmpty;
+
+  Future<String> sendMessage(
+    String prompt, {
+    List<Content> history = const [],
+  }) async {
+    if (!isConfigured) {
+      throw const AiServiceException(
+        AiServiceErrorKind.missingApiKey,
+        'Gemini is not configured. Run PreNest with '
+        '--dart-define=GEMINI_API_KEY=YOUR_API_KEY.',
+      );
     }
 
+    final trimmedPrompt = prompt.trim();
+    if (trimmedPrompt.isEmpty) {
+      throw const AiServiceException(
+        AiServiceErrorKind.request,
+        'Enter a question before sending it.',
+      );
+    }
+
+    final bool hasInternet;
     try {
-      final response = await _model!.generateContent([Content.text(prompt)]);
-      final text = response.text;
-      if (text != null && text.trim().isNotEmpty) {
-        return text.trim();
+      hasInternet = await _connectivityChecker().timeout(connectivityTimeout);
+    } on SocketException {
+      throw _offlineException();
+    } on TimeoutException {
+      throw _offlineException();
+    }
+    if (!hasInternet) throw _offlineException();
+
+    final contents = <Content>[
+      ...history.where(
+        (content) => content.role == 'user' || content.role == 'model',
+      ),
+      Content.text(trimmedPrompt),
+    ];
+
+    try {
+      final responseText = await _generate(contents).timeout(requestTimeout);
+      if (responseText == null || responseText.trim().isEmpty) {
+        throw const AiServiceException(
+          AiServiceErrorKind.emptyResponse,
+          'Gemini returned an empty response. Please retry your question.',
+        );
       }
-      return _generateDemoResponse(prompt);
+      return responseText.trim();
+    } on AiServiceException {
+      rethrow;
+    } on TimeoutException {
+      throw const AiServiceException(
+        AiServiceErrorKind.timeout,
+        'Gemini took too long to respond. Check your connection and retry.',
+      );
+    } on SocketException {
+      throw _offlineException();
+    } on HttpException {
+      throw _offlineException();
+    } on GenerativeAIException catch (error) {
+      throw _apiException(error.message);
+    } on GenerativeAISdkException catch (error) {
+      throw _apiException(error.message);
     } catch (_) {
-      // Fall back gracefully on network or API failures
-      return _generateDemoResponse(prompt);
+      throw const AiServiceException(
+        AiServiceErrorKind.request,
+        'Something went wrong while contacting Gemini. Please try again.',
+      );
     }
   }
 
-  String _generateDemoResponse(String prompt) {
-    // Invisibly parsed context: [Context: Partner=<name/role>, Stage=<stage>]
-    final match = RegExp(r'\[Context:\s*Partner=([^,]+),\s*Stage=([^\]]+)\]')
-        .firstMatch(prompt);
-    final partner = match?.group(1)?.trim() ?? 'you and your partner';
-    final stage = match?.group(2)?.trim() ?? 'current';
+  Future<String?> _generate(List<Content> contents) {
+    final override = _generateContentOverride;
+    if (override != null) return override(contents);
+    return _model!.generateContent(contents).then((response) => response.text);
+  }
 
-    return "Thank you for reaching out! Navigating the $stage stage can bring up many thoughts, questions, and emotions for $partner.\n\n"
-        "Here are a few supportive thoughts:\n"
-        "• Take time to check in with each other daily, sharing both joys and worries without judgment.\n"
-        "• Small acts of support—like preparing a healthy snack, resting together, or reviewing checklist items—make a huge difference.\n"
-        "• Remember to take your journey one day at a time, practicing self-care and mutual patience.\n\n"
-        "PreNest is always here to offer emotional support and general info. Please remember: always consult your doctor or healthcare provider for any medical advice, symptoms, or medication questions.";
+  static Future<bool> _canReachGemini() async {
+    try {
+      final addresses = await InternetAddress.lookup(
+        'generativelanguage.googleapis.com',
+      ).timeout(defaultConnectivityTimeout);
+      return addresses.isNotEmpty;
+    } on SocketException {
+      return false;
+    } on TimeoutException {
+      return false;
+    }
+  }
+
+  static AiServiceException _offlineException() => const AiServiceException(
+    AiServiceErrorKind.offline,
+    'Could not connect to Gemini. Check your internet connection and try again.',
+  );
+
+  static AiServiceException _apiException(String details) {
+    final normalized = details.toLowerCase();
+    if (normalized.contains('503') ||
+        normalized.contains('service unavailable') ||
+        normalized.contains('temporarily unavailable')) {
+      return const AiServiceException(
+        AiServiceErrorKind.api,
+        'Gemini is temporarily unavailable. Please try again in a moment.',
+      );
+    }
+    if (normalized.contains('429') ||
+        normalized.contains('quota') ||
+        normalized.contains('rate limit')) {
+      return const AiServiceException(
+        AiServiceErrorKind.api,
+        'Gemini request quota or rate limit reached. Please try again later.',
+      );
+    }
+    if (normalized.contains('timeout') || normalized.contains('deadline')) {
+      return const AiServiceException(
+        AiServiceErrorKind.timeout,
+        'Gemini took too long to respond. Check your connection and try again.',
+      );
+    }
+    return const AiServiceException(
+      AiServiceErrorKind.api,
+      'Gemini could not complete that request. Please try again.',
+    );
   }
 }
