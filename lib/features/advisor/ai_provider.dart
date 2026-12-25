@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:google_generative_ai/google_generative_ai.dart';
 
 import '../couple/couple_hints_provider.dart';
 import '../onboarding/mode_selection_state.dart';
@@ -12,11 +13,15 @@ class ChatMessage {
   final String text;
   final bool isUser;
   final DateTime timestamp;
+  final bool isError;
+  final String? retryPrompt;
 
   const ChatMessage({
     required this.text,
     required this.isUser,
     required this.timestamp,
+    this.isError = false,
+    this.retryPrompt,
   });
 }
 
@@ -40,7 +45,10 @@ final aiServiceProvider = Provider<AiService>((ref) {
 });
 
 class ChatNotifier extends Notifier<ChatState> {
+  static const int _maximumHistoryMessages = 12;
+
   late final AiService _aiService;
+  int _requestGeneration = 0;
 
   @override
   ChatState build() {
@@ -61,6 +69,7 @@ class ChatNotifier extends Notifier<ChatState> {
     final trimmed = text.trim();
     if (trimmed.isEmpty || state.isLoading) return;
 
+    final previousMessages = state.messages;
     final userMessage = ChatMessage(
       text: trimmed,
       isUser: true,
@@ -73,7 +82,33 @@ class ChatNotifier extends Notifier<ChatState> {
       isLoading: true,
     );
 
-    // Read active context without showing prefix in the UI
+    await _generateReply(trimmed, _contextualPrompt(trimmed), previousMessages);
+  }
+
+  Future<void> retryLastFailedMessage() async {
+    if (state.isLoading) return;
+
+    final messages = state.messages;
+    final errorIndex = messages.lastIndexWhere(
+      (message) => message.isError && message.retryPrompt != null,
+    );
+    if (errorIndex < 1 || !messages[errorIndex - 1].isUser) return;
+
+    final failedMessage = messages[errorIndex];
+    final userMessage = messages[errorIndex - 1];
+    if (userMessage.text != failedMessage.retryPrompt) return;
+
+    final priorMessages = messages.take(errorIndex - 1).toList();
+    state = state.copyWith(isLoading: true);
+    await _generateReply(
+      failedMessage.retryPrompt!,
+      _contextualPrompt(failedMessage.retryPrompt!),
+      priorMessages,
+      retryErrorIndex: errorIndex,
+    );
+  }
+
+  String _contextualPrompt(String prompt) {
     final stage = ref.read(stageProvider);
     final couple = ref.read(coupleProvider);
     final modeState = ref.read(modeSelectionProvider);
@@ -90,35 +125,90 @@ class ChatNotifier extends Notifier<ChatState> {
 
     final contextPrefix =
         '[Context: Partner=${activePartner.name}/${activePartner.role}, OtherPartner=${otherPartner.name}/${otherPartner.role}, Mode=${activeMode.title}, Stage=${stage.displayName}, $hintContext]';
-    final invisiblePrompt = '$contextPrefix $trimmed';
+    return '$contextPrefix $prompt';
+  }
+
+  Future<void> _generateReply(
+    String userPrompt,
+    String contextualPrompt,
+    List<ChatMessage> previousMessages, {
+    int? retryErrorIndex,
+  }) async {
+    final requestGeneration = ++_requestGeneration;
 
     try {
-      final reply = await _aiService.sendMessage(invisiblePrompt);
-      final aiMessage = ChatMessage(
+      final reply = await _aiService.sendMessage(
+        contextualPrompt,
+        history: _toGeminiHistory(previousMessages),
+      );
+      if (requestGeneration != _requestGeneration) return;
+
+      final updatedMessages = [...state.messages];
+      final replyMessage = ChatMessage(
         text: reply,
         isUser: false,
         timestamp: DateTime.now(),
       );
-
-      state = state.copyWith(
-        messages: [...state.messages, aiMessage],
-        isLoading: false,
-      );
-    } catch (_) {
-      final fallbackMessage = ChatMessage(
-        text: "I'm here for you, but I had trouble processing that just now. Please try again in a moment. Always consult your doctor for medical advice or urgent concerns.",
-        isUser: false,
-        timestamp: DateTime.now(),
-      );
-
-      state = state.copyWith(
-        messages: [...state.messages, fallbackMessage],
-        isLoading: false,
+      if (retryErrorIndex == null) {
+        updatedMessages.add(replyMessage);
+      } else {
+        updatedMessages[retryErrorIndex] = replyMessage;
+      }
+      state = state.copyWith(messages: updatedMessages, isLoading: false);
+    } on AiServiceException catch (error) {
+      if (requestGeneration != _requestGeneration) return;
+      _showError(error.message, userPrompt, retryErrorIndex: retryErrorIndex);
+    } on Exception {
+      if (requestGeneration != _requestGeneration) return;
+      _showError(
+        'Something went wrong while contacting Gemini. Please try again.',
+        userPrompt,
+        retryErrorIndex: retryErrorIndex,
       );
     }
   }
 
+  void _showError(String message, String userPrompt, {int? retryErrorIndex}) {
+    final updatedMessages = [...state.messages];
+    final errorMessage = ChatMessage(
+      text: message,
+      isUser: false,
+      timestamp: DateTime.now(),
+      isError: true,
+      retryPrompt: userPrompt,
+    );
+    if (retryErrorIndex == null) {
+      updatedMessages.add(errorMessage);
+    } else {
+      updatedMessages[retryErrorIndex] = errorMessage;
+    }
+    state = state.copyWith(messages: updatedMessages, isLoading: false);
+  }
+
+  List<Content> _toGeminiHistory(List<ChatMessage> messages) {
+    final failedUserIndices = <int>{
+      for (final entry in messages.asMap().entries)
+        if (entry.value.isError && entry.value.retryPrompt != null)
+          entry.key - 1,
+    };
+    final conversation = <Content>[];
+    for (final entry in messages.asMap().entries.skip(1)) {
+      final message = entry.value;
+      if (message.isError || failedUserIndices.contains(entry.key)) continue;
+      conversation.add(
+        message.isUser
+            ? Content.text(message.text)
+            : Content.model([TextPart(message.text)]),
+      );
+    }
+    final historyStart = conversation.length > _maximumHistoryMessages
+        ? conversation.length - _maximumHistoryMessages
+        : 0;
+    return conversation.skip(historyStart).toList(growable: false);
+  }
+
   void clearChat() {
+    _requestGeneration++;
     state = ChatState(
       messages: [
         ChatMessage(

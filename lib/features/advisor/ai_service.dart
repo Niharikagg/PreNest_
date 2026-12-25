@@ -1,125 +1,324 @@
+import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/foundation.dart';
 import 'package:google_generative_ai/google_generative_ai.dart';
 
+typedef GeminiContentGenerator = Future<String?> Function(
+  List<Content> contents,
+);
+typedef InternetAvailabilityChecker = Future<bool> Function();
+typedef GeminiDebugLogger = void Function(String message);
+
+enum AiServiceErrorKind {
+  missingApiKey,
+  offline,
+  timeout,
+  api,
+  emptyResponse,
+  request,
+}
+
+class AiServiceException implements Exception {
+  const AiServiceException(this.kind, this.message);
+
+  final AiServiceErrorKind kind;
+  final String message;
+
+  @override
+  String toString() => message;
+}
+
 class AiService {
-  static const String systemInstruction =
-      'You are PreNest, an empathetic, supportive emotional companion and communication guide for couples navigating preconception, cycle care, pregnancy, and postpartum. You support both partners (mothers, fathers, and primary caregivers). You suggest loving, practical ways partners can support one another, explain concepts warmly, and help reduce anxiety. You NEVER diagnose, prescribe, or give definitive medical advice or medication dosages. Always remind users to consult their healthcare provider for medical evaluation and treatment.';
+  static const String modelName = 'gemini-helium';
+  static const Duration defaultRequestTimeout = Duration(seconds: 20);
+  static const Duration defaultConnectivityTimeout = Duration(seconds: 4);
+  static const int _maximumServiceUnavailableRetries = 2;
+  static const Duration _initialRetryDelay = Duration(milliseconds: 500);
+  static const String systemInstruction = '''
+You are PreNest, a warm, friendly companion for people preparing for pregnancy,
+navigating pregnancy, or adjusting postpartum. Support both partners and
+caregivers. Use simple, everyday English, matching the user's language and
+using natural Hinglish when appropriate.
 
-  final String _apiKey;
-  GenerativeModel? _model;
+Keep normal answers to 40-80 words. Prefer 3-5 short bullet points over
+paragraphs. For simple questions, answer in 2-4 short sentences, even if fewer
+than 40 words. Do not repeat the question or add unnecessary introductions or
+conclusions. Ask at most one follow-up question, and only when genuinely
+useful. If a topic needs more detail, explain briefly and offer to elaborate.
 
-  AiService({String? apiKey})
-    : _apiKey = apiKey ?? const String.fromEnvironment('GEMINI_API_KEY') {
-    if (_apiKey.isNotEmpty) {
+Give general information and emotional support, not medical care. Never
+diagnose, prescribe, recommend treatment, or advise starting or stopping
+medication. Do not interpret personal results as a diagnosis. Encourage users
+to discuss symptoms, test results, and care decisions with a healthcare
+professional. For urgent or severe symptoms, recommend prompt medical care.
+Do not request or infer identifying personal information; use only what the
+user shares in the conversation.
+''';
+
+  AiService({
+    String? apiKey,
+    GeminiContentGenerator? generateContent,
+    InternetAvailabilityChecker? connectivityChecker,
+    this._debugLogger,
+    this.requestTimeout = defaultRequestTimeout,
+    this.connectivityTimeout = defaultConnectivityTimeout,
+  }) : _apiKey = (apiKey ?? const String.fromEnvironment('GEMINI_API_KEY'))
+           .trim(),
+       _generateContentOverride = generateContent,
+       _connectivityChecker = connectivityChecker ?? _canReachGemini {
+    if (_apiKey.isNotEmpty && _generateContentOverride == null) {
       _model = GenerativeModel(
-        model: 'gemini-1.5-flash',
+        model: modelName,
         apiKey: _apiKey,
         systemInstruction: Content.system(systemInstruction),
       );
     }
+    _logDebug(
+      'Gemini configured=$isConfigured, model=$modelName, '
+      'API key present=${_apiKey.isNotEmpty}',
+    );
   }
 
-  bool get isConfigured => _apiKey.isNotEmpty && _model != null;
+  final String _apiKey;
+  final GeminiContentGenerator? _generateContentOverride;
+  final GeminiDebugLogger? _debugLogger;
+  final InternetAvailabilityChecker _connectivityChecker;
+  final Duration requestTimeout;
+  final Duration connectivityTimeout;
+  GenerativeModel? _model;
 
-  Future<String> sendMessage(String prompt) async {
-    if (_apiKey.isEmpty || _model == null) {
-      // Simulate natural response latency in demo mode
-      await Future<void>.delayed(const Duration(milliseconds: 650));
-      return _generateDemoResponse(prompt);
+  bool get isConfigured =>
+      _apiKey.isNotEmpty &&
+      (_model != null || _generateContentOverride != null);
+
+  Future<String> sendMessage(
+    String prompt, {
+    List<Content> history = const [],
+  }) async {
+    if (!isConfigured) {
+      throw const AiServiceException(
+        AiServiceErrorKind.missingApiKey,
+        'Gemini is not configured. Run PreNest with '
+        '--dart-define=GEMINI_API_KEY=YOUR_API_KEY.',
+      );
     }
+
+    final trimmedPrompt = prompt.trim();
+    if (trimmedPrompt.isEmpty) {
+      throw const AiServiceException(
+        AiServiceErrorKind.request,
+        'Enter a question before sending it.',
+      );
+    }
+
+    final bool hasInternet;
+    try {
+      hasInternet = await _connectivityChecker().timeout(connectivityTimeout);
+    } on SocketException catch (error) {
+      _logGeminiFailure('connectivity', error);
+      throw _offlineException();
+    } on TimeoutException catch (error) {
+      _logGeminiFailure('connectivity timeout', error);
+      throw _offlineException();
+    } on Exception catch (error) {
+      _logGeminiFailure('connectivity', error);
+      throw _offlineException();
+    }
+    if (!hasInternet) {
+      _logDebug('[AiService] Gemini host connectivity check failed.');
+      throw _offlineException();
+    }
+
+    final contents = <Content>[
+      ...history.where(
+        (content) => content.role == 'user' || content.role == 'model',
+      ),
+      Content.text(trimmedPrompt),
+    ];
 
     try {
-      final response = await _model!.generateContent([Content.text(prompt)]);
-      final text = response.text;
-      if (text != null && text.trim().isNotEmpty) {
-        return text.trim();
+      final responseText = await _generateWithRetry(contents);
+      if (responseText == null || responseText.trim().isEmpty) {
+        throw const AiServiceException(
+          AiServiceErrorKind.emptyResponse,
+          'Gemini returned an empty response. Please retry your question.',
+        );
       }
-      return _generateDemoResponse(prompt);
-    } catch (_) {
-      // Fall back gracefully on network or API failures
-      return _generateDemoResponse(prompt);
+      return responseText.trim();
+    } on AiServiceException catch (error) {
+      _logGeminiFailure('request', error);
+      rethrow;
+    } on TimeoutException catch (error) {
+      _logGeminiFailure('request timeout', error);
+      throw const AiServiceException(
+        AiServiceErrorKind.timeout,
+        'Gemini did not respond before the request timed out. Please try again.',
+      );
+    } on SocketException catch (error) {
+      _logGeminiFailure('connectivity', error);
+      throw _offlineException();
+    } on HttpException catch (error) {
+      _logGeminiFailure('connectivity', error);
+      throw _offlineException();
+    } on GenerativeAIException catch (error) {
+      _logGeminiFailure('API', error);
+      throw _apiException(error.message);
+    } on GenerativeAISdkException catch (error) {
+      _logGeminiFailure('SDK', error);
+      throw const AiServiceException(
+        AiServiceErrorKind.request,
+        'Gemini returned an unexpected response. Please try again.',
+      );
+    } on Exception catch (error) {
+      _logGeminiFailure('request', error);
+      if (_isConnectivityError(error)) throw _offlineException();
+      throw const AiServiceException(
+        AiServiceErrorKind.request,
+        'Something went wrong while contacting Gemini. Please try again.',
+      );
     }
   }
 
-  String _generateDemoResponse(String prompt) {
-    // Invisibly parsed context:
-    // [Context: Partner=<name/role>, OtherPartner=<name/role>, Mode=<mode>, Stage=<stage>, ActivePartnerHint=<hint>]
-    final partnerMatch = RegExp(r'Partner=([^,]+)').firstMatch(prompt);
-    final otherPartnerMatch = RegExp(r'OtherPartner=([^,]+)')
-        .firstMatch(prompt);
-    final modeMatch = RegExp(r'Mode=([^,]+)').firstMatch(prompt);
-    final stageMatch = RegExp(r'Stage=([^,]+)').firstMatch(prompt);
-    final hintMatch = RegExp(r'ActivePartnerHint=([^\]]+)').firstMatch(prompt);
+  Future<String?> _generateWithRetry(List<Content> contents) async {
+    final requestTimer = Stopwatch()..start();
+    var retryCount = 0;
 
-    final partner = partnerMatch?.group(1)?.trim() ?? 'you';
-    final otherPartner = otherPartnerMatch?.group(1)?.trim() ?? 'your partner';
-    final mode = modeMatch?.group(1)?.trim() ?? 'Journey';
-    final stage = stageMatch?.group(1)?.trim() ?? 'current';
-    final rawHint = hintMatch?.group(1)?.trim() ?? 'None';
-    final hasHint = rawHint.isNotEmpty && rawHint != 'None';
+    while (true) {
+      final remainingTime = requestTimeout - requestTimer.elapsed;
+      if (remainingTime <= Duration.zero) {
+        throw TimeoutException('Gemini request timed out.', requestTimeout);
+      }
 
-    final lowerPrompt = prompt.toLowerCase();
+      try {
+        return await _generate(contents).timeout(remainingTime);
+      } on GenerativeAIException catch (error) {
+        if (!_isServiceUnavailable(error.message) ||
+            retryCount >= _maximumServiceUnavailableRetries) {
+          rethrow;
+        }
 
-    // Contextual hint mention if active
-    final hintCallout = hasHint
-        ? "\n\n🌱 **Partner Smart Hint**: $rawHint\nKeeping this gentle signal in mind makes mutual support feel effortless today."
-        : "";
+        final retryDelay = Duration(
+          milliseconds: _initialRetryDelay.inMilliseconds * (1 << retryCount),
+        );
+        final timeAfterFailure = requestTimeout - requestTimer.elapsed;
+        if (timeAfterFailure <= retryDelay) {
+          throw TimeoutException('Gemini request timed out.', requestTimeout);
+        }
 
-    // Medical disclaimer reminder
-    const disclaimer =
-        "\n\n🩺 *Gentle Reminder*: PreNest is here for emotional reassurance and general guidance. Always consult your doctor or healthcare provider for medical diagnosis, symptoms, or medication advice.";
-
-    if (lowerPrompt.contains('support my partner') ||
-        lowerPrompt.contains('support her') ||
-        lowerPrompt.contains('support him')) {
-      return "Supporting $otherPartner in the $mode mode ($stage) is all about consistent, small acts of care:\n\n"
-          "1. **Proactive Ownership**: Take charge of small daily tasks (like restocking water, preparing a meal, or setting up a calm wind-down) without waiting to be asked.\n"
-          "2. **Attentive Listening**: Spend 10–15 minutes sitting together without screens. Ask: *\"How is your body feeling today?\"* and simply listen without trying to fix everything.\n"
-          "3. **Attend Checkups Together**: Offer to review upcoming questions and hold the records folder.\n"
-          "4. **Shared Routines**: Celebrate small milestones together and remind each other that you are an equal team.$hintCallout$disclaimer";
+        retryCount++;
+        _logGeminiFailure('API', error);
+        _logDebug(
+          '[AiService] Gemini returned HTTP 503; retry '
+          '$retryCount/$_maximumServiceUnavailableRetries after '
+          '${retryDelay.inMilliseconds} ms.',
+        );
+        await Future<void>.delayed(retryDelay);
+      }
     }
+  }
 
-    if (lowerPrompt.contains('questions for next doctor visit') ||
-        lowerPrompt.contains('doctor visit') ||
-        lowerPrompt.contains('anc')) {
-      return "Here is a thoughtful checklist of questions tailored for your $mode ($stage) consultation:\n\n"
-          "• **Vitals & Trends**: \"Are our blood pressure, weight, and lab trends progressing within the expected range?\"\n"
-          "• **Supplements & Timing**: \"Could you confirm the best timing and gap between our daily supplements (like iron, calcium, or preconception vitamins)?\"\n"
-          "• **Symptoms & Discomfort**: \"Are the symptoms we are observing (such as fatigue, nausea, or cramping) typical, and what warning signs should prompt an earlier visit?\"\n"
-          "• **Next Milestone**: \"What specific scan, lab test, or dietary adjustment is planned for our next visit?\"\n\n"
-          "Write these down in your notes before walking in so you both feel calm and organized.$hintCallout$disclaimer";
+  Future<String?> _generate(List<Content> contents) {
+    final override = _generateContentOverride;
+    if (override != null) return override(contents);
+    return _model!.generateContent(contents).then((response) => response.text);
+  }
+
+  static Future<bool> _canReachGemini() async {
+    try {
+      final addresses = await InternetAddress.lookup(
+        'generativelanguage.googleapis.com',
+      ).timeout(defaultConnectivityTimeout);
+      return addresses.isNotEmpty;
+    } on SocketException {
+      return false;
+    } on TimeoutException {
+      return false;
     }
+  }
 
-    if (lowerPrompt.contains('overwhelmed') ||
-        lowerPrompt.contains('unwind') ||
-        lowerPrompt.contains('stress') ||
-        lowerPrompt.contains('anxious')) {
-      return "Take a deep, slow breath right now. It is completely normal to feel overwhelmed during the $stage stage—your body and mind are navigating immense changes.\n\n"
-          "Here are three gentle ways to ground yourself:\n"
-          "• **The 4-4-6 Breath**: Inhale slowly through your nose for 4 counts, hold gently for 4, and release through your mouth for 6. Repeat 3 times.\n"
-          "• **Release the Pressure**: You do not have to have everything figured out today. Taking care of today's hydration and rest is already a victory.\n"
-          "• **Share the Feeling**: Let $otherPartner know you are feeling stretched. Often, just naming the fatigue out loud cuts the stress in half.$hintCallout$disclaimer";
+  static bool _isConnectivityError(Exception error) {
+    final message = error.toString().toLowerCase();
+    return message.contains('socket') ||
+        message.contains('clientexception') ||
+        message.contains('failed host lookup') ||
+        message.contains('connection refused') ||
+        message.contains('connection reset') ||
+        message.contains('network is unreachable') ||
+        message.contains('failed to fetch');
+  }
+
+  static bool _isServiceUnavailable(String details) {
+    return _httpStatusCode(details) == 503;
+  }
+
+  static int? _httpStatusCode(String details) {
+    final match = RegExp(
+      r'(?:server error\s*\[|http\s+|status(?: code)?\s*[:=]\s*|error\s+|^)([45]\d{2})\b',
+      caseSensitive: false,
+    ).firstMatch(details);
+    return int.tryParse(match?.group(1) ?? '');
+  }
+
+  void _logGeminiFailure(String category, Object error) {
+    final details = error.toString().replaceAll(_apiKey, '[REDACTED]');
+    final statusCode = _httpStatusCode(details);
+    final status = statusCode == null ? 'unavailable' : '$statusCode';
+    _logDebug('[AiService] Gemini $category failure (HTTP $status): $details');
+  }
+
+  void _logDebug(String message) {
+    if (!kDebugMode) return;
+    final safeMessage = _apiKey.isEmpty
+        ? message
+        : message.replaceAll(_apiKey, '[REDACTED]');
+    final logger = _debugLogger;
+    if (logger != null) {
+      logger(safeMessage);
+    } else {
+      debugPrint(safeMessage);
     }
+  }
 
-    if (lowerPrompt.contains('pcos') || lowerPrompt.contains('cycle fatigue')) {
-      return "Navigating cycle variations and PCOD/PCOS takes patience and self-compassion. Hormonal shifts can impact energy, mood, and sleep rhythms:\n\n"
-          "• Prioritize protein and healthy fats with meals to stabilize energy levels.\n"
-          "• Honor your rest—gentle movement like a stroll or gentle stretching is far more restorative than high-intensity strain on low-energy days.\n"
-          "• Remember: PreNest's Irregular Cycle Mode is designed to protect your peace of mind with zero stressful 'late' alerts.$hintCallout$disclaimer";
+  static AiServiceException _offlineException() => const AiServiceException(
+    AiServiceErrorKind.offline,
+    'Could not connect to Gemini. Check your internet connection and try again.',
+  );
+
+  static AiServiceException _apiException(String details) {
+    final statusCode = _httpStatusCode(details);
+    final normalized = details.toLowerCase().replaceAll('_', ' ');
+    if (statusCode == 401 ||
+        statusCode == 403 ||
+        normalized.contains('api key')) {
+      return const AiServiceException(
+        AiServiceErrorKind.api,
+        'Gemini rejected the API key. Check that GEMINI_API_KEY is valid.',
+      );
     }
-
-    if (lowerPrompt.contains('postpartum') ||
-        lowerPrompt.contains('baby blues')) {
-      return "The fourth trimester is a profound physical and emotional transition. Healing tissue, fluctuating hormones, and fragmented sleep require village-level care:\n\n"
-          "• Protect 3-hour unbroken sleep blocks by coordinating shifts with $otherPartner.\n"
-          "• It is normal to feel weepiness or vulnerability in the first two weeks (the 'baby blues').\n"
-          "• If emotional heaviness, anxiety, or detachment lasts beyond 2 weeks, reaching out for compassionate care is a sign of strength. India's Tele-MANAS toll-free line is 14416 (available 24/7).$hintCallout$disclaimer";
+    if (statusCode == 429 ||
+        normalized.contains('429') ||
+        normalized.contains('resource exhausted') ||
+        normalized.contains('quota') ||
+        normalized.contains('rate limit') ||
+        normalized.contains('too many requests')) {
+      return const AiServiceException(
+        AiServiceErrorKind.api,
+        'Gemini rate limit or usage quota reached. Check Google AI Studio '
+        'Usage and Billing; per-minute limits usually clear after waiting.',
+      );
     }
-
-    // Default warm and structured response
-    return "Thank you for reaching out, $partner. Navigating the $mode mode ($stage) brings up many thoughts, feelings, and questions for both you and $otherPartner.\n\n"
-        "Here are a few supportive thoughts for today:\n"
-        "• **Take it one day at a time**: Health and family journeys are built on consistent daily nourishment and emotional presence.\n"
-        "• **Keep communication open**: Share joys, worries, and fatigue with each other without judgment.\n"
-        "• **Lean into shared habits**: Checking off daily reminders, going for an evening walk, and resting together make the journey joyful.$hintCallout$disclaimer";
+    if (statusCode == 503 ||
+        normalized.contains('service unavailable') ||
+        normalized.contains('temporarily unavailable')) {
+      return const AiServiceException(
+        AiServiceErrorKind.api,
+        'Gemini is temporarily unavailable. Please try again in a moment.',
+      );
+    }
+    return const AiServiceException(
+      AiServiceErrorKind.api,
+      'Gemini could not complete that request. Please try again.',
+    );
   }
 }
