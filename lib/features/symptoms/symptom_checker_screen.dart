@@ -6,7 +6,9 @@ import '../../app/theme.dart';
 import '../../core/l10n/app_l10n.dart';
 import '../../core/l10n/tts_service.dart';
 import '../stage/stage.dart';
+import '../summary/doctor_summary_provider.dart';
 import 'symptom_checker_provider.dart';
+import 'symptom_daily_log_section.dart';
 
 class SymptomCheckerScreen extends ConsumerWidget {
   const SymptomCheckerScreen({super.key});
@@ -48,352 +50,386 @@ class SymptomCheckerScreen extends ConsumerWidget {
     final commonItems = state.commonDiscomforts;
     final redFlagItems = state.redFlags;
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFF8FA),
-      appBar: AppBar(
-        title: Text(AppStrings.t('Symptom Checker', currentLang)),
+    return DefaultTabController(
+      length: 2,
+      child: Scaffold(
         backgroundColor: const Color(0xFFFFF8FA),
-        elevation: 0,
-        foregroundColor: AppTheme.textDark,
-        surfaceTintColor: Colors.transparent,
-        actions: [
-          if (selected != null)
-            IconButton(
-              icon: const Icon(Icons.volume_up_outlined),
-              tooltip: 'Read guidance aloud',
-              onPressed: () => _readAloudSymptom(ref, selected, currentLang),
-            ),
-        ],
-      ),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                // Top Clinical Safety Disclaimer
-                Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1F2),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(
-                      color: const Color(0xFFFECDD3),
-                      width: 1,
-                    ),
-                  ),
-                  child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      const Icon(
-                        Icons.shield_outlined,
-                        color: Color(0xFFBE123C),
-                        size: 18,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: const [
-                            Text(
-                              'Informational Guide Only — Not Diagnostic',
-                              style: TextStyle(
-                                fontSize: 12.5,
-                                fontWeight: FontWeight.bold,
-                                color: Color(0xFF991B1B),
-                              ),
-                            ),
-                            SizedBox(height: 2),
-                            Text(
-                              'PreNest does not diagnose, prescribe, or provide medicine dosing. '
-                              'Always consult your obstetrician or doctor for medical concerns. '
-                              'In an emergency, call 108 immediately.',
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: Color(0xFF7F1D1D),
-                                height: 1.35,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-                const SizedBox(height: 14),
-
-                // Stage Filter Segmented Selector
-                SingleChildScrollView(
-                  scrollDirection: Axis.horizontal,
-                  physics: const BouncingScrollPhysics(),
-                  child: Row(
-                    children: PregnancyStage.values.map((stage) {
-                      final isSelected = activeStage == stage;
-                      String label;
-                      switch (stage) {
-                        case PregnancyStage.trying:
-                          label = 'Period & PCOS';
-                          break;
-                        case PregnancyStage.plan:
-                          label = 'Planning';
-                          break;
-                        case PregnancyStage.pregnancy:
-                          label = 'Pregnant';
-                          break;
-                        case PregnancyStage.postpartum:
-                          label = 'Postpartum';
-                          break;
-                      }
-
-                      return Padding(
-                        padding: const EdgeInsets.only(right: 8.0),
-                        child: ChoiceChip(
-                          selected: isSelected,
-                          label: Text(label),
-                          labelStyle: TextStyle(
-                            fontSize: 12,
-                            fontWeight: isSelected
-                                ? FontWeight.bold
-                                : FontWeight.w500,
-                            color: isSelected
-                                ? AppTheme.primaryTealDark
-                                : AppTheme.textDark,
-                          ),
-                          selectedColor: AppTheme.primaryTealLight,
-                          backgroundColor: Colors.white,
-                          side: BorderSide(
-                            color: isSelected
-                                ? AppTheme.primaryTeal
-                                : AppTheme.borderLight,
-                          ),
-                          onSelected: (val) {
-                            if (val) {
-                              ref
-                                  .read(symptomCheckerProvider.notifier)
-                                  .setStage(stage);
-                            }
-                          },
-                        ),
-                      );
-                    }).toList(),
-                  ),
-                ),
-                const SizedBox(height: 16),
-
-                // Group 1: Common Stage Discomforts Header
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.primaryTeal,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Common Stage Discomforts',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textDark,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: AppTheme.primaryTealLight,
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        '${commonItems.length} items',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.primaryTealDark,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Group 1 Chips
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: commonItems.map((item) {
-                    final isSelected = selected?.id == item.id;
-                    return InkWell(
-                      onTap: () {
-                        ref
-                            .read(symptomCheckerProvider.notifier)
-                            .selectSymptom(item.id);
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? AppTheme.primaryTealLight
-                              : Colors.white,
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isSelected
-                                ? AppTheme.primaryTeal
-                                : AppTheme.borderLight,
-                            width: isSelected ? 1.5 : 1.0,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              item.icon,
-                              size: 16,
-                              color: isSelected
-                                  ? AppTheme.primaryTeal
-                                  : AppTheme.textMuted,
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              item.title,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.w500,
-                                color: isSelected
-                                    ? AppTheme.primaryTealDark
-                                    : AppTheme.textDark,
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 20),
-
-                // Group 2: Symptoms Needing Prompt Medical Review / Red Flags
-                Row(
-                  children: [
-                    Container(
-                      width: 8,
-                      height: 8,
-                      decoration: const BoxDecoration(
-                        color: AppTheme.errorRed,
-                        shape: BoxShape.circle,
-                      ),
-                    ),
-                    const SizedBox(width: 8),
-                    const Text(
-                      'Prompt Medical Review Needed (Red Flags)',
-                      style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.bold,
-                        color: AppTheme.textDark,
-                      ),
-                    ),
-                    const SizedBox(width: 6),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 6,
-                        vertical: 1.5,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFFEE2E2),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: Text(
-                        '${redFlagItems.length} critical',
-                        style: const TextStyle(
-                          fontSize: 10,
-                          fontWeight: FontWeight.bold,
-                          color: AppTheme.errorRed,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 8),
-
-                // Group 2 Chips (Pastel Coral/Rose)
-                Wrap(
-                  spacing: 8,
-                  runSpacing: 8,
-                  children: redFlagItems.map((item) {
-                    final isSelected = selected?.id == item.id;
-                    return InkWell(
-                      onTap: () {
-                        ref
-                            .read(symptomCheckerProvider.notifier)
-                            .selectSymptom(item.id);
-                      },
-                      borderRadius: BorderRadius.circular(14),
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: isSelected
-                              ? const Color(0xFFFFF0F4)
-                              : const Color(0xFFFFF1F2),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: isSelected
-                                ? const Color(0xFFE11D48)
-                                : const Color(0xFFFECDD3),
-                            width: isSelected ? 1.5 : 1.0,
-                          ),
-                        ),
-                        child: Row(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              item.icon,
-                              size: 16,
-                              color: const Color(0xFFE11D48),
-                            ),
-                            const SizedBox(width: 6),
-                            Text(
-                              item.title,
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: isSelected
-                                    ? FontWeight.bold
-                                    : FontWeight.w600,
-                                color: const Color(0xFF9F1239),
-                              ),
-                            ),
-                          ],
-                        ),
-                      ),
-                    );
-                  }).toList(),
-                ),
-                const SizedBox(height: 20),
-
-                // Detailed Selected Symptom Information Card
-                if (selected != null)
-                  _buildDetailCard(context, ref, selected, currentLang),
-
-                const SizedBox(height: 48),
+        appBar: AppBar(
+          title: Text(AppStrings.t('Symptom Checker', currentLang)),
+          backgroundColor: const Color(0xFFFFF8FA),
+          elevation: 0,
+          foregroundColor: AppTheme.textDark,
+          surfaceTintColor: Colors.transparent,
+          actions: [
+            if (selected != null)
+              IconButton(
+                icon: const Icon(Icons.volume_up_outlined),
+                tooltip: 'Read guidance aloud',
+                onPressed: () => _readAloudSymptom(ref, selected, currentLang),
+              ),
+          ],
+        ),
+        body: Column(
+          children: [
+            const TabBar(
+              tabs: [
+                Tab(text: 'Daily Log'),
+                Tab(text: 'Browse Guide'),
               ],
+              labelColor: AppTheme.primaryTealDark,
+              unselectedLabelColor: AppTheme.textMuted,
+              indicatorColor: AppTheme.primaryTeal,
             ),
-          ),
+            Expanded(
+              child: TabBarView(
+                children: [
+                  const SymptomDailyLogSection(),
+                  Center(
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 640),
+                      child: SingleChildScrollView(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 16,
+                          vertical: 12,
+                        ),
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            // Top Clinical Safety Disclaimer
+                            Container(
+                              padding: const EdgeInsets.all(12),
+                              decoration: BoxDecoration(
+                                color: const Color(0xFFFFF1F2),
+                                borderRadius: BorderRadius.circular(16),
+                                border: Border.all(
+                                  color: const Color(0xFFFECDD3),
+                                  width: 1,
+                                ),
+                              ),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  const Icon(
+                                    Icons.shield_outlined,
+                                    color: Color(0xFFBE123C),
+                                    size: 18,
+                                  ),
+                                  const SizedBox(width: 10),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: const [
+                                        Text(
+                                          'Informational Guide Only — Not Diagnostic',
+                                          style: TextStyle(
+                                            fontSize: 12.5,
+                                            fontWeight: FontWeight.bold,
+                                            color: Color(0xFF991B1B),
+                                          ),
+                                        ),
+                                        SizedBox(height: 2),
+                                        Text(
+                                          'PreNest does not diagnose, prescribe, or provide medicine dosing. '
+                                          'Always consult your obstetrician or doctor for medical concerns. '
+                                          'In an emergency, call 108 immediately.',
+                                          style: TextStyle(
+                                            fontSize: 11,
+                                            color: Color(0xFF7F1D1D),
+                                            height: 1.35,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                            const SizedBox(height: 14),
+
+                            // Stage Filter Segmented Selector
+                            SingleChildScrollView(
+                              scrollDirection: Axis.horizontal,
+                              physics: const BouncingScrollPhysics(),
+                              child: Row(
+                                children: PregnancyStage.values.map((stage) {
+                                  final isSelected = activeStage == stage;
+                                  String label;
+                                  switch (stage) {
+                                    case PregnancyStage.trying:
+                                      label = 'Period & PCOS';
+                                      break;
+                                    case PregnancyStage.plan:
+                                      label = 'Planning';
+                                      break;
+                                    case PregnancyStage.pregnancy:
+                                      label = 'Pregnant';
+                                      break;
+                                    case PregnancyStage.postpartum:
+                                      label = 'Postpartum';
+                                      break;
+                                  }
+
+                                  return Padding(
+                                    padding: const EdgeInsets.only(right: 8.0),
+                                    child: ChoiceChip(
+                                      selected: isSelected,
+                                      label: Text(label),
+                                      labelStyle: TextStyle(
+                                        fontSize: 12,
+                                        fontWeight: isSelected
+                                            ? FontWeight.bold
+                                            : FontWeight.w500,
+                                        color: isSelected
+                                            ? AppTheme.primaryTealDark
+                                            : AppTheme.textDark,
+                                      ),
+                                      selectedColor: AppTheme.primaryTealLight,
+                                      backgroundColor: Colors.white,
+                                      side: BorderSide(
+                                        color: isSelected
+                                            ? AppTheme.primaryTeal
+                                            : AppTheme.borderLight,
+                                      ),
+                                      onSelected: (val) {
+                                        if (val) {
+                                          ref
+                                              .read(
+                                                symptomCheckerProvider.notifier,
+                                              )
+                                              .setStage(stage);
+                                        }
+                                      },
+                                    ),
+                                  );
+                                }).toList(),
+                              ),
+                            ),
+                            const SizedBox(height: 16),
+
+                            // Group 1: Common Stage Discomforts Header
+                            Row(
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppTheme.primaryTeal,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  'Common Stage Discomforts',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textDark,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 1.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: AppTheme.primaryTealLight,
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    '${commonItems.length} items',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.primaryTealDark,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Group 1 Chips
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: commonItems.map((item) {
+                                final isSelected = selected?.id == item.id;
+                                return InkWell(
+                                  onTap: () {
+                                    ref
+                                        .read(symptomCheckerProvider.notifier)
+                                        .selectSymptom(item.id);
+                                  },
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? AppTheme.primaryTealLight
+                                          : Colors.white,
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? AppTheme.primaryTeal
+                                            : AppTheme.borderLight,
+                                        width: isSelected ? 1.5 : 1.0,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          item.icon,
+                                          size: 16,
+                                          color: isSelected
+                                              ? AppTheme.primaryTeal
+                                              : AppTheme.textMuted,
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          item.title,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.w500,
+                                            color: isSelected
+                                                ? AppTheme.primaryTealDark
+                                                : AppTheme.textDark,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 20),
+
+                            // Group 2: Symptoms Needing Prompt Medical Review / Red Flags
+                            Row(
+                              children: [
+                                Container(
+                                  width: 8,
+                                  height: 8,
+                                  decoration: const BoxDecoration(
+                                    color: AppTheme.errorRed,
+                                    shape: BoxShape.circle,
+                                  ),
+                                ),
+                                const SizedBox(width: 8),
+                                const Text(
+                                  'Prompt Medical Review Needed (Red Flags)',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: AppTheme.textDark,
+                                  ),
+                                ),
+                                const SizedBox(width: 6),
+                                Container(
+                                  padding: const EdgeInsets.symmetric(
+                                    horizontal: 6,
+                                    vertical: 1.5,
+                                  ),
+                                  decoration: BoxDecoration(
+                                    color: const Color(0xFFFEE2E2),
+                                    borderRadius: BorderRadius.circular(6),
+                                  ),
+                                  child: Text(
+                                    '${redFlagItems.length} critical',
+                                    style: const TextStyle(
+                                      fontSize: 10,
+                                      fontWeight: FontWeight.bold,
+                                      color: AppTheme.errorRed,
+                                    ),
+                                  ),
+                                ),
+                              ],
+                            ),
+                            const SizedBox(height: 8),
+
+                            // Group 2 Chips (Pastel Coral/Rose)
+                            Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: redFlagItems.map((item) {
+                                final isSelected = selected?.id == item.id;
+                                return InkWell(
+                                  onTap: () {
+                                    ref
+                                        .read(symptomCheckerProvider.notifier)
+                                        .selectSymptom(item.id);
+                                  },
+                                  borderRadius: BorderRadius.circular(14),
+                                  child: Container(
+                                    padding: const EdgeInsets.symmetric(
+                                      horizontal: 12,
+                                      vertical: 8,
+                                    ),
+                                    decoration: BoxDecoration(
+                                      color: isSelected
+                                          ? const Color(0xFFFFF0F4)
+                                          : const Color(0xFFFFF1F2),
+                                      borderRadius: BorderRadius.circular(14),
+                                      border: Border.all(
+                                        color: isSelected
+                                            ? const Color(0xFFE11D48)
+                                            : const Color(0xFFFECDD3),
+                                        width: isSelected ? 1.5 : 1.0,
+                                      ),
+                                    ),
+                                    child: Row(
+                                      mainAxisSize: MainAxisSize.min,
+                                      children: [
+                                        Icon(
+                                          item.icon,
+                                          size: 16,
+                                          color: const Color(0xFFE11D48),
+                                        ),
+                                        const SizedBox(width: 6),
+                                        Text(
+                                          item.title,
+                                          style: TextStyle(
+                                            fontSize: 12,
+                                            fontWeight: isSelected
+                                                ? FontWeight.bold
+                                                : FontWeight.w600,
+                                            color: const Color(0xFF9F1239),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                );
+                              }).toList(),
+                            ),
+                            const SizedBox(height: 20),
+
+                            // Detailed Selected Symptom Information Card
+                            if (selected != null)
+                              _buildDetailCard(
+                                context,
+                                ref,
+                                selected,
+                                currentLang,
+                              ),
+
+                            const SizedBox(height: 48),
+                          ],
+                        ),
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ],
         ),
       ),
     );
@@ -594,16 +630,36 @@ class SymptomCheckerScreen extends ConsumerWidget {
                             'Save Question',
                             style: TextStyle(fontSize: 12),
                           ),
-                          onPressed: () {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              SnackBar(
-                                content: Text(
-                                  'Added "${item.title}" to your urgent doctor question notes.',
-                                ),
-                                backgroundColor: AppTheme.errorRed,
-                                duration: const Duration(seconds: 3),
-                              ),
-                            );
+                          onPressed: () async {
+                            final question = item.doctorQuestions.isNotEmpty
+                                ? item.doctorQuestions.first
+                                : 'What should I know about ${item.title}?';
+                            try {
+                              await ref
+                                  .read(customDoctorQuestionsProvider.notifier)
+                                  .addQuestion('[From Symptoms] $question');
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  const SnackBar(
+                                    content: Text(
+                                      'Question saved to your Doctor Visit Summary.',
+                                    ),
+                                    duration: Duration(seconds: 3),
+                                  ),
+                                );
+                              }
+                            } catch (error) {
+                              if (context.mounted) {
+                                ScaffoldMessenger.of(context).showSnackBar(
+                                  SnackBar(
+                                    content: Text(
+                                      'Unable to save the question: $error',
+                                    ),
+                                    backgroundColor: AppTheme.errorRed,
+                                  ),
+                                );
+                              }
+                            }
                           },
                         ),
                       ],

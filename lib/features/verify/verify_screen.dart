@@ -4,6 +4,7 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image/image.dart' as img;
 import 'package:printing/printing.dart';
 import 'package:sqflite_sqlcipher/sqflite.dart' show DatabaseException;
 
@@ -19,6 +20,8 @@ import '../records/report_document_storage.dart';
 import '../records/records_provider.dart';
 import '../reports/extraction/normaliser.dart';
 import '../stage/stage_provider.dart';
+import 'lab_scan_questions.dart';
+import 'scan_confidence_gate.dart';
 import 'verify_controller.dart';
 
 class VerifyScreen extends ConsumerStatefulWidget {
@@ -37,7 +40,7 @@ class _FieldEditModel {
         text: original.testNameStd ?? original.testNameRaw,
       ),
       valueController = TextEditingController(
-        text: original.value?.toString() ?? '',
+        text: original.value == null ? '' : formatLabNumber(original.value!),
       ),
       unitController = TextEditingController(text: original.unit ?? '');
 
@@ -45,6 +48,30 @@ class _FieldEditModel {
   final TextEditingController nameController;
   final TextEditingController valueController;
   final TextEditingController unitController;
+
+  /// True after the printed unit was rewritten onto the prior/chart unit.
+  /// Keeps the row yellow until the user taps Confirm.
+  bool unitWasNormalized = false;
+  bool _suppressEdit = false;
+
+  void applyNormalization(double value, String unit) {
+    _suppressEdit = true;
+    valueController.text = formatLabNumber(value);
+    unitController.text = unit;
+    unitWasNormalized = true;
+    _suppressEdit = false;
+  }
+
+  void bind(VoidCallback onEdited) {
+    void listener() {
+      if (_suppressEdit) return;
+      onEdited();
+    }
+
+    nameController.addListener(listener);
+    valueController.addListener(listener);
+    unitController.addListener(listener);
+  }
 
   void dispose() {
     nameController.dispose();
@@ -60,13 +87,18 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
   final _trimesterController = TextEditingController();
   final _pregnancyWeekController = TextEditingController();
   final _contentScrollController = ScrollController();
+  final _extractedResultsHeadingKey = GlobalKey();
+  final _firstFlaggedUnverifiedKey = GlobalKey();
   List<_FieldEditModel> _editModels = [];
+  String? _firstFlaggedFieldId;
+  final Set<String> _confirmedFieldIds = {};
+  final Set<String> _dismissedFieldIds = {};
   bool _previewExpanded = false;
 
   @override
   void initState() {
     super.initState();
-    _updateEditModels(ref.read(verifyControllerProvider).fields);
+    unawaited(_updateEditModels(ref.read(verifyControllerProvider).fields));
     final document = widget.initialDocument;
     if (document != null) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -86,13 +118,28 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     await ref.read(verifyControllerProvider.notifier).loadDocument(selected);
   }
 
-  void _updateEditModels(List<ExtractedField> fields) {
+  Future<void> _updateEditModels(List<ExtractedField> fields) async {
     for (final model in _editModels) {
       model.dispose();
     }
+    _confirmedFieldIds.clear();
+    _dismissedFieldIds.clear();
     _editModels = fields
         .map((field) => _FieldEditModel(original: field))
         .toList();
+    final activePartner = ref.read(coupleProvider).activePartner;
+    final reports =
+        ref.read(reportsByPersonProvider(activePartner.id)).asData?.value ??
+        const <MedicalReport>[];
+    _applyUnitNormalization(reports);
+    _refreshFirstFlaggedField();
+    for (final model in _editModels) {
+      model.bind(() {
+        _confirmedFieldIds.remove(model.original.id);
+        _dismissedFieldIds.remove(model.original.id);
+        if (mounted) setState(() {});
+      });
+    }
 
     DateTime? extractedDate;
     String? extractedStage;
@@ -110,6 +157,109 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     _stageController.text = _formatStage(extractedStage ?? '');
     _trimesterController.text = extractedTrimester?.toString() ?? '';
     _pregnancyWeekController.text = extractedPregnancyWeek?.toString() ?? '';
+
+    final aliasStore = ref.read(nameAliasStoreProvider);
+    for (final model in _editModels) {
+      final raw = model.original.testNameRaw.trim();
+      if (raw.isNotEmpty &&
+          model.original.testNameStd == null &&
+          model.nameController.text.trim() == raw) {
+        final canonical = await aliasStore.readAlias(raw);
+        if (canonical != null && canonical.trim().isNotEmpty) {
+          model.nameController.text = canonical;
+        }
+      }
+    }
+    if (mounted) setState(() {});
+    if (fields.isNotEmpty) {
+      _scrollToReviewTarget();
+    }
+  }
+
+  List<MedicalReport> _savedReports() {
+    final personId = ref.read(coupleProvider).activePartner.id;
+    return ref.read(reportsByPersonProvider(personId)).asData?.value ??
+        const <MedicalReport>[];
+  }
+
+  ScanFieldAssessment _assessmentFor(
+    _FieldEditModel model, [
+    List<MedicalReport>? reports,
+  ]) {
+    return assessScanField(
+      field: model.original,
+      testName: model.nameController.text,
+      value: double.tryParse(model.valueController.text.trim()),
+      unit: model.unitController.text,
+      priorReports: reports ?? _savedReports(),
+      displayedUnitWasConverted: model.unitWasNormalized,
+    );
+  }
+
+  void _applyUnitNormalization(List<MedicalReport> reports) {
+    for (final model in _editModels) {
+      if (model.unitWasNormalized) continue;
+      final assessment = _assessmentFor(model, reports);
+      final normalized = assessment.normalizedValue;
+      final unit = assessment.normalizedUnit;
+      if (normalized == null || unit == null) continue;
+      model.applyNormalization(normalized, unit);
+    }
+  }
+
+  void _refreshFirstFlaggedField() {
+    _firstFlaggedFieldId = null;
+    for (final model in _editModels) {
+      if (_assessmentFor(model).tier == ScanFieldTier.yellow &&
+          !_confirmedFieldIds.contains(model.original.id) &&
+          !_dismissedFieldIds.contains(model.original.id)) {
+        _firstFlaggedFieldId = model.original.id;
+        return;
+      }
+    }
+  }
+
+  void _scrollToReviewTarget() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      final targetContext =
+          _firstFlaggedUnverifiedKey.currentContext ??
+          _extractedResultsHeadingKey.currentContext;
+      if (!mounted || targetContext == null) return;
+      unawaited(
+        Scrollable.ensureVisible(
+          targetContext,
+          alignment: 0.05,
+          duration: const Duration(milliseconds: 220),
+          curve: Curves.easeOut,
+        ),
+      );
+    });
+  }
+
+  bool _yellowNeedsConfirm(
+    _FieldEditModel model, [
+    List<MedicalReport>? reports,
+  ]) {
+    final assessment = _assessmentFor(model, reports);
+    return assessment.needsTap &&
+        !_confirmedFieldIds.contains(model.original.id) &&
+        !_dismissedFieldIds.contains(model.original.id);
+  }
+
+  void _confirmField(_FieldEditModel model) {
+    setState(() {
+      _dismissedFieldIds.remove(model.original.id);
+      _confirmedFieldIds.add(model.original.id);
+      _refreshFirstFlaggedField();
+    });
+  }
+
+  void _dismissField(_FieldEditModel model) {
+    setState(() {
+      _confirmedFieldIds.remove(model.original.id);
+      _dismissedFieldIds.add(model.original.id);
+      _refreshFirstFlaggedField();
+    });
   }
 
   @override
@@ -159,6 +309,21 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     if (reportDate == null) return;
 
     final activePartner = ref.read(coupleProvider).activePartner;
+    final List<MedicalReport> priorReports;
+    try {
+      priorReports = await ref.read(
+        reportsByPersonProvider(activePartner.id).future,
+      );
+    } on DatabaseException catch (error) {
+      if (!mounted) return;
+      _showMessage('Could not load saved report history: $error');
+      return;
+    }
+    if (!mounted) return;
+    _applyUnitNormalization(priorReports);
+    _refreshFirstFlaggedField();
+    setState(() {});
+    if (_firstFlaggedFieldId != null) _scrollToReviewTarget();
     final reportId = 'report_${DateTime.now().microsecondsSinceEpoch}';
     final reportStage = _stageValueForStorage(_stageController.text);
     final trimester = int.tryParse(_trimesterController.text.trim());
@@ -171,6 +336,14 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
 
     final results = <ReportTestResult>[];
     for (final model in _editModels) {
+      if (_assessmentFor(model, priorReports).tier == ScanFieldTier.gray ||
+          _dismissedFieldIds.contains(model.original.id)) {
+        continue;
+      }
+      if (_yellowNeedsConfirm(model, priorReports)) {
+        _showMessage('Confirm the flagged values before saving.');
+        return;
+      }
       final parsedValue = double.tryParse(model.valueController.text.trim());
       if (parsedValue == null) {
         _showMessage('Enter a valid number for every extracted result.');
@@ -258,6 +431,23 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     }
 
     if (!mounted) return;
+    final aliasStore = ref.read(nameAliasStoreProvider);
+    for (final model in _editModels) {
+      final originalStd =
+          model.original.testNameStd ?? model.original.testNameRaw;
+      final finalName = model.nameController.text.trim();
+      if (finalName.isNotEmpty && finalName != originalStd) {
+        unawaited(
+          aliasStore.saveAlias(
+            rawName: model.original.testNameRaw,
+            canonicalName: finalName,
+            personId: activePartner.id,
+            savedAt: reportDate,
+          ),
+        );
+      }
+    }
+
     final personName = activePartner.name.trim().isEmpty
         ? activePartner.role
         : activePartner.name.trim();
@@ -265,10 +455,23 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     if (stagingDirectory != null) {
       unawaited(_removeStagingDirectory(stagingDirectory));
     }
+    final scanQuestions = buildLabScanQuestions(
+      results: results,
+      priorReports: priorReports,
+    );
+    if (scanQuestions.isNotEmpty) {
+      ref.read(labScanQuestionsProvider.notifier).addQuestions(scanQuestions);
+    }
     ref.read(verifyControllerProvider.notifier).clearAfterSave();
+    final questionNote = scanQuestions.isEmpty
+        ? ''
+        : ' ${scanQuestions.length} doctor '
+              '${scanQuestions.length == 1 ? 'question' : 'questions'} '
+              'added from this scan.';
     _showMessage(
       'Report saved for $personName. ${results.length} verified '
-      '${results.length == 1 ? 'result' : 'results'} added.',
+      '${results.length == 1 ? 'result' : 'results'} added to the trend.'
+      '$questionNote',
     );
     final onReportSaved = widget.onReportSaved;
     if (onReportSaved != null) {
@@ -296,15 +499,72 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     ref.listen<VerifyState>(verifyControllerProvider, (previous, next) {
       if ((previous?.isLoading == true && !next.isLoading) ||
           previous?.fields != next.fields) {
-        setState(() => _updateEditModels(next.fields));
+        unawaited(_updateEditModels(next.fields));
       }
+    });
+    ref.listen(reportsByPersonProvider(activePartner.id), (previous, next) {
+      next.whenData((reports) {
+        final before = _editModels
+            .map((model) => model.unitWasNormalized)
+            .toList();
+        final previousFlaggedFieldId = _firstFlaggedFieldId;
+        _applyUnitNormalization(reports);
+        _refreshFirstFlaggedField();
+        final changed = _editModels.asMap().entries.any(
+          (entry) => entry.value.unitWasNormalized != before[entry.key],
+        );
+        final flaggedFieldChanged =
+            previousFlaggedFieldId != _firstFlaggedFieldId;
+        if ((changed || flaggedFieldChanged) && mounted) {
+          setState(() {});
+          _scrollToReviewTarget();
+        }
+      });
     });
 
     final hasReport =
         verifyState.selectedImagePath != null ||
         verifyState.selectedImageBytes != null;
+    final visibleModels = _editModels
+        .where((model) => _assessmentFor(model).tier != ScanFieldTier.gray)
+        .toList();
+    final savableModels = visibleModels
+        .where((model) => !_dismissedFieldIds.contains(model.original.id))
+        .toList();
+    final pendingYellow = savableModels.any(_yellowNeedsConfirm);
     final canConfirm =
-        verifyState.canSave && hasReport && _editModels.isNotEmpty;
+        verifyState.canSave &&
+        hasReport &&
+        savableModels.isNotEmpty &&
+        !pendingYellow;
+    final captureQualityWarning = verifyState.captureQualityWarning;
+    String? supportedTestKey(_FieldEditModel model) {
+      final name = model.nameController.text.trim().isEmpty
+          ? model.original.testNameStd ?? model.original.testNameRaw
+          : model.nameController.text;
+      final canonicalName = labDefinitionFor(name)?.canonicalName.toLowerCase();
+      return canonicalName != null && kScanTrendUnits.containsKey(canonicalName)
+          ? canonicalName
+          : null;
+    }
+
+    final greenSupportedTests = _editModels
+        .where(
+          (model) =>
+              supportedTestKey(model) != null &&
+              _assessmentFor(model).tier == ScanFieldTier.green,
+        )
+        .map((model) => supportedTestKey(model)!)
+        .toSet()
+        .length;
+    final warningText = captureQualityWarning?.toLowerCase() ?? '';
+    final suppressibleQualityWarning =
+        warningText.contains('blurred') ||
+        warningText.contains('too bright') ||
+        warningText.contains('glare');
+    final showCaptureQualityWarning =
+        captureQualityWarning != null &&
+        !(suppressibleQualityWarning && greenSupportedTests >= 7);
 
     return Column(
       children: [
@@ -336,6 +596,14 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                       ),
                       const SizedBox(height: 14),
                       _buildProfileBadge(context, activePartner),
+                      if (showCaptureQualityWarning) ...[
+                        const SizedBox(height: 12),
+                        _buildNotice(
+                          context,
+                          icon: Icons.warning_amber_rounded,
+                          message: captureQualityWarning,
+                        ),
+                      ],
                       if (verifyState.extractionOrigin ==
                           ExtractionOrigin.sample) ...[
                         const SizedBox(height: 12),
@@ -383,25 +651,31 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                           _buildExtractionProgress(context, verifyState),
                         ] else ...[
                           const SizedBox(height: 22),
-                          _buildSectionHeading(
-                            context,
-                            number: '3',
-                            title: 'Extracted results',
-                            subtitle: 'Review each value against the report. You can edit the extracted text.',
+                          KeyedSubtree(
+                            key: _extractedResultsHeadingKey,
+                            child: _buildSectionHeading(
+                              context,
+                              number: '3',
+                              title: 'Extracted results',
+                              subtitle: 'Checked values are ready. Confirm only the flagged ones, then save the trend.',
+                            ),
                           ),
                           const SizedBox(height: 10),
-                          _buildExtractedResults(context, activePartner),
+                          _buildExtractedResults(context, verifyState),
                         ],
                       ] else if (verifyState.fields.isNotEmpty) ...[
                         const SizedBox(height: 22),
-                        _buildSectionHeading(
-                          context,
-                          number: '3',
-                          title: 'Sample results',
-                          subtitle: 'Internal preview only; these values are not linked to an uploaded report.',
+                        KeyedSubtree(
+                          key: _extractedResultsHeadingKey,
+                          child: _buildSectionHeading(
+                            context,
+                            number: '3',
+                            title: 'Sample results',
+                            subtitle: 'Internal preview only; these values are not linked to an uploaded report.',
+                          ),
                         ),
                         const SizedBox(height: 10),
-                        _buildExtractedResults(context, activePartner),
+                        _buildExtractedResults(context, verifyState),
                       ],
                     ],
                   ),
@@ -410,7 +684,11 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
             ),
           ),
         ),
-        _buildConfirmationBar(context, canConfirm),
+        _buildConfirmationBar(
+          context,
+          canConfirm,
+          pendingYellow: pendingYellow,
+        ),
       ],
     );
   }
@@ -723,6 +1001,35 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     );
   }
 
+  Future<void> _showSourcePreview(
+    BuildContext context,
+    ExtractedField field,
+    VerifyState verifyState,
+  ) async {
+    final path = verifyState.ocrImagePath;
+    if (path == null || field.bbox == null) return;
+    final file = File(path);
+    if (!(await file.exists())) {
+      _showMessage('The source report image is unavailable.');
+      return;
+    }
+    final bytes = await file.readAsBytes();
+    final image = img.decodeImage(bytes);
+    if (image == null) {
+      _showMessage('The source report image could not be decoded.');
+      return;
+    }
+    if (!context.mounted) return;
+    await showDialog<void>(
+      context: context,
+      builder: (_) => _SourcePreviewDialog(
+        imagePath: path,
+        image: image,
+        bbox: field.bbox!,
+      ),
+    );
+  }
+
   Widget _buildPreviewMessage(
     BuildContext context,
     String message,
@@ -865,10 +1172,7 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
     );
   }
 
-  Widget _buildExtractedResults(
-    BuildContext context,
-    PartnerProfile activePartner,
-  ) {
+  Widget _buildExtractedResults(BuildContext context, VerifyState verifyState) {
     if (_editModels.isEmpty) {
       return _SectionCard(
         child: _buildNotice(
@@ -880,114 +1184,178 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
       );
     }
 
-    final missing = _missingExpectedResults(activePartner, _editModels);
-    return Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      children: [
-        for (var index = 0; index < _editModels.length; index++)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _buildResultCard(context, _editModels[index], index),
-          ),
-        for (final name in missing)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: _MissingResultRow(name: name),
-          ),
-        if (missing.isNotEmpty)
-          Padding(
-            padding: const EdgeInsets.only(top: 2),
-            child: Text(
-              'These items were not extracted and will not be saved. Check the report before making any correction.',
-              style: Theme.of(context).textTheme.bodySmall,
+    final visibleModels = _editModels
+        .where((model) => _assessmentFor(model).tier != ScanFieldTier.gray)
+        .toList();
+    if (visibleModels.isEmpty) {
+      return _SectionCard(
+        key: const ValueKey('scan-results-summary'),
+        child: _buildNotice(
+          context,
+          icon: Icons.info_outline,
+          message: 'No readable lab values were found. Blank or missing results are skipped; rescan the document if you expected a value.',
+        ),
+      );
+    }
+    final flaggedModels = visibleModels
+        .where((model) => _assessmentFor(model).tier == ScanFieldTier.yellow)
+        .toList();
+    final greenModels = visibleModels
+        .where((model) => _assessmentFor(model).tier == ScanFieldTier.green)
+        .toList();
+    return _SectionCard(
+      key: const ValueKey('scan-results-summary'),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          if (flaggedModels.isNotEmpty) ...[
+            _ResultGroupHeading(
+              title: 'Needs a quick check',
+              count: flaggedModels.length,
             ),
-          ),
-      ],
+            for (var index = 0; index < flaggedModels.length; index++)
+              _buildResultCard(
+                context,
+                verifyState,
+                flaggedModels[index],
+                index,
+              ),
+          ],
+          if (greenModels.isNotEmpty) ...[
+            if (flaggedModels.isNotEmpty) const SizedBox(height: 12),
+            _ResultGroupHeading(
+              title: 'Auto-verified',
+              count: greenModels.length,
+            ),
+            for (var index = 0; index < greenModels.length; index++)
+              _buildResultCard(
+                context,
+                verifyState,
+                greenModels[index],
+                flaggedModels.length + index,
+              ),
+          ],
+        ],
+      ),
     );
   }
 
   Widget _buildResultCard(
     BuildContext context,
+    VerifyState verifyState,
     _FieldEditModel model,
     int index,
   ) {
     final theme = Theme.of(context);
-    final activePartner = ref.read(coupleProvider).activePartner;
-    final savedReports =
-        ref.watch(reportsByPersonProvider(activePartner.id)).asData?.value ??
-        const <MedicalReport>[];
-    final currentTestName = model.nameController.text.trim();
+    final assessment = _assessmentFor(model);
+    final isFlagged = assessment.tier == ScanFieldTier.yellow;
+    final isDismissed = _dismissedFieldIds.contains(model.original.id);
+    final isConfirmed = _confirmedFieldIds.contains(model.original.id);
+    final testName = model.nameController.text.trim();
     final currentUnit = model.unitController.text.trim();
-    final currentValue = double.tryParse(model.valueController.text.trim());
-    final previousReading = _latestPreviousReading(
-      savedReports,
-      testName: currentTestName,
-      unit: currentUnit,
-    );
+    final priorValue = assessment.priorValue;
+    final priorUnit = assessment.priorUnit;
+    final previousValueInCurrentUnit =
+        priorValue == null || priorUnit == null || currentUnit.isEmpty
+        ? null
+        : unitsMatch(testName, priorUnit, currentUnit)
+        ? priorValue
+        : convertLabValue(
+            testName: testName,
+            value: priorValue,
+            fromUnit: priorUnit,
+            toUnit: currentUnit,
+          );
     final missingInformation =
-        currentTestName.isEmpty ||
+        testName.isEmpty ||
         model.valueController.text.trim().isEmpty ||
         currentUnit.isEmpty;
-    final needsReview =
-        model.original.status == ExtractionStatus.needsReview ||
-        model.original.confidence < 0.8;
+    final currentValue = double.tryParse(model.valueController.text.trim());
+    final hasSource =
+        model.original.bbox != null &&
+        verifyState.ocrImagePath != null &&
+        !(verifyState.selectedImageName ?? '').toLowerCase().endsWith('.pdf');
+    final statusColor = isDismissed
+        ? theme.colorScheme.onSurfaceVariant
+        : isFlagged && !isConfirmed
+        ? const Color(0xFF9A6814)
+        : const Color(0xFF287A53);
 
-    return _SectionCard(
+    return Padding(
       key: ValueKey('extracted-result-${model.original.id}'),
+      padding: const EdgeInsets.only(top: 10),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Row(
             children: [
+              Icon(
+                isDismissed
+                    ? Icons.remove_circle_outline
+                    : isFlagged && !isConfirmed
+                    ? Icons.warning_amber_rounded
+                    : Icons.check_circle,
+                color: statusColor,
+                size: 20,
+              ),
+              const SizedBox(width: 8),
               Expanded(
                 child: Text(
-                  'Result ${index + 1}',
+                  model.nameController.text.trim().isEmpty
+                      ? 'Result ${index + 1}'
+                      : model.nameController.text.trim(),
                   style: theme.textTheme.titleSmall?.copyWith(
                     fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
-              _StatusBadge(
-                label: missingInformation
-                    ? 'Missing information'
-                    : needsReview
-                    ? 'Needs review'
-                    : 'Extracted',
-                isWarning: missingInformation || needsReview,
-              ),
+              if (hasSource)
+                IconButton(
+                  tooltip: 'View source on report',
+                  visualDensity: VisualDensity.compact,
+                  onPressed: () =>
+                      _showSourcePreview(context, model.original, verifyState),
+                  icon: const Icon(Icons.search_outlined, size: 18),
+                ),
+              if (isDismissed)
+                const _StatusBadge(label: 'Skipped', isWarning: false)
+              else if (isFlagged && !isConfirmed)
+                _ReasonPill(label: assessment.reasonLabel ?? 'Check result')
+              else
+                const _StatusBadge(label: 'Verified', isWarning: false),
             ],
           ),
-          if (previousReading != null) ...[
+          if (isFlagged && !isDismissed) ...[
+            const SizedBox(height: 3),
+            KeyedSubtree(
+              key: _firstFlaggedFieldId == model.original.id
+                  ? _firstFlaggedUnverifiedKey
+                  : null,
+              child: Text(
+                'Unverified · ${assessment.reasonLabel ?? 'Check result'} · OCR confidence: ${(model.original.confidence * 100).round()}%',
+                style: theme.textTheme.bodySmall?.copyWith(color: statusColor),
+              ),
+            ),
+          ],
+          if (previousValueInCurrentUnit != null &&
+              assessment.priorDate != null &&
+              currentUnit.isNotEmpty) ...[
             const SizedBox(height: 6),
             _PreviousComparisonBanner(
-              previousValue: previousReading.value,
-              previousDate: previousReading.date,
-              unit: currentUnit.isNotEmpty ? currentUnit : previousReading.unit,
+              previousValue: previousValueInCurrentUnit,
+              previousDate: assessment.priorDate!,
+              unit: currentUnit,
               currentValue: currentValue,
               printedRange: model.original.printedRange,
             ),
-          ] else if (model.original.printedRange != null &&
-              model.original.printedRange!.trim().isNotEmpty) ...[
-            const SizedBox(height: 6),
+          ] else if (model.original.printedRange?.trim().isNotEmpty ==
+              true) ...[
+            const SizedBox(height: 3),
             Text(
-              'Reference range: ${model.original.printedRange}',
+              'Report range: ${model.original.printedRange}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
-            ),
-          ],
-          if (needsReview && !missingInformation) ...[
-            const SizedBox(height: 5),
-            Text(
-              'OCR confidence: ${(model.original.confidence * 100).round()}%. Check this value against the report.',
-              style: theme.textTheme.bodySmall,
-            ),
-          ],
-          if (needsReview && missingInformation) ...[
-            const SizedBox(height: 5),
-            Text(
-              'OCR confidence: ${(model.original.confidence * 100).round()}%. Check the report for the missing information.',
-              style: theme.textTheme.bodySmall,
             ),
           ],
           const SizedBox(height: 12),
@@ -1053,12 +1421,57 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
               );
             },
           ),
+          if (isFlagged) ...[
+            const SizedBox(height: 8),
+            Row(
+              children: [
+                if (isConfirmed)
+                  const Expanded(
+                    child: Text(
+                      'Confirmed',
+                      style: TextStyle(
+                        color: Color(0xFF287A53),
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  )
+                else if (isDismissed)
+                  const Expanded(
+                    child: Text(
+                      'This result will not be saved.',
+                      style: TextStyle(color: Colors.black54),
+                    ),
+                  )
+                else
+                  const Spacer(),
+                if (!isConfirmed && !isDismissed) ...[
+                  TextButton(
+                    key: ValueKey('dismiss-scan-field-${model.original.id}'),
+                    onPressed: () => _dismissField(model),
+                    child: const Text('Dismiss'),
+                  ),
+                  const SizedBox(width: 6),
+                  FilledButton.tonal(
+                    key: ValueKey('confirm-scan-field-${model.original.id}'),
+                    onPressed: missingInformation
+                        ? null
+                        : () => _confirmField(model),
+                    child: const Text('Confirm'),
+                  ),
+                ],
+              ],
+            ),
+          ],
         ],
       ),
     );
   }
 
-  Widget _buildConfirmationBar(BuildContext context, bool canConfirm) {
+  Widget _buildConfirmationBar(
+    BuildContext context,
+    bool canConfirm, {
+    required bool pendingYellow,
+  }) {
     final theme = Theme.of(context);
     return Container(
       width: double.infinity,
@@ -1076,11 +1489,15 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              Text(
-                'Only reviewed, verified results will be saved to this profile.',
-                style: theme.textTheme.bodySmall,
-                textAlign: TextAlign.center,
-              ),
+              if (pendingYellow)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(
+                    'Confirm or dismiss the flagged values to continue.',
+                    style: theme.textTheme.bodySmall,
+                    textAlign: TextAlign.center,
+                  ),
+                ),
               const SizedBox(height: 8),
               SizedBox(
                 height: 48,
@@ -1088,7 +1505,7 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
                   key: const ValueKey('confirm-save-report'),
                   onPressed: canConfirm ? _onConfirm : null,
                   icon: const Icon(Icons.verified_outlined),
-                  label: const Text('Confirm and Save Report'),
+                  label: const Text('Save & Update Trend'),
                 ),
               ),
             ],
@@ -1096,50 +1513,6 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
         ),
       ),
     );
-  }
-
-  static List<String> _missingExpectedResults(
-    PartnerProfile partner,
-    List<_FieldEditModel> models,
-  ) {
-    final names = models
-        .expand(
-          (model) => [
-            model.original.testNameRaw,
-            model.original.testNameStd ?? '',
-            model.nameController.text,
-          ],
-        )
-        .map(_canonicalTestName)
-        .toSet();
-    final hasCbc = names.any(
-      const {'Hemoglobin', 'WBC Count', 'Platelet Count'}.contains,
-    );
-    final hasSemenAnalysis = names.any(
-      const {
-        'Semen Volume',
-        'Sperm Concentration',
-        'Progressive Motility',
-        'Total Motility',
-      }.contains,
-    );
-    final expected = hasCbc
-        ? const ['Hemoglobin', 'WBC Count', 'Platelet Count']
-        : hasSemenAnalysis
-        ? const [
-            'Semen Volume',
-            'Sperm Concentration',
-            'Progressive Motility',
-            'Total Motility',
-          ]
-        : const <String>[];
-    if (expected.isEmpty) return const [];
-
-    final relevantProfile = hasCbc
-        ? partner.role == 'Her'
-        : partner.role == 'Him';
-    if (!relevantProfile) return const [];
-    return expected.where((name) => !names.contains(name)).toList();
   }
 
   static String? _reportCategory(List<_FieldEditModel> models) {
@@ -1234,30 +1607,6 @@ class _VerifyScreenState extends ConsumerState<VerifyScreen> {
   }
 }
 
-({double value, String unit, DateTime date})? _latestPreviousReading(
-  List<MedicalReport> reports, {
-  required String testName,
-  required String unit,
-}) {
-  if (testName.isEmpty) return null;
-  final sorted = List<MedicalReport>.of(reports)
-    ..sort((a, b) => b.reportDate.compareTo(a.reportDate));
-  for (final report in sorted) {
-    for (final result in report.results) {
-      if (result.testNameStd == testName &&
-          (unit.isEmpty || result.unit == unit) &&
-          result.value.isFinite) {
-        return (
-          value: result.value,
-          unit: result.unit,
-          date: report.reportDate,
-        );
-      }
-    }
-  }
-  return null;
-}
-
 class _PreviousComparisonBanner extends StatelessWidget {
   const _PreviousComparisonBanner({
     required this.previousValue,
@@ -1311,6 +1660,85 @@ class _PreviousComparisonBanner extends StatelessWidget {
           color: const Color(0xFF374151),
           fontWeight: FontWeight.w600,
         ),
+      ),
+    );
+  }
+}
+
+class _SourcePreviewDialog extends StatelessWidget {
+  const _SourcePreviewDialog({
+    required this.imagePath,
+    required this.image,
+    required this.bbox,
+  });
+
+  final String imagePath;
+  final img.Image image;
+  final Rect bbox;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Dialog(
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Padding(
+            padding: const EdgeInsets.all(12),
+            child: Row(
+              children: [
+                const Text(
+                  'Source on report',
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.bold),
+                ),
+                const Spacer(),
+                IconButton(
+                  onPressed: () => Navigator.of(context).pop(),
+                  icon: const Icon(Icons.close),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: InteractiveViewer(
+              boundaryMargin: EdgeInsets.zero,
+              minScale: 0.5,
+              maxScale: 4,
+              child: SizedBox(
+                width: image.width.toDouble(),
+                height: image.height.toDouble(),
+                child: Stack(
+                  children: [
+                    Image.file(
+                      File(imagePath),
+                      width: image.width.toDouble(),
+                      height: image.height.toDouble(),
+                      fit: BoxFit.none,
+                    ),
+                    Positioned(
+                      left: bbox.left,
+                      top: bbox.top,
+                      width: bbox.width,
+                      height: bbox.height,
+                      child: Container(
+                        decoration: BoxDecoration(
+                          border: Border.all(
+                            color: theme.colorScheme.error,
+                            width: 3,
+                          ),
+                          color: theme.colorScheme.error.withValues(
+                            alpha: 0.10,
+                          ),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }
@@ -1396,23 +1824,58 @@ class _StatusBadge extends StatelessWidget {
   }
 }
 
-class _MissingResultRow extends StatelessWidget {
-  const _MissingResultRow({required this.name});
+class _ResultGroupHeading extends StatelessWidget {
+  const _ResultGroupHeading({required this.title, required this.count});
 
-  final String name;
+  final String title;
+  final int count;
 
   @override
   Widget build(BuildContext context) {
-    return _SectionCard(
+    final theme = Theme.of(context);
+    return Padding(
+      padding: const EdgeInsets.only(top: 2),
       child: Row(
         children: [
-          const Icon(Icons.remove_circle_outline, color: Color(0xFF8A6A32)),
-          const SizedBox(width: 10),
           Expanded(
-            child: Text(name, style: Theme.of(context).textTheme.bodyMedium),
+            child: Text(
+              title,
+              style: theme.textTheme.titleSmall?.copyWith(
+                fontWeight: FontWeight.w700,
+              ),
+            ),
           ),
-          const _StatusBadge(label: 'Not extracted', isWarning: true),
+          Text(
+            '$count',
+            style: theme.textTheme.labelMedium?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
         ],
+      ),
+    );
+  }
+}
+
+class _ReasonPill extends StatelessWidget {
+  const _ReasonPill({required this.label});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF1D4),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Text(
+        label,
+        style: Theme.of(context).textTheme.labelSmall?.copyWith(
+          color: const Color(0xFF81560E),
+          fontWeight: FontWeight.w700,
+        ),
       ),
     );
   }

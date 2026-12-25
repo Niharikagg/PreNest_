@@ -1,15 +1,49 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prenest/core/contracts/database_service.dart';
+import 'package:prenest/core/di.dart';
+import 'package:prenest/core/models/medical_report.dart';
+import 'package:prenest/core/models/verified_result.dart';
 import 'package:prenest/features/cycle/cycle_tracker_provider.dart';
 import 'package:prenest/features/onboarding/mode_selection_state.dart';
 import 'package:prenest/features/timeline/timeline_screen.dart';
+
+class _EmptyDatabaseService implements DatabaseService {
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> saveReport(MedicalReport report) async {}
+
+  @override
+  Future<void> seedReportsOnce(
+    String seedKey,
+    List<MedicalReport> reports,
+  ) async {}
+
+  @override
+  Future<List<MedicalReport>> getReportsByPerson(String personId) async => [];
+
+  @override
+  Future<List<MedicalReport>> getAllReports() async => [];
+
+  @override
+  Future<List<VerifiedResult>> getAllVerifiedResults() async => [];
+
+  @override
+  Future<void> close() async {}
+}
 
 void main() {
   testWidgets('period timeline shows the segmented cycle phase ring', (
     tester,
   ) async {
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        databaseServiceProvider.overrideWithValue(_EmptyDatabaseService()),
+      ],
+    );
     addTearDown(container.dispose);
     final today = DateTime.now();
     final startDate = DateTime(
@@ -77,7 +111,11 @@ void main() {
   testWidgets('calendar marks selected period days and updates cycle data', (
     tester,
   ) async {
-    final container = ProviderContainer();
+    final container = ProviderContainer(
+      overrides: [
+        databaseServiceProvider.overrideWithValue(_EmptyDatabaseService()),
+      ],
+    );
     addTearDown(container.dispose);
     final today = DateTime.now();
     final startDate = DateTime(

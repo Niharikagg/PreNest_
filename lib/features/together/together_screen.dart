@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../../core/l10n/app_l10n.dart';
@@ -7,7 +8,7 @@ import '../couple/couple_hints_provider.dart';
 import '../couple/couple_quizzes_card.dart';
 import '../insights/mood_state_insight_card.dart';
 import '../profile/profile_provider.dart';
-import '../security/vault_lock_provider.dart';
+import '../security/privacy_sync_provider.dart';
 import '../stage/stage_provider.dart';
 
 class TogetherScreen extends ConsumerWidget {
@@ -25,7 +26,8 @@ class TogetherScreen extends ConsumerWidget {
     final other = couple.otherPartner;
     final otherName = other.name.trim().isEmpty ? 'Partner' : other.name.trim();
 
-    final activeHint = (lock.shareQuizPartnerHints ||
+    final activeHint =
+        (lock.shareQuizPartnerHints ||
             hints.activeSmartHint?.fromPartnerId == partner.id)
         ? hints.activeSmartHint
         : null;
@@ -57,9 +59,9 @@ class TogetherScreen extends ConsumerWidget {
                     child: Text(
                       AppStrings.t('Together', language),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppTheme.textDark,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        color: AppTheme.textDark,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],
@@ -70,6 +72,30 @@ class TogetherScreen extends ConsumerWidget {
                 style: TextStyle(fontSize: 12.5, color: AppTheme.textMuted),
               ),
               const SizedBox(height: 16),
+              Card(
+                elevation: 0,
+                color: Colors.white,
+                shape: RoundedRectangleBorder(
+                  borderRadius: BorderRadius.circular(16),
+                  side: const BorderSide(color: AppTheme.borderLight),
+                ),
+                child: ListTile(
+                  leading: const Icon(
+                    Icons.people_alt_outlined,
+                    color: AppTheme.primaryTeal,
+                  ),
+                  title: const Text(
+                    'Partner Period Lab View',
+                    style: TextStyle(fontWeight: FontWeight.bold),
+                  ),
+                  subtitle: const Text(
+                    'Grant or view explicit partner access for period lab summaries and tasks.',
+                  ),
+                  trailing: const Icon(Icons.arrow_forward_ios, size: 16),
+                  onTap: () => context.push('/partner-view'),
+                ),
+              ),
+              const SizedBox(height: 12),
               CoupleQuizzesCard(
                 language: language,
                 partnerName: otherName,

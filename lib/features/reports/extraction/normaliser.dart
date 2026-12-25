@@ -28,15 +28,29 @@ class LabTestDefinition {
   /// Check whether an extracted unit matches standard units for this test.
   bool isUnitMatch(String? unit) {
     if (unit == null || unit.trim().isEmpty) return false;
-    final normalized = unit.trim().toLowerCase().replaceAll(' ', '');
+    final normalized = normalizeLabUnit(unit);
     return standardUnits.any((std) {
-      final stdNorm = std.toLowerCase().replaceAll(' ', '');
+      final stdNorm = normalizeLabUnit(std);
       return stdNorm == normalized ||
           stdNorm.contains(normalized) ||
           normalized.contains(stdNorm);
     });
   }
 }
+
+String normalizeLabUnit(String unit) => unit
+    .trim()
+    .toLowerCase()
+    .replaceAll(RegExp(r'\s+'), '')
+    .replaceAll('μ', 'u')
+    .replaceAll('µ', 'u')
+    .replaceAll('·', '')
+    .replaceAll('ulu/ml', 'uiu/ml')
+    .replaceAll('ulu/l', 'uiu/l')
+    .replaceAll('mlu/ml', 'miu/ml')
+    .replaceAll('mlu/l', 'miu/l')
+    .replaceAll('m1u/ml', 'miu/ml')
+    .replaceAll('m1u/l', 'miu/l');
 
 /// Built-in clinical dictionary of common lab tests covering preconception,
 /// maternal wellness, metabolic markers, and couples' reproductive health.
@@ -600,7 +614,19 @@ class LabNormaliser {
 
   /// Normalize string by lowercasing and stripping special punctuation.
   static String cleanString(String input) {
-    return input
+    const lookalikes = {
+      'α': 'a',
+      'Α': 'a',
+      'μ': 'm',
+      'Μ': 'm',
+      'η': 'h',
+      'Η': 'h',
+    };
+    var normalized = input;
+    for (final entry in lookalikes.entries) {
+      normalized = normalized.replaceAll(entry.key, entry.value);
+    }
+    return normalized
         .toLowerCase()
         .replaceAll(RegExp(r'[^a-z0-9\s]'), ' ')
         .replaceAll(RegExp(r'\s+'), ' ')
@@ -685,10 +711,11 @@ class LabNormaliser {
     LabTestDefinition? bestDef;
     String? bestAlias;
     double maxScore = 0.0;
+    final normalizedRawName = cleanString(rawTestName);
 
     for (final def in dictionary) {
       // Check similarity with canonical name
-      final canonScore = stringSimilarity(rawTestName, def.canonicalName);
+      final canonScore = stringSimilarity(normalizedRawName, def.canonicalName);
       if (canonScore > maxScore) {
         maxScore = canonScore;
         bestDef = def;
@@ -697,7 +724,7 @@ class LabNormaliser {
 
       // Check similarity with all aliases
       for (final alias in def.aliases) {
-        final aliasScore = stringSimilarity(rawTestName, alias);
+        final aliasScore = stringSimilarity(normalizedRawName, alias);
         if (aliasScore > maxScore) {
           maxScore = aliasScore;
           bestDef = def;
@@ -737,7 +764,10 @@ class LabNormaliser {
     required LabTestDefinition? definition,
   }) {
     // 1. OCR Confidence clamped
-    final ocrScore = ocrConfidence.clamp(0.0, 1.0);
+    final ocrScore = (ocrConfidence.isFinite ? ocrConfidence : 0.85).clamp(
+      0.0,
+      1.0,
+    );
 
     // 2. Name Match Score clamped
     final nameScore = nameMatchScore.clamp(0.0, 1.0);

@@ -30,14 +30,24 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-bottom-navigation')), findsOneWidget);
     expect(find.text('Vault'), findsWidgets);
-    expect(find.text('Scan'), findsOneWidget);
+    expect(find.byTooltip('Scan'), findsOneWidget);
     expect(find.text('Reports'), findsOneWidget);
     expect(find.text('Trend Analysis'), findsOneWidget);
+    final navBounds = tester.getRect(
+      find.byKey(const ValueKey('app-bottom-navigation')),
+    );
     expect(
-      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-      4,
+      tester
+          .getRect(find.byKey(const ValueKey('scanner-nav-action')))
+          .center
+          .dx,
+      closeTo(navBounds.center.dx, 1),
+    );
+    expect(
+      tester.getRect(find.byKey(const ValueKey('scanner-nav-label'))).bottom,
+      lessThanOrEqualTo(navBounds.bottom),
     );
     expect(appRouter.namedLocation('today'), '/today');
     expect(appRouter.namedLocation('care'), '/care');
@@ -52,14 +62,20 @@ void main() {
     expect(tester.takeException(), isNull);
 
     const tabRoutes = ['/today', '/care', '/together', '/learn', '/vault-home'];
+    const tabNames = ['today', 'care', 'together', 'learn', 'vault'];
     for (var index = 0; index < tabRoutes.length; index++) {
       appRouter.go(tabRoutes[index]);
       await tester.pumpAndSettle();
-      expect(
-        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
-        index,
-      );
       expect(find.byTooltip('AI Advisor'), findsOneWidget);
+      expect(
+        tester
+            .widget<Semantics>(
+              find.byKey(ValueKey('shell-nav-item-${tabNames[index]}')),
+            )
+            .properties
+            .selected,
+        isTrue,
+      );
       expect(
         tester.takeException(),
         isNull,
@@ -91,13 +107,24 @@ void main() {
     appRouter.go('/vault-home');
     await tester.pumpAndSettle();
 
-    await tester.tap(find.text('Scan'));
+    await tester.tap(find.byTooltip('Scan'));
     await tester.pumpAndSettle();
     expect(find.byType(ScanScreen), findsOneWidget);
+    expect(
+      tester
+          .widget<Semantics>(find.byKey(const ValueKey('shell-nav-item-scan')))
+          .properties
+          .selected,
+      isTrue,
+    );
     expect(find.text('Scan with Camera'), findsOneWidget);
     expect(find.text('Choose from Gallery'), findsOneWidget);
     expect(find.text('Take a Photo'), findsNothing);
     expect(find.text('Historical reports'), findsNothing);
+    appRouter.go('/verify');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('AI Advisor'), findsNothing);
+    expect(find.byKey(const ValueKey('app-bottom-navigation')), findsOneWidget);
 
     appRouter.go('/vault-home');
     await tester.pumpAndSettle();
@@ -114,7 +141,7 @@ void main() {
     appRouter.go('/records');
     await tester.pumpAndSettle();
     expect(find.byType(RecordsScreen), findsOneWidget);
-    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.byKey(const ValueKey('app-bottom-navigation')), findsOneWidget);
   });
 }
 

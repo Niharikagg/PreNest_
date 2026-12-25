@@ -30,20 +30,28 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
     super.dispose();
   }
 
-  void _handleAddCustomQuestion() {
+  Future<void> _handleAddCustomQuestion() async {
     final text = _questionController.text.trim();
     if (text.isEmpty) return;
 
-    ref.read(customDoctorQuestionsProvider.notifier).addQuestion(text);
-    _questionController.clear();
-    FocusScope.of(context).unfocus();
-
-    ScaffoldMessenger.of(context).showSnackBar(
-      const SnackBar(
-        content: Text('Custom question added to your doctor visit list.'),
-        duration: Duration(seconds: 2),
-      ),
-    );
+    try {
+      await ref.read(customDoctorQuestionsProvider.notifier).addQuestion(text);
+      if (!mounted) return;
+      _questionController.clear();
+      FocusScope.of(context).unfocus();
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Custom question added to your doctor visit list.'),
+          duration: Duration(seconds: 2),
+        ),
+      );
+    } catch (error) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Unable to save the question: $error')),
+        );
+      }
+    }
   }
 
   Future<void> _handlePrintPdf(DoctorSummaryData data) async {
@@ -200,6 +208,16 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                     _buildMeasuredFactsSection(data),
                     const SizedBox(height: 20),
 
+                    _buildSectionHeader(
+                      'Daily Symptoms & Lab Trends',
+                      'Deterministic rollup from recent logs and saved reports',
+                      Icons.calendar_month_outlined,
+                      AppTheme.warmRose,
+                    ),
+                    const SizedBox(height: 8),
+                    _buildClinicalSummarySection(data),
+                    const SizedBox(height: 20),
+
                     // Section 2: 6-Month Cycle & PCOD/PCOS Summary
                     _buildSectionHeader(
                       '2. 6-Month Cycle & PCOD/PCOS Summary',
@@ -222,16 +240,17 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                     _buildObservationsSection(data.appObservations),
                     const SizedBox(height: 20),
 
-                    // Section 4: Uncertain / Needs-Review Items
-                    _buildSectionHeader(
-                      '4. Uncertain / Needs-Review Items',
-                      'Items requiring manual verification with original paper reports',
-                      Icons.fact_check_outlined,
-                      const Color(0xFFD97706),
-                    ),
-                    const SizedBox(height: 8),
-                    _buildUncertainSection(data.uncertainItems),
-                    const SizedBox(height: 20),
+                    if (data.uncertainItems.isNotEmpty) ...[
+                      _buildSectionHeader(
+                        '4. Uncertain / Needs-Review Items',
+                        'Items requiring manual verification with original paper reports',
+                        Icons.fact_check_outlined,
+                        const Color(0xFFD97706),
+                      ),
+                      const SizedBox(height: 8),
+                      _buildUncertainSection(data.uncertainItems),
+                      const SizedBox(height: 20),
+                    ],
 
                     // Section 5: Questions to Ask Your Doctor
                     _buildSectionHeader(
@@ -775,6 +794,148 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
     );
   }
 
+  Widget _buildClinicalSummarySection(DoctorSummaryData data) {
+    final summary = data.clinicalSummary;
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: const BorderSide(color: AppTheme.borderLight),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${summary.totalLoggedDays} logged days in the recent 30-day window',
+              style: const TextStyle(
+                fontSize: 12,
+                fontWeight: FontWeight.bold,
+                color: AppTheme.textDark,
+              ),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              'Good ${summary.goodDays}  •  Medium ${summary.mediumDays}  •  Worse ${summary.worseDays}',
+              style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+            ),
+            if (summary.topSymptoms.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Most recurring symptoms',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              ...summary.topSymptoms.map(
+                (symptom) => Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    '${symptom.title} — ${symptom.count} days',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (summary.worseOrRedFlagDates.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              Text(
+                'Worse or red-flag entries: ${summary.worseOrRedFlagDates.join(', ')}',
+                style: const TextStyle(
+                  fontSize: 11.5,
+                  color: AppTheme.warmRoseDark,
+                ),
+              ),
+            ],
+            if (summary.labDeltas.isNotEmpty) ...[
+              const SizedBox(height: 8),
+              const Text(
+                'Latest report compared with prior saved reports',
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.bold),
+              ),
+              ...summary.labDeltas.map(
+                (delta) => Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    '${delta.testName}: ${delta.previousValue} ${delta.previousUnit} → '
+                    '${delta.latestValue} ${delta.latestUnit}'
+                    '${delta.isSignificant ? ' • notable change' : ''}'
+                    '${delta.isOutsideRange ? ' • outside available reference range' : ''}',
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (summary.outOfRangeMarkers.isNotEmpty) ...[
+              const SizedBox(height: 6),
+              ...summary.outOfRangeMarkers.map(
+                (marker) => Text(
+                  marker,
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.warmRoseDark,
+                  ),
+                ),
+              ),
+            ],
+            const SizedBox(height: 10),
+            if (data.clinicalSummaryLoading)
+              const Padding(
+                padding: EdgeInsets.only(bottom: 8),
+                child: Row(
+                  children: [
+                    SizedBox(
+                      width: 14,
+                      height: 14,
+                      child: CircularProgressIndicator(strokeWidth: 2),
+                    ),
+                    SizedBox(width: 8),
+                    Text(
+                      'Loading saved symptom and lab history…',
+                      style: TextStyle(fontSize: 11, color: AppTheme.textMuted),
+                    ),
+                  ],
+                ),
+              ),
+            if (data.clinicalSummaryError != null)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Some saved history could not be included:\n'
+                  '${data.clinicalSummaryError}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.errorRed,
+                  ),
+                ),
+              ),
+            Container(
+              padding: const EdgeInsets.all(8),
+              decoration: BoxDecoration(
+                color: AppTheme.surfaceMuted,
+                borderRadius: BorderRadius.circular(8),
+              ),
+              child: const Text(
+                'Private by default. This summary does not share raw symptom or lab data with a partner.',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppTheme.textMuted,
+                  height: 1.3,
+                ),
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildObservationsSection(List<AppObservationItem> observations) {
     return Card(
       elevation: 0,
@@ -944,7 +1105,9 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
   }
 
   Widget _buildQuestionsSection(DoctorSummaryData data) {
-    final customQuestions = ref.watch(customDoctorQuestionsProvider);
+    final customQuestionsState = ref.watch(customDoctorQuestionsProvider);
+    final customQuestions =
+        customQuestionsState.asData?.value ?? const <String>[];
 
     return Card(
       elevation: 0,
@@ -958,6 +1121,17 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
+            if (customQuestionsState.hasError)
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Text(
+                  'Saved questions could not be loaded: ${customQuestionsState.error}',
+                  style: const TextStyle(
+                    fontSize: 11,
+                    color: AppTheme.errorRed,
+                  ),
+                ),
+              ),
             // Auto compiled questions
             ...data.autoQuestions.asMap().entries.map((entry) {
               final idx = entry.key + 1;
@@ -1047,10 +1221,22 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                         padding: EdgeInsets.zero,
                         constraints: const BoxConstraints(),
                         tooltip: 'Remove custom question',
-                        onPressed: () {
-                          ref
-                              .read(customDoctorQuestionsProvider.notifier)
-                              .removeQuestion(entry.key);
+                        onPressed: () async {
+                          try {
+                            await ref
+                                .read(customDoctorQuestionsProvider.notifier)
+                                .removeQuestion(entry.key);
+                          } catch (error) {
+                            if (mounted) {
+                              ScaffoldMessenger.of(context).showSnackBar(
+                                SnackBar(
+                                  content: Text(
+                                    'Unable to remove the saved question: $error',
+                                  ),
+                                ),
+                              );
+                            }
+                          }
                         },
                       ),
                     ],

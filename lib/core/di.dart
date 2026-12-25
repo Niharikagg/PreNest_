@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'contracts/database_service.dart';
+import 'contracts/app_metadata_store.dart';
 import 'data/local_database_service.dart';
 import '../features/onboarding/mode_selection_state.dart';
 import '../features/reports/extraction/mlkit_extractor.dart';
@@ -12,6 +13,14 @@ import 'contracts/extraction_service.dart';
 
 final databaseServiceProvider = Provider<DatabaseService>((ref) {
   return LocalDatabaseService();
+});
+
+final appMetadataStoreProvider = Provider<AppMetadataStore>((ref) {
+  final database = ref.watch(databaseServiceProvider);
+  if (database is AppMetadataStore) return database as AppMetadataStore;
+  throw StateError(
+    'The configured persistence layer does not support app metadata.',
+  );
 });
 
 /// Provider for clinical lab test dictionary matching and confidence scoring.

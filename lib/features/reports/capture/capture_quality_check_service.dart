@@ -12,8 +12,9 @@ class CaptureQualityCheckService {
   static const double minimumStrongEdgeRatio = 0.05;
   static const double minimumLaplacianVariance = 500.0;
   static const double minimumBrightness = 45;
-  static const double maximumBrightness = 245;
+  static const double maximumBrightness = 250;
   static const double minimumContrast = 18;
+  static const double minimumEdgeNeighborhoodContrast = 10;
 
   Future<CaptureQualityResult> check(File imageFile) async {
     final exists = await imageFile.exists();
@@ -98,9 +99,11 @@ class CaptureQualityCheckService {
           metrics.sharpness >= minimumSharpness &&
           metrics.strongEdgeRatio >= minimumStrongEdgeRatio &&
           metrics.laplacianVariance >= minimumLaplacianVariance,
+      // Bright pages with readable contrast are digital documents, not glare.
       brightnessAcceptable:
           metrics.averageBrightness >= minimumBrightness &&
-          metrics.averageBrightness <= maximumBrightness,
+          (metrics.averageBrightness <= maximumBrightness ||
+              metrics.contrast >= minimumContrast),
       contrastAcceptable: metrics.contrast >= minimumContrast,
     );
     final failures = <String>[];
@@ -178,16 +181,6 @@ class CaptureQualityCheckService {
     for (var y = 1; y < image.height - 1; y++) {
       for (var x = 1; x < image.width - 1; x++) {
         final center = _pixelLuminance(image, x, y);
-        final laplacian =
-            4 * center -
-            _pixelLuminance(image, x - 1, y) -
-            _pixelLuminance(image, x + 1, y) -
-            _pixelLuminance(image, x, y - 1) -
-            _pixelLuminance(image, x, y + 1);
-        laplacianSum += laplacian;
-        laplacianSquaredSum += laplacian * laplacian;
-        laplacianCount++;
-
         final topLeft = _pixelLuminance(image, x - 1, y - 1);
         final top = _pixelLuminance(image, x, y - 1);
         final topRight = _pixelLuminance(image, x + 1, y - 1);
@@ -196,6 +189,33 @@ class CaptureQualityCheckService {
         final bottomLeft = _pixelLuminance(image, x - 1, y + 1);
         final bottom = _pixelLuminance(image, x, y + 1);
         final bottomRight = _pixelLuminance(image, x + 1, y + 1);
+        var localMinimum = center;
+        var localMaximum = center;
+        if (topLeft < localMinimum) localMinimum = topLeft;
+        if (top < localMinimum) localMinimum = top;
+        if (topRight < localMinimum) localMinimum = topRight;
+        if (left < localMinimum) localMinimum = left;
+        if (right < localMinimum) localMinimum = right;
+        if (bottomLeft < localMinimum) localMinimum = bottomLeft;
+        if (bottom < localMinimum) localMinimum = bottom;
+        if (bottomRight < localMinimum) localMinimum = bottomRight;
+        if (topLeft > localMaximum) localMaximum = topLeft;
+        if (top > localMaximum) localMaximum = top;
+        if (topRight > localMaximum) localMaximum = topRight;
+        if (left > localMaximum) localMaximum = left;
+        if (right > localMaximum) localMaximum = right;
+        if (bottomLeft > localMaximum) localMaximum = bottomLeft;
+        if (bottom > localMaximum) localMaximum = bottom;
+        if (bottomRight > localMaximum) localMaximum = bottomRight;
+        if (localMaximum - localMinimum < minimumEdgeNeighborhoodContrast) {
+          continue;
+        }
+
+        final laplacian = 4 * center - left - right - top - bottom;
+        laplacianSum += laplacian;
+        laplacianSquaredSum += laplacian * laplacian;
+        laplacianCount++;
+
         final gx =
             -topLeft -
             2 * left -

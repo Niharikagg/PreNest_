@@ -1,13 +1,15 @@
 import '../contracts/database_service.dart';
+import '../contracts/app_metadata_store.dart';
 import '../models/medical_report.dart';
 import '../models/verified_result.dart';
 
-class SessionDatabaseService implements DatabaseService {
+class SessionDatabaseService implements DatabaseService, AppMetadataStore {
   SessionDatabaseService({List<MedicalReport> initialReports = const []})
     : _reports = List.of(initialReports);
 
   List<MedicalReport> _reports;
   final Set<String> _seedKeys = {};
+  final Map<String, String> _metadata = {};
 
   @override
   Future<void> initialize() async {}
@@ -64,6 +66,20 @@ class SessionDatabaseService implements DatabaseService {
       .expand((report) => report.toVerifiedResults())
       .toList(growable: false);
 
+  @override
+  Future<String?> readAppMetadata(String key) async => _metadata[key];
+
+  @override
+  Future<Map<String, String>> readAppMetadataByPrefix(String prefix) async =>
+      Map.fromEntries(
+        _metadata.entries.where((entry) => entry.key.startsWith(prefix)),
+      );
+
+  @override
+  Future<void> writeAppMetadata(String key, String value) async {
+    _metadata[key] = value;
+  }
+
   int _compareReports(MedicalReport left, MedicalReport right) {
     final dateOrder = left.reportDate.compareTo(right.reportDate);
     return dateOrder != 0 ? dateOrder : left.id.compareTo(right.id);
@@ -73,5 +89,6 @@ class SessionDatabaseService implements DatabaseService {
   Future<void> close() async {
     _reports = [];
     _seedKeys.clear();
+    _metadata.clear();
   }
 }

@@ -40,6 +40,27 @@ void main() {
     expect(result.checks.contrastAcceptable, isTrue);
   });
 
+  test(
+    'accepts a crisp white digital screenshot with broad blank margins',
+    () async {
+      final file = await _writeImage(
+        'digital-screenshot.png',
+        _digitalScreenshot(),
+      );
+
+      final result = await service.check(file);
+
+      expect(
+        result.isAcceptable,
+        isTrue,
+        reason: result.failureReasons.join(', '),
+      );
+      expect(result.metrics!.averageBrightness, greaterThan(245));
+      expect(result.checks.brightnessAcceptable, isTrue);
+      expect(result.checks.sharpnessAcceptable, isTrue);
+    },
+  );
+
   test('rejects a very blurry image and reports low sharpness', () async {
     final blurred = img.gaussianBlur(_documentImage(), radius: 7);
     final file = await _writeImage('blurred.png', blurred);
@@ -183,6 +204,23 @@ img.Image _documentImage({
           (y - height ~/ 8) % 20 < 5;
       final value = isTextLine ? ink : background;
       image.setPixelRgb(x, y, value, value, value);
+    }
+  }
+  return image;
+}
+
+img.Image _digitalScreenshot() {
+  final image = img.Image(width: 400, height: 400, numChannels: 3);
+  img.fill(image, color: img.ColorRgb8(255, 255, 255));
+  for (var row = 0; row < 8; row++) {
+    for (var glyph = 0; glyph < 24; glyph++) {
+      final left = 40 + glyph * 12;
+      final top = 45 + row * 38;
+      for (var y = top; y < top + 12; y++) {
+        for (var x = left; x < left + 2; x++) {
+          image.setPixelRgb(x, y, 15, 15, 15);
+        }
+      }
     }
   }
   return image;

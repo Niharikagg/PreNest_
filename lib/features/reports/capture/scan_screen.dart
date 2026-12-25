@@ -1,11 +1,12 @@
+import 'dart:convert';
 import 'dart:io';
-import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:image/image.dart' as img;
 import 'package:image_picker/image_picker.dart';
 import 'package:path/path.dart' as p;
 import 'package:path_provider/path_provider.dart';
@@ -14,6 +15,8 @@ import 'package:printing/printing.dart';
 import '../../../app/providers.dart';
 import '../../lock/auto_lock_controller.dart';
 import '../../verify/verify_controller.dart';
+import '../extraction/embedded_pdf_text_extractor.dart';
+import 'capture_quality_check_service.dart';
 
 typedef GalleryDocumentPicker = Future<List<PlatformFile>> Function();
 typedef ScanSupportDirectoryProvider = Future<Directory> Function();
@@ -21,6 +24,7 @@ typedef ScanFileReader = Future<Uint8List> Function(File file);
 typedef ScanFileWriter = Future<void> Function(File file, Uint8List bytes);
 typedef ScanDirectoryCreator = Future<Directory> Function(Directory directory);
 typedef PdfPageRasterizer = Future<Uint8List> Function(Uint8List pdfBytes);
+typedef PdfEmbeddedTextReader = Future<String> Function(Uint8List pdfBytes);
 
 class ScanScreen extends ConsumerStatefulWidget {
   const ScanScreen({
@@ -32,6 +36,7 @@ class ScanScreen extends ConsumerStatefulWidget {
     this.fileWriter,
     this.directoryCreator,
     this.pdfPageRasterizer,
+    this.pdfEmbeddedTextReader,
   });
 
   final bool returnSelectionToCaller;
@@ -41,6 +46,7 @@ class ScanScreen extends ConsumerStatefulWidget {
   final ScanFileWriter? fileWriter;
   final ScanDirectoryCreator? directoryCreator;
   final PdfPageRasterizer? pdfPageRasterizer;
+  final PdfEmbeddedTextReader? pdfEmbeddedTextReader;
 
   @override
   ConsumerState<ScanScreen> createState() => _ScanScreenState();
@@ -67,29 +73,19 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
         setState(() => _errorMessage = 'Scanning was cancelled.');
         return;
       }
-      if (result.qualityResult?.isAcceptable == false) {
-        setState(
-          () => _errorMessage =
-              'Capture needs another try: '
-              '${result.qualityResult!.failureReasons.join(', ')}',
-        );
-        return;
-      }
-
       final image = result.images.firstOrNull;
       final pdf = result.pdfFile;
       if (image == null && pdf == null) {
         setState(() {
-          _errorMessage =
-              'The scanner did not return a readable document. Please try again or pick a photo/PDF.';
+          _errorMessage = 'The scanner did not return a readable document. Please try again or pick a photo/PDF.';
           _showFallbackActions = true;
         });
         return;
       }
 
       final originalFile = pdf ?? image!;
-      final ocrFile = image ?? await _rasterizePdf(pdf!);
       final bytes = await _readFile(originalFile);
+      final ocrFile = image ?? await _preparePdfForOcr(pdf!, bytes);
       _openVerification(
         SelectedReportDocument(
           id: _newSelectionId(),
@@ -98,6 +94,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           bytes: bytes,
           ocrImagePath: ocrFile.path,
           stagingDirectory: p.dirname(originalFile.path),
+          captureQualityWarning: _qualityWarning(result.qualityResult),
         ),
       );
     } catch (error, stackTrace) {
@@ -139,6 +136,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           : '.jpg';
       final originalFile = File(p.join(stagingDirectory.path, 'original$ext'));
       await _writeFile(originalFile, bytes);
+      final qualityWarning = await _captureQualityWarning(originalFile);
       _openVerification(
         SelectedReportDocument(
           id: _newSelectionId(),
@@ -147,6 +145,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           bytes: bytes,
           ocrImagePath: originalFile.path,
           stagingDirectory: stagingDirectory.path,
+          captureQualityWarning: qualityWarning,
         ),
       );
     } catch (error, stackTrace) {
@@ -204,7 +203,12 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
       );
       await _writeFile(originalFile, Uint8List.fromList(bytes));
       final isPdf = extension == '.pdf';
-      final ocrFile = isPdf ? await _rasterizePdf(originalFile) : originalFile;
+      final qualityWarning = isPdf
+          ? null
+          : await _captureQualityWarning(originalFile);
+      final ocrFile = isPdf
+          ? await _preparePdfForOcr(originalFile, bytes)
+          : originalFile;
       _openVerification(
         SelectedReportDocument(
           id: _newSelectionId(),
@@ -213,6 +217,7 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
           bytes: Uint8List.fromList(bytes),
           ocrImagePath: ocrFile.path,
           stagingDirectory: stagingDirectory.path,
+          captureQualityWarning: qualityWarning,
         ),
       );
     } catch (error) {
@@ -224,8 +229,38 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     }
   }
 
-  Future<File> _rasterizePdf(File pdfFile) async {
-    final pdfBytes = await _readFile(pdfFile);
+  Future<File> _preparePdfForOcr(File pdfFile, Uint8List pdfBytes) async {
+    String embeddedText;
+    try {
+      embeddedText =
+          await (widget.pdfEmbeddedTextReader?.call(pdfBytes) ??
+              const EmbeddedPdfTextExtractor().extract(pdfBytes));
+    } on Exception catch (error, stackTrace) {
+      debugPrint(
+        '[ScanScreen] Embedded PDF text extraction failed; trying raster OCR: '
+        '$error\n$stackTrace',
+      );
+      embeddedText = '';
+    }
+    if (embeddedText.trim().isNotEmpty &&
+        ref
+            .read(reportParserProvider)
+            .parsePlainText(embeddedText, sourceConfidence: 0.95)
+            .isNotEmpty) {
+      final textFile = File(
+        p.join(p.dirname(pdfFile.path), 'embedded-report-text.txt'),
+      );
+      await _writeFile(textFile, Uint8List.fromList(utf8.encode(embeddedText)));
+      return textFile;
+    }
+
+    debugPrint(
+      '[ScanScreen] No parseable embedded lab text found; rasterizing PDF page.',
+    );
+    return _rasterizePdf(pdfFile, pdfBytes);
+  }
+
+  Future<File> _rasterizePdf(File pdfFile, Uint8List pdfBytes) async {
     final pngBytes =
         await (widget.pdfPageRasterizer?.call(pdfBytes) ??
             _rasterizeFirstPdfPage(pdfBytes));
@@ -238,9 +273,14 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
     final firstPage = await Printing.raster(
       pdfBytes,
       pages: const [0],
-      dpi: 200,
+      dpi: 300,
     ).first;
-    return firstPage.toPng();
+    final decoded = img.decodeImage(await firstPage.toPng());
+    if (decoded == null) {
+      throw const FormatException('The first PDF page could not be decoded.');
+    }
+    final enhanced = img.contrast(img.grayscale(decoded), contrast: 115);
+    return Uint8List.fromList(img.encodePng(enhanced));
   }
 
   Future<Directory> _createStagingDirectory() async {
@@ -260,6 +300,23 @@ class _ScanScreenState extends ConsumerState<ScanScreen> {
   Future<void> _writeFile(File file, Uint8List bytes) =>
       widget.fileWriter?.call(file, bytes) ??
       file.writeAsBytes(bytes, flush: true);
+
+  Future<String?> _captureQualityWarning(File imageFile) async {
+    final quality = await CaptureQualityCheckService().check(imageFile);
+    if (quality.isAcceptable) return null;
+    final warning = _qualityWarning(quality);
+    if (warning != null) {
+      debugPrint('[ScanScreen] $warning');
+    }
+    return warning;
+  }
+
+  String? _qualityWarning(CaptureQualityResult? quality) {
+    if (quality == null || quality.isAcceptable) return null;
+    return 'Image quality may affect OCR: '
+        '${quality.failureReasons.join(' ')} '
+        'We will still try to extract the results; review them against the report.';
+  }
 
   void _openVerification(SelectedReportDocument document) {
     if (widget.returnSelectionToCaller) {

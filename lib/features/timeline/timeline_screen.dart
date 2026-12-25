@@ -7,6 +7,7 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/l10n/app_l10n.dart';
 import '../../core/l10n/tts_service.dart';
+import '../../core/models/medical_report.dart';
 import '../cycle/cycle_tracker_provider.dart';
 import '../couple/partner_story_cards.dart';
 import '../insights/mood_state_insight_card.dart';
@@ -14,15 +15,19 @@ import '../onboarding/entry_state.dart';
 import '../onboarding/mode_selection_state.dart';
 import '../postpartum/postpartum_provider.dart';
 import '../profile/profile_provider.dart';
+import '../records/records_provider.dart';
 import '../stage/checklist_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
+import '../trends/reference_range.dart';
+import '../trends/trend_models.dart';
 
 part 'widgets/timeline_calendar.dart';
 part 'widgets/timeline_hero_card.dart';
 part 'widgets/timeline_checklist_card.dart';
 part 'widgets/timeline_explore_section.dart';
 part 'widgets/timeline_more_tools.dart';
+part 'widgets/timeline_lab_trend_card.dart';
 
 /// Presentation model for mode-specific quick access shortcut cards.
 class ModeShortcutItem {
@@ -69,6 +74,14 @@ class TimelineScreen extends ConsumerStatefulWidget {
     switch (mode) {
       case PreNestMode.periodTracker:
         return [
+          ModeShortcutItem(
+            title: AppStrings.t('Scan a Report', lang),
+            subtitle: 'Capture PDF or image for OCR',
+            icon: Icons.document_scanner_outlined,
+            accentColor: const Color(0xFFC43255),
+            containerColor: const Color(0xFFFFF0F4),
+            route: '/scan',
+          ),
           ModeShortcutItem(
             title: AppStrings.t('Cycle & PCOS Hub', lang),
             subtitle: 'Irregular mode & symptoms',
@@ -570,6 +583,20 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                         ),
                         const SizedBox(height: 8),
                         const ClinicalStageInsightCard(),
+                        if (mode == PreNestMode.periodTracker) ...[
+                          const SizedBox(height: 16),
+                          _sectionHeader(
+                            title: 'Lab Trends & Out-of-Range Flags',
+                            subtitle: 'Verified period lab results, trends, and printed-range flags',
+                          ),
+                          const SizedBox(height: 8),
+                          _TimelineLabTrendCard(
+                            partner: partner,
+                            language: language,
+                            accent: accent,
+                            theme: theme,
+                          ),
+                        ],
                         const SizedBox(height: 16),
                         _sectionHeader(
                           title: 'Explore & Tools',

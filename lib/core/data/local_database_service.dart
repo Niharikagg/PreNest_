@@ -1,6 +1,7 @@
 import 'package:path/path.dart' as p;
 import 'package:sqflite_sqlcipher/sqflite.dart' as sqlcipher;
 
+import '../contracts/app_metadata_store.dart';
 import '../contracts/database_service.dart';
 import '../models/medical_report.dart';
 import '../models/report_test_result.dart';
@@ -9,7 +10,7 @@ import '../security/database_key_manager.dart';
 import '../security/flutter_secure_key_storage.dart';
 import '../security/key_generator.dart';
 
-class LocalDatabaseService implements DatabaseService {
+class LocalDatabaseService implements DatabaseService, AppMetadataStore {
   LocalDatabaseService({this._databasePath, this._databaseOpener});
 
   static const _databaseFileName = 'prenest.db';
@@ -291,6 +292,42 @@ class LocalDatabaseService implements DatabaseService {
     return reports
         .expand((report) => report.toVerifiedResults())
         .toList(growable: false);
+  }
+
+  @override
+  Future<String?> readAppMetadata(String key) async {
+    final database = await _getDatabase();
+    final rows = await database.query(
+      'app_metadata',
+      columns: const ['value'],
+      where: 'key = ?',
+      whereArgs: [key],
+      limit: 1,
+    );
+    return rows.isEmpty ? null : rows.first['value']! as String;
+  }
+
+  @override
+  Future<Map<String, String>> readAppMetadataByPrefix(String prefix) async {
+    final database = await _getDatabase();
+    final rows = await database.query(
+      'app_metadata',
+      columns: const ['key', 'value'],
+      where: 'substr(key, 1, ?) = ?',
+      whereArgs: [prefix.length, prefix],
+    );
+    return {
+      for (final row in rows) row['key']! as String: row['value']! as String,
+    };
+  }
+
+  @override
+  Future<void> writeAppMetadata(String key, String value) async {
+    final database = await _getDatabase();
+    await database.insert('app_metadata', {
+      'key': key,
+      'value': value,
+    }, conflictAlgorithm: sqlcipher.ConflictAlgorithm.replace);
   }
 
   RecordProvenance _provenanceFrom(String value) =>

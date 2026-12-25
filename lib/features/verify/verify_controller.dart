@@ -17,6 +17,7 @@ class VerifyState {
   final String? ocrImagePath;
   final String? selectionId;
   final String? stagingDirectory;
+  final String? captureQualityWarning;
   final String? statusMessage;
   final ExtractionOrigin extractionOrigin;
 
@@ -29,6 +30,7 @@ class VerifyState {
     this.ocrImagePath,
     this.selectionId,
     this.stagingDirectory,
+    this.captureQualityWarning,
     this.statusMessage,
     this.extractionOrigin = ExtractionOrigin.none,
   });
@@ -45,6 +47,7 @@ class VerifyState {
     String? ocrImagePath,
     String? selectionId,
     String? stagingDirectory,
+    String? captureQualityWarning,
     String? statusMessage,
     ExtractionOrigin? extractionOrigin,
     bool clearImage = false,
@@ -66,6 +69,9 @@ class VerifyState {
       stagingDirectory: clearImage
           ? null
           : (stagingDirectory ?? this.stagingDirectory),
+      captureQualityWarning: clearImage
+          ? null
+          : (captureQualityWarning ?? this.captureQualityWarning),
       statusMessage: statusMessage ?? this.statusMessage,
       extractionOrigin: extractionOrigin ?? this.extractionOrigin,
     );
@@ -82,6 +88,7 @@ class SelectedReportDocument {
     required this.bytes,
     required this.ocrImagePath,
     this.stagingDirectory,
+    this.captureQualityWarning,
   });
 
   final String id;
@@ -90,6 +97,7 @@ class SelectedReportDocument {
   final Uint8List bytes;
   final String ocrImagePath;
   final String? stagingDirectory;
+  final String? captureQualityWarning;
 }
 
 class VerifyController extends Notifier<VerifyState> {
@@ -110,6 +118,7 @@ class VerifyController extends Notifier<VerifyState> {
       ocrImagePath: document.ocrImagePath,
       selectionId: document.id,
       stagingDirectory: document.stagingDirectory,
+      captureQualityWarning: document.captureQualityWarning,
       statusMessage: 'Preparing the selected report…',
     );
     await _extractSelectedDocument(document);
@@ -158,6 +167,7 @@ class VerifyController extends Notifier<VerifyState> {
         bytes: bytes,
         ocrImagePath: ocrImagePath,
         stagingDirectory: current.stagingDirectory,
+        captureQualityWarning: current.captureQualityWarning,
       ),
     );
   }
@@ -172,6 +182,7 @@ class VerifyController extends Notifier<VerifyState> {
       ocrImagePath: document.ocrImagePath,
       selectionId: document.id,
       stagingDirectory: document.stagingDirectory,
+      captureQualityWarning: document.captureQualityWarning,
       extractionOrigin: ExtractionOrigin.none,
       statusMessage: 'Extracting lab parameters from report…',
     );

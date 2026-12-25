@@ -100,6 +100,7 @@ class ReportParser {
     String text, {
     DateTime? fallbackDate,
     Rect? fallbackBbox,
+    double sourceConfidence = 0.85,
   }) {
     final rawLines = text
         .split(RegExp(r'\r?\n'))
@@ -125,7 +126,9 @@ class ReportParser {
         reportDate: reportDate,
         metadata: metadata,
         rowBbox: fallbackBbox,
-        averageOcrConfidence: 0.85,
+        averageOcrConfidence: sourceConfidence.isFinite
+            ? sourceConfidence.clamp(0.0, 1.0).toDouble()
+            : 0.85,
         idIndex: ++fieldCounter,
       );
 
@@ -505,6 +508,30 @@ class ReportParser {
   }
 
   ({String canonical, int start, int end})? _extractUnitMatch(String text) {
+    final gonadotropinUnit = RegExp(
+      r'\bm(?:i|l|1)u\s*/\s*m[l1]\b',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (gonadotropinUnit != null) {
+      return (
+        canonical: 'mIU/mL',
+        start: gonadotropinUnit.start,
+        end: gonadotropinUnit.end,
+      );
+    }
+
+    final thyroidUnit = RegExp(
+      r'\b(?:u|µ|μ)(?:i|l)u\s*/\s*m[l1]\b',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (thyroidUnit != null) {
+      return (
+        canonical: 'uIU/mL',
+        start: thyroidUnit.start,
+        end: thyroidUnit.end,
+      );
+    }
+
     final cbcUnit = RegExp(
       r'(?<![\d.])(?:×|x|\uFFFD)?\s*10\s*(?:\^\s*3|³|3|\uFFFD)?\s*/\s*(?:µ|μ|u|mc|\uFFFD)?l?\b',
       caseSensitive: false,
@@ -566,7 +593,11 @@ class _RowCluster {
   }
 
   double get averageConfidence {
-    final confs = items.map((e) => e.confidence).whereType<double>().toList();
+    final confs = items
+        .map((e) => e.confidence)
+        .whereType<double>()
+        .where((confidence) => confidence.isFinite)
+        .toList();
     if (confs.isEmpty) return 0.85;
     return confs.reduce((a, b) => a + b) / confs.length;
   }

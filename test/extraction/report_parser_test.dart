@@ -169,6 +169,48 @@ Total motility 62 %
     },
   );
 
+  test('normalizes Greek test-name lookalikes and thyroid-unit variants', () {
+    final amh = parser.parsePlainText(
+      'Report date 2026-12-20\nΑΜΗ 5.3 ng/mL',
+      sourceConfidence: 0.95,
+    );
+    final insulin = parser.parsePlainText(
+      'Report date 2026-12-20\nFasting Insulin 14.6 ulU/mL',
+      sourceConfidence: 0.95,
+    );
+
+    expect(amh.single.testNameStd, 'AMH');
+    expect(amh.single.value, 5.3);
+    expect(amh.single.confidence, greaterThanOrEqualTo(0.85));
+    expect(insulin.single.testNameStd, 'Fasting Insulin');
+    expect(insulin.single.unit, 'uIU/mL');
+    expect(insulin.single.confidence, greaterThanOrEqualTo(0.85));
+  });
+
+  test('normalizes LH and FSH milli-unit OCR lookalikes', () {
+    final fields = parser.parsePlainText(
+      'Report date 2026-12-20\nLH 9.1 mlU/mL\nFSH 6.0 m1U/mL',
+      sourceConfidence: 0.95,
+    );
+
+    expect(fields.map((field) => field.testNameStd), ['LH', 'FSH']);
+    expect(fields.map((field) => field.unit), ['mIU/mL', 'mIU/mL']);
+    expect(
+      fields.map((field) => field.confidence),
+      everyElement(greaterThanOrEqualTo(0.95)),
+    );
+  });
+
+  test('non-finite source confidence uses a nonzero parsed-text fallback', () {
+    final fields = parser.parsePlainText(
+      'Report date 2026-12-20\nHemoglobin 12.6 g/dL',
+      sourceConfidence: double.nan,
+    );
+
+    expect(fields.single.confidence.isFinite, isTrue);
+    expect(fields.single.confidence, greaterThanOrEqualTo(0.85));
+  });
+
   test(
     'extracts female CBC values, units, and pregnancy context from PDFs',
     () {

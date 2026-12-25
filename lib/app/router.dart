@@ -33,6 +33,7 @@ import '../features/summary/doctor_summary_screen.dart';
 import '../features/symptoms/symptom_checker_screen.dart';
 import '../features/today/today_screen.dart';
 import '../features/timeline/timeline_screen.dart';
+import '../features/together/partner_view_screen.dart';
 import '../features/together/together_screen.dart';
 import '../features/trends/trends_screen.dart';
 import '../features/validity/danger_sign_checker_screen.dart';
@@ -157,6 +158,13 @@ final appRouter = GoRouter(
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/partner-view',
+      name: 'partnerView',
+      parentNavigatorKey: _rootNavigatorKey,
+      pageBuilder: (context, state) =>
+          const NoTransitionPage(child: PartnerViewScreen()),
     ),
     GoRoute(
       path: '/timeline',

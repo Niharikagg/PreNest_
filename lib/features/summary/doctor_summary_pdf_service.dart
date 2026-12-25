@@ -3,6 +3,7 @@ import 'dart:typed_data';
 import 'package:pdf/pdf.dart';
 import 'package:pdf/widgets.dart' as pw;
 
+import 'clinical_summary_builder.dart';
 import 'doctor_summary_provider.dart';
 
 class DoctorSummaryPdfService {
@@ -20,7 +21,7 @@ class DoctorSummaryPdfService {
   static const PdfColor _amberBg = PdfColor.fromInt(0xFFFEF3C7);
   static const PdfColor _amberBorder = PdfColor.fromInt(0xFFFDE68A);
 
-  /// Generates a single-page A4 PDF document containing all 5 clinical summary sections.
+  /// Generates a single-page A4 doctor summary with symptom and lab rollups.
   Future<Uint8List> buildOnePagePdf(DoctorSummaryData data) async {
     final pdf = pw.Document();
 
@@ -66,7 +67,8 @@ class DoctorSummaryPdfService {
               _buildLabVitalsTable(displayedLabs, displayedVitals),
               pw.SizedBox(height: 6),
 
-              // 4. SECTION 2 & 3: 2-COLUMN ROW (CYCLE SUMMARY & APP OBSERVATIONS)
+              // Sections 2 and 3 share a row; the daily rollup is grouped with
+              // the cycle summary instead of interrupting Section 1.
               pw.Row(
                 crossAxisAlignment: pw.CrossAxisAlignment.start,
                 children: [
@@ -76,9 +78,11 @@ class DoctorSummaryPdfService {
                     child: pw.Column(
                       crossAxisAlignment: pw.CrossAxisAlignment.stretch,
                       children: [
-                        _buildSectionTitle('2. Cycle & PCOD/PCOS Summary'),
+                        _buildSectionTitle('2. Cycle, Symptoms & Lab Trends'),
                         pw.SizedBox(height: 3),
                         _buildCycleSummaryCard(data.cycleSummary),
+                        pw.SizedBox(height: 4),
+                        _buildClinicalRollup(data.clinicalSummary),
                       ],
                     ),
                   ),
@@ -101,21 +105,22 @@ class DoctorSummaryPdfService {
               ),
               pw.SizedBox(height: 6),
 
-              // 5. SECTION 4: UNCERTAIN / NEEDS-REVIEW ITEMS
-              _buildSectionTitle(
-                '4. Uncertain / Needs-Review Items (Verify Paper Lab Report)',
-              ),
-              pw.SizedBox(height: 3),
-              _buildUncertainItemsCard(displayedUncertain),
-              pw.SizedBox(height: 6),
+              if (displayedUncertain.isNotEmpty) ...[
+                _buildSectionTitle(
+                  '4. Uncertain / Needs-Review Items (Verify Paper Lab Report)',
+                ),
+                pw.SizedBox(height: 3),
+                _buildUncertainItemsCard(displayedUncertain),
+                pw.SizedBox(height: 6),
+              ],
 
-              // 6. SECTION 5: QUESTIONS TO ASK YOUR DOCTOR
+              // Section 5 remains numbered consistently when Section 4 is hidden.
               _buildSectionTitle('5. Questions to Ask Your Doctor / Clinician'),
               pw.SizedBox(height: 3),
               _buildQuestionsCard(displayedQuestions),
               pw.SizedBox(height: 6),
 
-              // 7. FOOTER DISCLAIMER
+              // Footer disclaimer
               _buildFooterDisclaimer(),
             ],
           );
@@ -129,6 +134,17 @@ class DoctorSummaryPdfService {
   // --- PDF COMPONENT BUILDERS ---
 
   pw.Widget _buildHeader(DoctorSummaryData data) {
+    final patientDetails = <String>[
+      if (data.partnerName.trim().isNotEmpty) data.partnerName.trim(),
+      if (data.partnerRole.trim().isNotEmpty) data.partnerRole.trim(),
+      if (data.partnerAge > 0) 'Age: ${data.partnerAge}',
+      if (data.bloodGroup.trim().isNotEmpty)
+        'Blood Group: ${data.bloodGroup.trim()}',
+    ].join(' | ');
+    final hasSyntheticDemo = data.measuredLabs.any(
+      (lab) => lab.isSyntheticDemo,
+    );
+
     return pw.Container(
       padding: const pw.EdgeInsets.all(8),
       decoration: pw.BoxDecoration(
@@ -155,7 +171,7 @@ class DoctorSummaryPdfService {
                   ),
                   pw.SizedBox(width: 5),
                   pw.Text(
-                    'PreNest — One-Page Doctor Visit Summary',
+                    _pdfSafeText('PreNest - One-Page Doctor Visit Summary'),
                     style: pw.TextStyle(
                       fontSize: 12.5,
                       fontWeight: pw.FontWeight.bold,
@@ -166,16 +182,23 @@ class DoctorSummaryPdfService {
               ),
               pw.SizedBox(height: 2),
               pw.Text(
-                'Confidential Clinical Discussion Aid • Prepared On-Device',
+                'Confidential Clinical Discussion Aid - Prepared On-Device',
                 style: const pw.TextStyle(fontSize: 7.5, color: _textMuted),
               ),
+              if (hasSyntheticDemo)
+                pw.Text(
+                  'SYNTHETIC DEMO DATA',
+                  style: const pw.TextStyle(fontSize: 6, color: _textMuted),
+                ),
             ],
           ),
           pw.Column(
             crossAxisAlignment: pw.CrossAxisAlignment.end,
             children: [
               pw.Text(
-                'Patient: ${data.partnerName} (${data.partnerRole}, Age: ${data.partnerAge}, Blood Group: ${data.bloodGroup})',
+                _pdfSafeText(
+                  'Patient: ${patientDetails.isEmpty ? "Not provided" : patientDetails}',
+                ),
                 style: pw.TextStyle(
                   fontSize: 8.5,
                   fontWeight: pw.FontWeight.bold,
@@ -184,7 +207,9 @@ class DoctorSummaryPdfService {
               ),
               pw.SizedBox(height: 1),
               pw.Text(
-                'Stage: ${data.stageDisplayName} • Date: ${_formatDate(data.generatedAt)}',
+                _pdfSafeText(
+                  'Stage: ${data.stageDisplayName} - Date: ${_formatDate(data.generatedAt)}',
+                ),
                 style: const pw.TextStyle(fontSize: 7.5, color: _textMuted),
               ),
             ],
@@ -246,7 +271,7 @@ class DoctorSummaryPdfService {
         ),
         pw.SizedBox(width: 4),
         pw.Text(
-          title,
+          _pdfSafeText(title),
           style: pw.TextStyle(
             fontSize: 8.5,
             fontWeight: pw.FontWeight.bold,
@@ -254,6 +279,59 @@ class DoctorSummaryPdfService {
           ),
         ),
       ],
+    );
+  }
+
+  pw.Widget _buildClinicalRollup(ClinicalSummary summary) {
+    final symptoms = summary.topSymptoms
+        .take(3)
+        .map((item) => '${item.title} (${item.count}d)')
+        .join(', ');
+    final flags = summary.worseOrRedFlagDates.take(3).join(', ');
+    final deltas = summary.labDeltas
+        .take(2)
+        .map(
+          (item) =>
+              '${item.testName}: ${item.previousValue} ${item.previousUnit} to '
+              '${item.latestValue} ${item.latestUnit}'
+              '${item.isOutsideRange ? ' (outside available range)' : ''}',
+        )
+        .join('; ');
+    final markers = summary.outOfRangeMarkers.take(2).join('; ');
+    final lines = [
+      '30-day symptoms: ${summary.totalLoggedDays} days; good ${summary.goodDays}, '
+          'medium ${summary.mediumDays}, worse ${summary.worseDays}.',
+      if (symptoms.isNotEmpty) 'Recurring: $symptoms.',
+      if (flags.isNotEmpty) 'Worse/red-flag dates: $flags.',
+      if (deltas.isNotEmpty) 'Latest lab comparisons: $deltas.',
+      if (markers.isNotEmpty) 'Out-of-range markers: $markers.',
+      'Partner sharing: ${summary.shareWithPartner ? "opted in" : "off by default"}.',
+    ];
+    return pw.Container(
+      padding: const pw.EdgeInsets.all(5),
+      decoration: pw.BoxDecoration(
+        color: _tealLight,
+        border: pw.Border.all(color: _borderLight, width: 0.6),
+        borderRadius: pw.BorderRadius.circular(4),
+      ),
+      child: pw.Column(
+        crossAxisAlignment: pw.CrossAxisAlignment.start,
+        children: [
+          pw.Text(
+            '30-Day Symptoms and Lab Trends',
+            style: pw.TextStyle(
+              fontSize: 7.2,
+              fontWeight: pw.FontWeight.bold,
+              color: _tealDark,
+            ),
+          ),
+          pw.SizedBox(height: 2),
+          pw.Text(
+            _pdfSafeText(lines.join(' ')),
+            style: const pw.TextStyle(fontSize: 7.2, lineSpacing: 1.0),
+          ),
+        ],
+      ),
     );
   }
 
@@ -303,9 +381,7 @@ class DoctorSummaryPdfService {
                 _buildTableCell(lab.dateStr),
                 _buildTableCell(lab.referenceRange),
                 _buildTableCell(
-                  lab.isSyntheticDemo
-                      ? '${lab.statusLabel} · SYNTHETIC DEMO'
-                      : lab.statusLabel,
+                  lab.statusLabel,
                   textColor: lab.isFlagged ? _amberDark : _tealPrimary,
                 ),
               ],
@@ -332,7 +408,7 @@ class DoctorSummaryPdfService {
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 3),
       child: pw.Text(
-        text,
+        _pdfSafeText(text),
         style: pw.TextStyle(
           fontSize: 6.8,
           fontWeight: pw.FontWeight.bold,
@@ -350,7 +426,7 @@ class DoctorSummaryPdfService {
     return pw.Padding(
       padding: const pw.EdgeInsets.symmetric(horizontal: 5, vertical: 2.5),
       child: pw.Text(
-        text,
+        _pdfSafeText(text),
         maxLines: 1,
         overflow: pw.TextOverflow.clip,
         style: pw.TextStyle(
@@ -396,7 +472,9 @@ class DoctorSummaryPdfService {
             pw.Padding(
               padding: const pw.EdgeInsets.only(top: 1.5),
               child: pw.Text(
-                'Flagged: ${cycle.flaggedPcosNames.take(3).join("; ")}',
+                _pdfSafeText(
+                  'Flagged: ${cycle.flaggedPcosNames.take(3).join("; ")}',
+                ),
                 style: const pw.TextStyle(fontSize: 6.2, color: _textMuted),
               ),
             ),
@@ -435,7 +513,7 @@ class DoctorSummaryPdfService {
                     text: pw.TextSpan(
                       children: [
                         pw.TextSpan(
-                          text: '${obs.title}: ',
+                          text: _pdfSafeText('${obs.title}: '),
                           style: pw.TextStyle(
                             fontSize: 6.5,
                             fontWeight: pw.FontWeight.bold,
@@ -445,7 +523,7 @@ class DoctorSummaryPdfService {
                           ),
                         ),
                         pw.TextSpan(
-                          text: obs.detail,
+                          text: _pdfSafeText(obs.detail),
                           style: const pw.TextStyle(
                             fontSize: 6.2,
                             color: _textDark,
@@ -487,7 +565,7 @@ class DoctorSummaryPdfService {
                   ),
                 ),
                 pw.Text(
-                  '${item.title}: ',
+                  _pdfSafeText('${item.title}: '),
                   style: pw.TextStyle(
                     fontSize: 6.5,
                     fontWeight: pw.FontWeight.bold,
@@ -496,7 +574,7 @@ class DoctorSummaryPdfService {
                 ),
                 pw.Expanded(
                   child: pw.Text(
-                    '${item.reason} — ${item.recommendation}',
+                    _pdfSafeText('${item.reason} - ${item.recommendation}'),
                     style: const pw.TextStyle(fontSize: 6.2, color: _textMuted),
                   ),
                 ),
@@ -539,7 +617,7 @@ class DoctorSummaryPdfService {
                 ),
                 pw.Expanded(
                   child: pw.Text(
-                    q,
+                    _pdfSafeText(q),
                     style: const pw.TextStyle(fontSize: 6.5, color: _textDark),
                   ),
                 ),
@@ -586,7 +664,7 @@ class DoctorSummaryPdfService {
         crossAxisAlignment: pw.CrossAxisAlignment.start,
         children: [
           pw.Text(
-            '$label ',
+            _pdfSafeText('$label '),
             style: pw.TextStyle(
               fontSize: 6.5,
               fontWeight: pw.FontWeight.bold,
@@ -595,7 +673,7 @@ class DoctorSummaryPdfService {
           ),
           pw.Expanded(
             child: pw.Text(
-              value,
+              _pdfSafeText(value),
               style: pw.TextStyle(
                 fontSize: 6.5,
                 fontWeight: isBoldValue
@@ -628,18 +706,69 @@ class DoctorSummaryPdfService {
     return '${dt.day} ${months[dt.month - 1]} ${dt.year}';
   }
 
+  static String _pdfSafeText(String value) {
+    final normalized = value
+        .replaceAll('‐', '-')
+        .replaceAll('‑', '-')
+        .replaceAll('‒', '-')
+        .replaceAll('–', '-')
+        .replaceAll('—', '-')
+        .replaceAll('−', '-')
+        .replaceAll('•', '-')
+        .replaceAll('·', '-')
+        .replaceAll('→', '->')
+        .replaceAll('↔', '<->')
+        .replaceAll('∅', 'none')
+        .replaceAll('☑', '[x]')
+        .replaceAll('☐', '[ ]')
+        .replaceAll(r'0\mathbb{d}', '0')
+        .replaceAll(r'\mathbb{d}', '')
+        .replaceAll(r'\mathbb', '')
+        .replaceAll('µ', 'u')
+        .replaceAll('μ', 'u')
+        .replaceAll('≤', '<=')
+        .replaceAll('≥', '>=')
+        .replaceAll('≠', '!=')
+        .replaceAll('≈', '~')
+        .replaceAll('±', '+/-')
+        .replaceAll('×', 'x')
+        .replaceAll('°', ' deg')
+        .replaceAll('’', "'")
+        .replaceAll('‘', "'")
+        .replaceAll('“', '"')
+        .replaceAll('”', '"')
+        .replaceAll('…', '...');
+    return String.fromCharCodes(
+      normalized.runes.map((rune) {
+        if (rune == 9 || rune == 10 || rune == 13) return rune;
+        return rune >= 0x20 && rune <= 0x7e ? rune : 0x3f;
+      }),
+    );
+  }
+
   /// Builds a clean plain-text formatted summary for quick copy or SMS/message sharing.
   String buildPlainTextSummary(DoctorSummaryData data) {
+    final patientDetails = <String>[
+      if (data.partnerName.trim().isNotEmpty) data.partnerName.trim(),
+      if (data.partnerRole.trim().isNotEmpty) data.partnerRole.trim(),
+      if (data.partnerAge > 0) 'Age: ${data.partnerAge}',
+      if (data.bloodGroup.trim().isNotEmpty)
+        'Blood Group: ${data.bloodGroup.trim()}',
+    ].join(' | ');
+    final hasSyntheticDemo = data.measuredLabs.any(
+      (lab) => lab.isSyntheticDemo,
+    );
     final buffer = StringBuffer();
     buffer.writeln('====================================');
-    buffer.writeln('PreNest — One-Page Doctor Visit Summary');
+    buffer.writeln('PreNest - One-Page Doctor Visit Summary');
     buffer.writeln('====================================');
     buffer.writeln(
-      'Patient: ${data.partnerName} (${data.partnerRole}, Age: ${data.partnerAge}, Blood Group: ${data.bloodGroup})',
+      'Patient: ${patientDetails.isEmpty ? "Not provided" : patientDetails}',
     );
     buffer.writeln(
-      'Stage / Mode: ${data.stageDisplayName} — ${data.stageDescription}',
+      'Stage / Mode: ${data.stageDisplayName} - ${data.stageDescription}',
     );
+    if (hasSyntheticDemo) buffer.writeln('SYNTHETIC DEMO DATA');
     buffer.writeln('Generated: ${_formatDate(data.generatedAt)}');
     buffer.writeln(
       'Notice: Informational only. Not a medical diagnosis or prescription.',
@@ -649,50 +778,81 @@ class DoctorSummaryPdfService {
     buffer.writeln('1. MEASURED LAB & VITALS FACTS:');
     for (final lab in data.measuredLabs) {
       buffer.writeln(
-        '  • ${lab.testName}: ${lab.valueWithUnit} (Printed Ref: ${lab.referenceRange}) [${lab.dateStr}] — ${lab.statusLabel}${lab.isSyntheticDemo ? ' · SYNTHETIC DEMO' : ''}',
+        '  - ${lab.testName}: ${lab.valueWithUnit} (Printed Ref: ${lab.referenceRange}) [${lab.dateStr}] - ${lab.statusLabel}',
       );
     }
     for (final vital in data.measuredVitals) {
       buffer.writeln(
-        '  • ${vital.label}: ${vital.value} (${vital.category}) [${vital.dateStr}]',
+        '  - ${vital.label}: ${vital.value} (${vital.category}) [${vital.dateStr}]',
       );
     }
     buffer.writeln('');
 
-    buffer.writeln('2. 6-MONTH CYCLE & PCOD/PCOS SUMMARY:');
+    buffer.writeln('2. CYCLE, DAILY SYMPTOMS & LAB TRENDS:');
     buffer.writeln(
-      '  • Mode: ${data.cycleSummary.irregularCycleMode ? "Irregular / Flexible Mode (PCOD/PCOS)" : "Regular Mode (~${data.cycleSummary.averageCycleLength} days)"}',
+      '  - Cycle mode: ${data.cycleSummary.irregularCycleMode ? "Irregular / Flexible Mode (PCOD/PCOS)" : "Regular Mode (~${data.cycleSummary.averageCycleLength} days)"}',
     );
     buffer.writeln(
-      '  • Cycle Status: Day ${data.cycleSummary.currentCycleDay} • Last Period: ${data.cycleSummary.lastPeriodDateStr} • Flow: ${data.cycleSummary.flowIntensity}',
+      '  - Cycle status: Day ${data.cycleSummary.currentCycleDay}; last period ${data.cycleSummary.lastPeriodDateStr}; flow ${data.cycleSummary.flowIntensity}',
     );
     buffer.writeln(
-      '  • Top Symptoms: ${data.cycleSummary.activeSymptoms.isEmpty ? "None reported" : data.cycleSummary.activeSymptoms.join(", ")}',
+      '  - Recent logged days: ${data.clinicalSummary.totalLoggedDays} '
+      '(Good ${data.clinicalSummary.goodDays}, Medium ${data.clinicalSummary.mediumDays}, '
+      'Worse ${data.clinicalSummary.worseDays})',
+    );
+    if (data.clinicalSummary.topSymptoms.isNotEmpty) {
+      buffer.writeln(
+        '  - Recurring symptoms: ${data.clinicalSummary.topSymptoms.map((item) => '${item.title} (${item.count} days)').join(', ')}',
+      );
+    }
+    if (data.clinicalSummary.worseOrRedFlagDates.isNotEmpty) {
+      buffer.writeln(
+        '  - Worse / red-flag dates: ${data.clinicalSummary.worseOrRedFlagDates.join(', ')}',
+      );
+    }
+    for (final delta in data.clinicalSummary.labDeltas) {
+      buffer.writeln(
+        '  - ${delta.testName}: ${delta.previousValue} ${delta.previousUnit} -> '
+        '${delta.latestValue} ${delta.latestUnit}'
+        '${delta.isSignificant ? ' (notable change)' : ''}'
+        '${delta.isOutsideRange ? ' (outside available reference range)' : ''}',
+      );
+    }
+    for (final marker in data.clinicalSummary.outOfRangeMarkers) {
+      buffer.writeln('  - Out-of-range marker: $marker');
+    }
+    buffer.writeln(
+      '  - Partner sharing: ${data.clinicalSummary.shareWithPartner ? "opted in" : "off by default"}.',
     );
     buffer.writeln(
-      '  • PCOS Self-Check: ${data.cycleSummary.flaggedPcosCount} of ${data.cycleSummary.totalPcosCount} indicators noted',
+      '  - Cycle symptoms: ${data.cycleSummary.activeSymptoms.isEmpty ? "None reported" : data.cycleSummary.activeSymptoms.join(", ")}',
+    );
+    buffer.writeln(
+      '  - PCOS Self-Check: ${data.cycleSummary.flaggedPcosCount} of ${data.cycleSummary.totalPcosCount} indicators noted',
     );
     if (data.cycleSummary.flaggedPcosNames.isNotEmpty) {
       buffer.writeln(
         '    - Flagged signs: ${data.cycleSummary.flaggedPcosNames.join("; ")}',
       );
     }
-    buffer.writeln('  • Pattern Note: ${data.cycleSummary.patternSummary}');
+    buffer.writeln('  - Pattern Note: ${data.cycleSummary.patternSummary}');
     buffer.writeln('');
 
     buffer.writeln('3. APP OBSERVATIONS (NON-DIAGNOSTIC):');
     for (final obs in data.appObservations) {
-      buffer.writeln('  • [${obs.category}] ${obs.title}: ${obs.detail}');
+      buffer.writeln('  - [${obs.category}] ${obs.title}: ${obs.detail}');
     }
     buffer.writeln('');
 
-    buffer.writeln('4. UNCERTAIN / NEEDS-REVIEW ITEMS:');
-    for (final item in data.uncertainItems) {
-      buffer.writeln(
-        '  • ${item.title} (${item.confidencePercent}): ${item.reason} -> Recommendation: ${item.recommendation}',
-      );
+    if (data.uncertainItems.isNotEmpty) {
+      buffer.writeln('4. UNCERTAIN / NEEDS-REVIEW ITEMS:');
+      for (final item in data.uncertainItems) {
+        buffer.writeln(
+          '  - ${item.title} (${item.confidencePercent}): ${item.reason} -> Recommendation: ${item.recommendation}',
+        );
+      }
+      buffer.writeln('');
     }
-    buffer.writeln('');
 
     buffer.writeln('5. QUESTIONS TO ASK YOUR DOCTOR:');
     var qNum = 1;
@@ -706,6 +866,6 @@ class DoctorSummaryPdfService {
       'Disclaimer: Informational summary generated on-device by PreNest. Not a medical diagnosis or prescription. Please verify against original lab reports.',
     );
     buffer.writeln('====================================');
-    return buffer.toString();
+    return _pdfSafeText(buffer.toString());
   }
 }

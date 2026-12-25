@@ -53,15 +53,9 @@ class DocumentScannerService {
       final qualityResult = imageFiles.isEmpty
           ? null
           : await qualityChecker.check(imageFiles.first);
-      if (qualityResult != null && !qualityResult.isAcceptable) {
-        return DocumentScanResult(
-          images: const <File>[],
-          pdfFile: null,
-          pdfPageCount: null,
-          qualityResult: qualityResult,
-        );
-      }
 
+      // Quality metrics are advisory; OCR and field verification handle the
+      // final readability decision without discarding the user's scan.
       final storedScan = await storage.save(
         jpegSources: imageFiles,
         pdfSource: pdfPath == null || pdfPath.isEmpty ? null : File(pdfPath),

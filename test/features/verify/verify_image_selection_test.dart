@@ -12,6 +12,7 @@ import 'package:prenest/app/providers.dart';
 import 'package:prenest/core/contracts/extraction_service.dart';
 import 'package:prenest/core/data/local_database_service.dart';
 import 'package:prenest/core/models/extracted_field.dart';
+import 'package:prenest/features/reports/capture/capture_quality_check_service.dart';
 import 'package:prenest/features/reports/capture/document_scanner_service.dart';
 import 'package:prenest/features/reports/capture/scan_screen.dart';
 import 'package:prenest/features/records/report_document_storage.dart';
@@ -58,6 +59,7 @@ void main() {
     required ExtractionService extractor,
     required GalleryDocumentPicker galleryPicker,
     PdfPageRasterizer? pdfPageRasterizer,
+    PdfEmbeddedTextReader? pdfEmbeddedTextReader,
   }) async {
     container = ProviderContainer(
       overrides: [
@@ -90,6 +92,7 @@ void main() {
                 return directory;
               },
               pdfPageRasterizer: pdfPageRasterizer,
+              pdfEmbeddedTextReader: pdfEmbeddedTextReader,
             ),
           ),
         ),
@@ -129,7 +132,19 @@ void main() {
         p.join(captureDirectory.path, 'camera-report.png'),
       )..writeAsBytesSync(imageBytes);
       final scanner = _FakeDocumentScannerService(
-        DocumentScanResult(images: [captureFile]),
+        DocumentScanResult(
+          images: [captureFile],
+          qualityResult: CaptureQualityResult(
+            imageFile: captureFile,
+            checks: const CaptureQualityChecks(
+              fileExists: true,
+              imageDecodable: true,
+              dimensionsValid: false,
+            ),
+            metrics: null,
+            failureReasons: const ['The image is too small.'],
+          ),
+        ),
       );
       final extractor = _RecordingExtractionService();
       await pumpWorkflow(
@@ -159,6 +174,10 @@ void main() {
       expect(scanner.callCount, 1);
       expect(scanner.lastGalleryImport, isFalse);
       expect(find.text('camera-report.png'), findsOneWidget);
+      expect(
+        find.textContaining('Image quality may affect OCR'),
+        findsOneWidget,
+      );
       expect(
         find.byKey(const ValueKey('verify-report-preview')),
         findsOneWidget,
@@ -328,6 +347,7 @@ void main() {
       galleryPicker: () async => [
         _MemoryPlatformFile('cbc-report.pdf', pdfBytes),
       ],
+      pdfEmbeddedTextReader: (_) async => '',
       pdfPageRasterizer: (_) async => Uint8List.fromList(imageBytes),
     );
 
@@ -340,8 +360,52 @@ void main() {
       container.read(verifyControllerProvider).selectedImageBytes,
       pdfBytes,
     );
+    expect(
+      container.read(verifyControllerProvider).captureQualityWarning,
+      isNull,
+    );
+    expect(find.textContaining('Image quality may affect OCR'), findsNothing);
     expect(extractor.bytes.single, imageBytes);
     expect(extractor.paths.single, endsWith('ocr-page-1.png'));
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('PDF embedded lab text is sent to parsing before raster OCR', (
+    tester,
+  ) async {
+    const pdfText = 'Report date 2026-12-20\nHemoglobin 12.6 g/dL';
+    final pdfBytes = Uint8List.fromList([37, 80, 68, 70]);
+    var rasterizerCalls = 0;
+    final extractor = _RecordingExtractionService();
+    await pumpWorkflow(
+      tester,
+      scanner: _FakeDocumentScannerService(null),
+      extractor: extractor,
+      galleryPicker: () async => [
+        _MemoryPlatformFile('digital-report.pdf', pdfBytes),
+      ],
+      pdfEmbeddedTextReader: (_) async => pdfText,
+      pdfPageRasterizer: (_) async {
+        rasterizerCalls++;
+        return Uint8List.fromList(imageBytes);
+      },
+    );
+
+    await tester.tap(find.byKey(const ValueKey('scan-gallery-option')));
+    await _settleAsync(tester);
+
+    expect(rasterizerCalls, 0);
+    expect(extractor.paths.single, endsWith('embedded-report-text.txt'));
+    expect(String.fromCharCodes(extractor.bytes.single), pdfText);
+    expect(
+      container.read(verifyControllerProvider).selectedImageBytes,
+      pdfBytes,
+    );
+    expect(
+      container.read(verifyControllerProvider).captureQualityWarning,
+      isNull,
+    );
+    expect(find.textContaining('Image quality may affect OCR'), findsNothing);
     expect(tester.takeException(), isNull);
   });
 

@@ -20,6 +20,13 @@ class MlKitExtractionService implements ExtractionService {
       );
     }
 
+    if (image.path.toLowerCase().endsWith('.txt')) {
+      return parser.parsePlainText(
+        await image.readAsString(),
+        sourceConfidence: 0.95,
+      );
+    }
+
     TextRecognizer? textRecognizer;
     try {
       final inputImage = InputImage.fromFilePath(image.path);

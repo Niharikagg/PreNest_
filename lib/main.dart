@@ -7,6 +7,7 @@ import 'app/router.dart';
 import 'app/theme.dart';
 import 'core/data/local_database_service.dart';
 import 'core/data/session_database_service.dart';
+import 'core/data/shared_preferences_app_metadata_store.dart';
 import 'core/security/app_security_service.dart';
 import 'core/security/flutter_secure_key_storage.dart';
 import 'core/security/local_auth_biometric_authenticator.dart';
@@ -30,12 +31,15 @@ Future<void> main() async {
       (platform == TargetPlatform.android || platform == TargetPlatform.iOS);
   if (!supportsSqlCipher) {
     final sessionDb = SessionDatabaseService();
+    const metadataStore = SharedPreferencesAppMetadataStore();
+    await metadataStore.initialize();
     await DemoReportSeeder(sessionDb).seedPcosIfNeeded();
     final initialResults = await sessionDb.getAllVerifiedResults();
     runApp(
       ProviderScope(
         overrides: [
           databaseServiceProvider.overrideWithValue(sessionDb),
+          appMetadataStoreProvider.overrideWithValue(metadataStore),
           initialVerifiedResultsProvider.overrideWithValue(initialResults),
         ],
         child: const MyApp(),

@@ -11,10 +11,15 @@ import 'package:prenest/app/providers.dart';
 import 'package:prenest/core/contracts/extraction_service.dart';
 import 'package:prenest/core/data/local_database_service.dart';
 import 'package:prenest/core/models/extracted_field.dart';
+import 'package:prenest/core/models/medical_report.dart';
+import 'package:prenest/core/models/report_test_result.dart';
 import 'package:prenest/core/models/verified_result.dart';
 import 'package:prenest/features/profile/profile_provider.dart';
 import 'package:prenest/features/records/report_document_storage.dart';
 import 'package:prenest/features/records/records_provider.dart';
+import 'package:prenest/features/reports/extraction/embedded_pdf_text_extractor.dart';
+import 'package:prenest/features/reports/extraction/mlkit_extractor.dart';
+import 'package:prenest/features/verify/scan_confidence_gate.dart';
 import 'package:prenest/features/verify/verify_controller.dart';
 import 'package:prenest/features/verify/verify_screen.dart';
 import 'package:sqflite_common_ffi/sqflite_ffi.dart';
@@ -226,10 +231,10 @@ void main() {
     );
     await _pumpNarrowScreen(tester, container);
     await _extract(container);
-    await _pumpFrames(tester);
+    await tester.pumpAndSettle();
 
     expect(find.text('CBC'), findsOneWidget);
-    expect(find.text('Extracted'), findsNWidgets(3));
+    expect(find.text('Verified'), findsNWidgets(3));
     expect(
       find.byKey(const ValueKey('verified-test-value-cbc_hb')),
       findsOneWidget,
@@ -344,18 +349,255 @@ void main() {
       await _extract(container);
       await _pumpFrames(tester);
 
-      expect(find.text('Missing information'), findsOneWidget);
-      expect(find.text('Not extracted'), findsNWidgets(2));
-      expect(find.textContaining('OCR confidence: 42%'), findsOneWidget);
-      await tester.tap(find.byKey(const ValueKey('confirm-save-report')));
-      await _pumpFrames(tester);
-
       expect(
-        find.text('Enter the date printed on the report (YYYY-MM-DD).'),
+        find.text(
+          'No readable lab values were found. Blank or missing results are skipped; rescan the document if you expected a value.',
+        ),
         findsOneWidget,
       );
-      expect(find.text('Enter a value from the report.'), findsOneWidget);
+      expect(find.text('Not extracted'), findsNothing);
+      expect(find.textContaining('OCR confidence: 42%'), findsNothing);
+      expect(
+        tester
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('confirm-save-report')),
+            )
+            .onPressed,
+        isNull,
+      );
       expect(await tester.runAsync(database.getAllReports), isEmpty);
+      expect(tester.takeException(), isNull);
+    },
+  );
+
+  testWidgets('yellow demo PDF keeps AMH visible until confirmed', (
+    tester,
+  ) async {
+    _setNarrowTestView(tester);
+    final scanInput = await tester.runAsync(() async {
+      final pdfBytes = await File(
+        'assets/demo_reports/demo_scan_yellow_test.pdf',
+      ).readAsBytes();
+      final rawText = await const EmbeddedPdfTextExtractor().extract(
+        Uint8List.fromList(pdfBytes),
+      );
+      final amhLines = rawText
+          .split(RegExp(r'\r?\n'))
+          .where(_containsAmhAlias)
+          .toList(growable: false);
+      debugPrint(
+        '[AMH 1/4 raw PDF text] lines=${jsonEncode(amhLines)} '
+        'codepoints=${amhLines.map(_unicodeCodePoints).join(' || ')}',
+      );
+      final textPath = p.join(directory.path, 'yellow-test-embedded.txt');
+      await File(textPath).writeAsString(rawText);
+      return (textPath: textPath);
+    });
+    expect(scanInput, isNotNull);
+    final input = scanInput!;
+    container = _container(
+      database,
+      const MlKitExtractionService(),
+      storage: const _TestReportDocumentStorage(),
+    );
+    final activePartnerId = container.read(coupleProvider).activePartner.id;
+    final priorReport = MedicalReport(
+      id: 'prior_amh_report',
+      personId: activePartnerId,
+      reportDate: DateTime.utc(2026, 12, 20),
+      stage: null,
+      trimester: null,
+      pregnancyWeek: null,
+      sourceName: 'prior-report.pdf',
+      provenance: RecordProvenance.userVerified,
+      results: [
+        ReportTestResult(
+          id: 'prior_amh',
+          testNameStd: 'AMH',
+          value: 5.3,
+          unit: 'ng/mL',
+          status: VerificationStatus.confirmed,
+          provenance: RecordProvenance.userVerified,
+        ),
+      ],
+    );
+    await tester.runAsync(() => database.saveReport(priorReport));
+    final document = SelectedReportDocument(
+      id: 'yellow-demo-pdf',
+      path: p.join(directory.path, 'yellow-test-preview.png'),
+      fileName: 'yellow-test-preview.png',
+      bytes: Uint8List.fromList(
+        base64Decode(
+          'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/pWQAAAAASUVORK5CYII=',
+        ),
+      ),
+      ocrImagePath: input.textPath,
+    );
+    await tester.runAsync(
+      () => container
+          .read(verifyControllerProvider.notifier)
+          .loadDocument(document),
+    );
+    final extractedFields = container.read(verifyControllerProvider).fields;
+    final amhField = extractedFields.singleWhere(
+      (field) => field.testNameStd == 'AMH',
+    );
+    final parsedSummary = extractedFields
+        .map(
+          (field) =>
+              '${field.testNameStd}=${field.value} ${field.unit} '
+              '@${field.confidence}',
+        )
+        .join('; ');
+    debugPrint(
+      '[AMH 2/4 parsed biomarker list] count=${extractedFields.length} '
+      'fields=$parsedSummary; raw_label=${amhField.testNameRaw} '
+      'canonical=${amhField.testNameStd} value=${amhField.value} '
+      'unit=${amhField.unit} confidence=${amhField.confidence}',
+    );
+    final priorReports = await tester.runAsync(
+      () => container.read(reportsByPersonProvider(activePartnerId).future),
+    );
+    expect(priorReports, isNotNull);
+    final amhAssessment = assessScanField(
+      field: amhField,
+      testName: amhField.testNameStd ?? amhField.testNameRaw,
+      value: amhField.value,
+      unit: amhField.unit ?? '',
+      priorReports: priorReports!,
+    );
+    debugPrint(
+      '[AMH 3/4 confidence gate] status=${amhAssessment.tier.name} '
+      'confidence=${amhField.confidence} reason=${amhAssessment.reason?.name} '
+      'dismissed=false filtered=${amhAssessment.tier == ScanFieldTier.gray} '
+      'normalized=${amhAssessment.normalizedValue} '
+      'normalized_unit=${amhAssessment.normalizedUnit}',
+    );
+    await _pumpNarrowScreen(tester, container);
+    await _pumpFrames(tester);
+
+    final amhCard = find.byKey(ValueKey('extracted-result-${amhField.id}'));
+    final amhValue = tester
+        .widget<TextFormField>(
+          find.byKey(ValueKey('verified-test-value-${amhField.id}')),
+        )
+        .controller!
+        .text;
+    final amhUnit = tester
+        .widget<TextFormField>(
+          find.byKey(ValueKey('verified-test-unit-${amhField.id}')),
+        )
+        .controller!
+        .text;
+    final amhReasonVisible = find
+        .textContaining('Unverified · Unit mismatch')
+        .evaluate()
+        .isNotEmpty;
+    final renderedNames = extractedFields
+        .where(
+          (field) => find
+              .byKey(ValueKey('extracted-result-${field.id}'))
+              .evaluate()
+              .isNotEmpty,
+        )
+        .map((field) => field.testNameStd ?? field.testNameRaw)
+        .toList(growable: false);
+    final saveEnabled =
+        tester
+            .widget<FilledButton>(
+              find.byKey(const ValueKey('confirm-save-report')),
+            )
+            .onPressed !=
+        null;
+    debugPrint(
+      '[AMH 4/4 final review-card list] rendered=$renderedNames '
+      'group=Needs a quick check card_present=${amhCard.evaluate().isNotEmpty} label=AMH '
+      'value=$amhValue unit=$amhUnit reason_badge=${amhReasonVisible ? 'Unit mismatch' : 'missing'} '
+      'dismissed=false save_enabled=$saveEnabled',
+    );
+
+    expect(amhCard, findsOneWidget);
+    expect(amhReasonVisible, isTrue);
+    expect(saveEnabled, isFalse);
+    expect(extractedFields, hasLength(10));
+    expect(
+      find.byKey(ValueKey('verified-test-name-${amhField.id}')),
+      findsOneWidget,
+    );
+    expect(find.textContaining('Unverified · Unit mismatch'), findsOneWidget);
+    final unverifiedAmh = tester.getRect(
+      find.textContaining('Unverified · Unit mismatch'),
+    );
+    expect(unverifiedAmh.top, greaterThanOrEqualTo(0));
+    expect(unverifiedAmh.bottom, lessThan(tester.view.physicalSize.height));
+    expect(
+      tester
+          .widget<TextFormField>(
+            find.byKey(ValueKey('verified-test-value-${amhField.id}')),
+          )
+          .controller!
+          .text,
+      '2.8',
+    );
+    final confirmAmh = find.byKey(
+      ValueKey('confirm-scan-field-${amhField.id}'),
+    );
+    final confirmRect = tester.getRect(confirmAmh);
+    expect(confirmRect.top, greaterThanOrEqualTo(0));
+    expect(confirmRect.bottom, lessThan(tester.view.physicalSize.height));
+    await tester.tap(confirmAmh);
+    await _pumpFrames(tester);
+    expect(find.text('Confirmed'), findsOneWidget);
+    expect(
+      tester
+          .widget<FilledButton>(
+            find.byKey(const ValueKey('confirm-save-report')),
+          )
+          .onPressed,
+      isNotNull,
+    );
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('suppresses blur warning when seven supported tests are green', (
+    tester,
+  ) async {
+    _setLargeTestView(tester);
+    container = _container(
+      database,
+      _FixedExtractionService(_supportedFields()),
+    );
+    await _pumpScreen(
+      tester,
+      container,
+      initialDocument: _initialDocument(
+        captureQualityWarning: 'The image appears blurred. Please rescan.',
+      ),
+    );
+    await _pumpFrames(tester);
+
+    expect(find.textContaining('image appears blurred'), findsNothing);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets(
+    'keeps blur warning when fewer than seven supported tests are green',
+    (tester) async {
+      _setLargeTestView(tester);
+      container = _container(
+        database,
+        _FixedExtractionService([_field(date: DateTime.utc(2026, 12, 20))]),
+      );
+      await _pumpScreen(
+        tester,
+        container,
+        initialDocument: _initialDocument(
+          captureQualityWarning: 'The image appears blurred. Please rescan.',
+        ),
+      );
+      await _pumpFrames(tester);
+
+      expect(find.textContaining('image appears blurred'), findsOneWidget);
       expect(tester.takeException(), isNull);
     },
   );
@@ -393,17 +635,58 @@ ProviderContainer _container(
 
 Future<void> _pumpScreen(
   WidgetTester tester,
-  ProviderContainer container,
-) async {
+  ProviderContainer container, {
+  SelectedReportDocument? initialDocument,
+}) async {
   await tester.pumpWidget(
     UncontrolledProviderScope(
       container: container,
       child: MaterialApp(
-        home: Scaffold(body: VerifyScreen(onReportSaved: () {})),
+        home: Scaffold(
+          body: VerifyScreen(
+            initialDocument: initialDocument,
+            onReportSaved: () {},
+          ),
+        ),
       ),
     ),
   );
   await _pumpFrames(tester);
+}
+
+SelectedReportDocument _initialDocument({String? captureQualityWarning}) {
+  return SelectedReportDocument(
+    id: 'quality-warning-test',
+    path: 'test-report.png',
+    fileName: 'test-report.png',
+    bytes: Uint8List.fromList([1, 2, 3]),
+    ocrImagePath: 'test-report.png',
+    captureQualityWarning: captureQualityWarning,
+  );
+}
+
+List<ExtractedField> _supportedFields() {
+  const labs = [
+    ('AMH', 2.1, 'ng/mL'),
+    ('Fasting Blood Sugar', 92.0, 'mg/dL'),
+    ('Fasting Insulin', 14.6, 'uIU/mL'),
+    ('FSH', 6.0, 'mIU/mL'),
+    ('HbA1c', 5.4, '%'),
+    ('Hemoglobin', 12.6, 'g/dL'),
+    ('LH', 9.1, 'mIU/mL'),
+  ];
+  return [
+    for (final (name, value, unit) in labs)
+      _field(
+        id: 'quality_$name',
+        testNameRaw: name,
+        testNameStd: name,
+        value: value,
+        unit: unit,
+        date: DateTime.utc(2026, 12, 20),
+        confidence: 0.99,
+      ),
+  ];
 }
 
 Future<void> _pumpNarrowScreen(
@@ -463,6 +746,30 @@ Future<void> _extract(ProviderContainer container) async {
         ),
       );
 }
+
+bool _containsAmhAlias(String line) {
+  final normalized = line
+      .replaceAll('Α', 'A')
+      .replaceAll('α', 'a')
+      .replaceAll('Μ', 'M')
+      .replaceAll('μ', 'm')
+      .replaceAll('Η', 'H')
+      .replaceAll('η', 'h')
+      .replaceAll('А', 'A')
+      .replaceAll('а', 'a')
+      .replaceAll('М', 'M')
+      .replaceAll('м', 'm')
+      .replaceAll('Н', 'H')
+      .replaceAll('н', 'h')
+      .toLowerCase();
+  return normalized.contains('amh') ||
+      normalized.contains('anti-mullerian') ||
+      normalized.contains('anti mullerian');
+}
+
+String _unicodeCodePoints(String value) => value.runes
+    .map((rune) => 'U+${rune.toRadixString(16).padLeft(4, '0').toUpperCase()}')
+    .join(' ');
 
 ExtractedField _field({
   String id = 'field_hb',

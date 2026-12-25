@@ -10,8 +10,11 @@ import '../core/security/local_auth_biometric_authenticator.dart';
 import '../features/reminders/local_reminder_service.dart';
 import '../features/reports/capture/document_scanner_service.dart';
 import '../features/records/report_document_storage.dart';
+import '../features/security/name_alias_store.dart';
+import '../features/security/partner_access_store.dart';
 import '../features/trends/default_trend_service.dart';
 import '../features/validity/default_validity_engine.dart';
+import '../features/profile/profile_provider.dart';
 
 export '../core/di.dart';
 
@@ -58,3 +61,28 @@ final documentScannerServiceProvider = Provider<DocumentScannerService>((ref) {
 final reportDocumentStorageProvider = Provider<ReportDocumentStorage>((ref) {
   return const ReportDocumentStorage();
 });
+
+/// Persists user-confirmed test-name corrections for report verification.
+final nameAliasStoreProvider = Provider<NameAliasStore>((ref) {
+  final storage = FlutterSecureKeyStorage();
+  return NameAliasStore(secureStorage: storage);
+});
+
+/// Persists explicit partner-access grants for period lab summaries/tasks.
+final partnerAccessStoreProvider = Provider<PartnerAccessStore>((ref) {
+  final storage = FlutterSecureKeyStorage();
+  return PartnerAccessStore(secureStorage: storage);
+});
+
+/// Active grant from the primary partner (Her) to the secondary partner (Him)
+/// for viewing period lab summaries and tasks.
+final partnerAccessGrantProvider =
+    FutureProvider.family<PartnerAccessGrant?, String>((ref, partnerId) async {
+      final couple = ref.watch(coupleProvider);
+      final store = ref.read(partnerAccessStoreProvider);
+      return store.getGrant(
+        coupleId: couple.coupleId,
+        granterId: couple.primaryPartner.id,
+        partnerId: partnerId,
+      );
+    });

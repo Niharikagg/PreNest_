@@ -17,6 +17,8 @@ class AppShell extends ConsumerWidget {
     final activePartner = couple.activePartner;
     final currentIndex = navigationShell.currentIndex;
     final theme = Theme.of(context);
+    final currentPath = GoRouterState.of(context).uri.path;
+    final scannerActive = currentPath == '/scan';
     final activeName = activePartner.name.trim().isEmpty
         ? activePartner.role
         : activePartner.name.trim();
@@ -87,56 +89,243 @@ class AppShell extends ConsumerWidget {
         ],
       ),
       body: navigationShell,
-      floatingActionButton: FloatingActionButton(
-        mini: true,
-        backgroundColor: theme.colorScheme.primary,
-        foregroundColor: Colors.white,
-        tooltip: AppStrings.t('AI Advisor', currentLang),
-        onPressed: () => context.push('/advisor'),
-        child: const Icon(Icons.support_agent_rounded),
-      ),
+      floatingActionButton: currentPath == '/verify'
+          ? null
+          : FloatingActionButton(
+              mini: true,
+              backgroundColor: theme.colorScheme.primary,
+              foregroundColor: Colors.white,
+              tooltip: AppStrings.t('AI Advisor', currentLang),
+              onPressed: () => context.push('/advisor'),
+              child: const Icon(Icons.support_agent_rounded),
+            ),
       bottomNavigationBar: Container(
+        key: const ValueKey('app-bottom-navigation'),
         decoration: BoxDecoration(
           color: theme.colorScheme.surface,
           border: Border(
             top: BorderSide(color: theme.colorScheme.outlineVariant, width: 1),
           ),
         ),
-        child: NavigationBar(
-          selectedIndex: currentIndex,
-          onDestinationSelected: (index) {
-            navigationShell.goBranch(
-              index,
-              initialLocation: index == currentIndex,
-            );
-          },
-          destinations: [
-          NavigationDestination(
-            icon: const Icon(Icons.today_outlined),
-            selectedIcon: const Icon(Icons.today),
-            label: AppStrings.t('Today', currentLang),
+        child: SafeArea(
+          top: false,
+          child: SizedBox(
+            height: 76,
+            child: Row(
+              children: [
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _ShellNavItem(
+                          label: AppStrings.t('Today', currentLang),
+                          icon: Icons.today_outlined,
+                          selectedIcon: Icons.today,
+                          isSelected: currentIndex == 0,
+                          onTap: () => navigationShell.goBranch(
+                            0,
+                            initialLocation: currentIndex == 0,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: _ShellNavItem(
+                          label: AppStrings.t('Care', currentLang),
+                          icon: Icons.health_and_safety_outlined,
+                          selectedIcon: Icons.health_and_safety,
+                          isSelected: currentIndex == 1,
+                          onTap: () => navigationShell.goBranch(
+                            1,
+                            initialLocation: currentIndex == 1,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                SizedBox(
+                  width: 76,
+                  child: _ScannerNavAction(
+                    label: AppStrings.t('Scan', currentLang),
+                    isSelected: scannerActive,
+                    onTap: () => context.go('/scan'),
+                  ),
+                ),
+                Expanded(
+                  child: Row(
+                    children: [
+                      Expanded(
+                        child: _ShellNavItem(
+                          label: AppStrings.t('Together', currentLang),
+                          icon: Icons.people_outline,
+                          selectedIcon: Icons.people,
+                          isSelected: currentIndex == 2,
+                          onTap: () => navigationShell.goBranch(
+                            2,
+                            initialLocation: currentIndex == 2,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: _ShellNavItem(
+                          label: AppStrings.t('Learn', currentLang),
+                          icon: Icons.menu_book_outlined,
+                          selectedIcon: Icons.menu_book,
+                          isSelected: currentIndex == 3,
+                          onTap: () => navigationShell.goBranch(
+                            3,
+                            initialLocation: currentIndex == 3,
+                          ),
+                        ),
+                      ),
+                      Expanded(
+                        child: _ShellNavItem(
+                          label: AppStrings.t('Vault', currentLang),
+                          icon: Icons.folder_open_outlined,
+                          selectedIcon: Icons.folder_open,
+                          isSelected: currentIndex == 4,
+                          onTap: () => navigationShell.goBranch(
+                            4,
+                            initialLocation: currentIndex == 4,
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: const Icon(Icons.health_and_safety_outlined),
-            selectedIcon: const Icon(Icons.health_and_safety),
-            label: AppStrings.t('Care', currentLang),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.people_outline),
-            selectedIcon: const Icon(Icons.people),
-            label: AppStrings.t('Together', currentLang),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.menu_book_outlined),
-            selectedIcon: const Icon(Icons.menu_book),
-            label: AppStrings.t('Learn', currentLang),
-          ),
-          NavigationDestination(
-            icon: const Icon(Icons.folder_open_outlined),
-            selectedIcon: const Icon(Icons.folder_open),
-            label: AppStrings.t('Vault', currentLang),
-          ),
-        ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ShellNavItem extends StatelessWidget {
+  const _ShellNavItem({
+    required this.label,
+    required this.icon,
+    required this.selectedIcon,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final IconData selectedIcon;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = isSelected
+        ? theme.colorScheme.primary
+        : theme.colorScheme.onSurfaceVariant;
+    return Semantics(
+      key: ValueKey('shell-nav-item-${label.toLowerCase()}'),
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: InkWell(
+        onTap: onTap,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 48,
+              height: 30,
+              decoration: BoxDecoration(
+                color: isSelected
+                    ? theme.colorScheme.secondaryContainer
+                    : Colors.transparent,
+                borderRadius: BorderRadius.circular(18),
+              ),
+              child: Icon(
+                isSelected ? selectedIcon : icon,
+                size: 21,
+                color: color,
+              ),
+            ),
+            const SizedBox(height: 2),
+            Text(
+              label,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                color: color,
+                fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
+              ),
+            ),
+          ],
+        ),
+      ),
+    );
+  }
+}
+
+class _ScannerNavAction extends StatelessWidget {
+  const _ScannerNavAction({
+    required this.label,
+    required this.isSelected,
+    required this.onTap,
+  });
+
+  final String label;
+  final bool isSelected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Semantics(
+      key: ValueKey('shell-nav-item-${label.toLowerCase()}'),
+      button: true,
+      selected: isSelected,
+      label: label,
+      child: Tooltip(
+        message: label,
+        child: Column(
+          mainAxisAlignment: MainAxisAlignment.center,
+          children: [
+            Transform.translate(
+              offset: const Offset(0, -9),
+              child: Material(
+                key: const ValueKey('scanner-nav-action'),
+                color: theme.colorScheme.primary,
+                elevation: isSelected ? 9 : 6,
+                shape: const CircleBorder(),
+                child: InkWell(
+                  onTap: onTap,
+                  customBorder: const CircleBorder(),
+                  child: SizedBox(
+                    width: 56,
+                    height: 56,
+                    child: Icon(
+                      Icons.document_scanner_outlined,
+                      color: theme.colorScheme.onPrimary,
+                      size: 27,
+                    ),
+                  ),
+                ),
+              ),
+            ),
+            Text(
+              key: const ValueKey('scanner-nav-label'),
+              label,
+              maxLines: 1,
+              style: theme.textTheme.labelSmall?.copyWith(
+                fontSize: 10,
+                color: isSelected
+                    ? theme.colorScheme.primary
+                    : theme.colorScheme.onSurfaceVariant,
+                fontWeight: FontWeight.w700,
+              ),
+            ),
+          ],
         ),
       ),
     );

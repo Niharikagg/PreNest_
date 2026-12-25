@@ -1,0 +1,131 @@
+%PDF-1.3
+%“Œ‹ž ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/Contents 8 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 7 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
+
+>> 
+  /Type /Page
+>>
+endobj
+5 0 obj
+<<
+/PageMode /UseNone /Pages 7 0 R /Type /Catalog
+>>
+endobj
+6 0 obj
+<<
+/Author (PreNest synthetic demo data) /CreationDate (D:20261225214130+05'00') /Creator (anonymous) /Keywords () /ModDate (D:20261225214130+05'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (Fictional data for scanner confidence-gate testing) /Title (Synthetic Demo Lab Report - Yellow Gate Test) /Trapped /False
+>>
+endobj
+7 0 obj
+<<
+/Count 1 /Kids [ 4 0 R ] /Type /Pages
+>>
+endobj
+8 0 obj
+<<
+/Length 2462
+>>
+stream
+1 0 0 1 0 0 cm  BT /F1 12 Tf 14.4 TL ET
+BT /F2 15 Tf 18 TL ET
+BT 1 0 0 1 50 791.8898 Tm (SAMPLE DIAGNOSTICS - DEMO DATA, NOT A REAL REPORT) Tj T* ET
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 50 761.8898 Tm (Patient: Demo User \(fictional\)) Tj T* ET
+BT 1 0 0 1 50 743.8898 Tm (Report Date: 25/12/2026) Tj T* ET
+BT 1 0 0 1 50 725.8898 Tm (Cycle Day: 8) Tj T* ET
+BT /F2 11 Tf 13.2 TL ET
+BT 1 0 0 1 50 686.8898 Tm (Test Name) Tj T* ET
+BT 1 0 0 1 250 686.8898 Tm (Result) Tj T* ET
+BT 1 0 0 1 340 686.8898 Tm (Unit) Tj T* ET
+BT 1 0 0 1 430 686.8898 Tm (Reference Range) Tj T* ET
+.35 .35 .35 RG
+.7 w
+n 50 679.8898 m 545.2756 679.8898 l S
+BT /F1 11 Tf 13.2 TL ET
+BT 1 0 0 1 50 656.8898 Tm (Hemoglobin) Tj T* ET
+BT 1 0 0 1 250 656.8898 Tm (12.7) Tj T* ET
+BT 1 0 0 1 340 656.8898 Tm (g/dL) Tj T* ET
+BT 1 0 0 1 430 656.8898 Tm (12.0 - 15.0) Tj T* ET
+BT 1 0 0 1 50 630.8898 Tm (Fasting Blood Sugar) Tj T* ET
+BT 1 0 0 1 250 630.8898 Tm (94) Tj T* ET
+BT 1 0 0 1 340 630.8898 Tm (mg/dL) Tj T* ET
+BT 1 0 0 1 430 630.8898 Tm (70 - 99) Tj T* ET
+BT 1 0 0 1 50 604.8898 Tm (HbA1c) Tj T* ET
+BT 1 0 0 1 250 604.8898 Tm (5.5) Tj T* ET
+BT 1 0 0 1 340 604.8898 Tm (%) Tj T* ET
+BT 1 0 0 1 430 604.8898 Tm (4.0 - 5.6) Tj T* ET
+BT 1 0 0 1 50 578.8898 Tm (Fasting Insulin) Tj T* ET
+BT 1 0 0 1 250 578.8898 Tm (14.2) Tj T* ET
+BT 1 0 0 1 340 578.8898 Tm (uIU/mL) Tj T* ET
+BT 1 0 0 1 430 578.8898 Tm (2.6 - 24.9) Tj T* ET
+BT 1 0 0 1 50 552.8898 Tm (TSH) Tj T* ET
+BT 1 0 0 1 250 552.8898 Tm (2.6) Tj T* ET
+BT 1 0 0 1 340 552.8898 Tm (uIU/mL) Tj T* ET
+BT 1 0 0 1 430 552.8898 Tm (0.4 - 4.0) Tj T* ET
+BT 1 0 0 1 50 526.8898 Tm (LH) Tj T* ET
+BT 1 0 0 1 250 526.8898 Tm (9.4) Tj T* ET
+BT 1 0 0 1 340 526.8898 Tm (mIU/mL) Tj T* ET
+BT 1 0 0 1 430 526.8898 Tm (2.4 - 12.6) Tj T* ET
+BT 1 0 0 1 50 500.8898 Tm (FSH) Tj T* ET
+BT 1 0 0 1 250 500.8898 Tm (6.1) Tj T* ET
+BT 1 0 0 1 340 500.8898 Tm (mIU/mL) Tj T* ET
+BT 1 0 0 1 430 500.8898 Tm (3.5 - 12.5) Tj T* ET
+BT 1 0 0 1 50 474.8898 Tm (Prolactin) Tj T* ET
+BT 1 0 0 1 250 474.8898 Tm (17.0) Tj T* ET
+BT 1 0 0 1 340 474.8898 Tm (ng/mL) Tj T* ET
+BT 1 0 0 1 430 474.8898 Tm (4.8 - 23.3) Tj T* ET
+BT 1 0 0 1 50 448.8898 Tm (AMH) Tj T* ET
+BT 1 0 0 1 250 448.8898 Tm (20.0) Tj T* ET
+BT 1 0 0 1 340 448.8898 Tm (pmol/L) Tj T* ET
+BT 1 0 0 1 430 448.8898 Tm (7.1 - 28.6) Tj T* ET
+BT 1 0 0 1 50 422.8898 Tm (Serum Testosterone) Tj T* ET
+BT 1 0 0 1 250 422.8898 Tm (42) Tj T* ET
+BT 1 0 0 1 340 422.8898 Tm (ng/dL) Tj T* ET
+BT 1 0 0 1 430 422.8898 Tm (8 - 48) Tj T* ET
+ 
+endstream
+endobj
+xref
+0 9
+0000000000 65535 f 
+0000000061 00000 n 
+0000000102 00000 n 
+0000000209 00000 n 
+0000000321 00000 n 
+0000000524 00000 n 
+0000000592 00000 n 
+0000000946 00000 n 
+0000001005 00000 n 
+trailer
+<<
+/ID 
+[<1a7c639e16c9d7af439b41693b71f2dd><1a7c639e16c9d7af439b41693b71f2dd>]
+% ReportLab generated PDF document -- digest (opensource)
+
+/Info 6 0 R
+/Root 5 0 R
+/Size 9
+>>
+startxref
+3518
+%%EOF

@@ -7,11 +7,22 @@ import '../cycle/cycle_tracker_provider.dart';
 import '../cycle/pcos_lab_panel_provider.dart';
 import '../cycle/pcos_self_check_provider.dart';
 import '../insights/mood_state_insight_provider.dart';
+import '../onboarding/mode_selection_state.dart';
 import '../profile/profile_provider.dart';
 import '../records/records_provider.dart';
 import '../records/vitals_log_screen.dart';
 import '../stage/stage_provider.dart';
+import '../symptoms/symptom_day_log.dart';
+import '../symptoms/symptom_log_repository.dart';
+import '../trends/trend_models.dart';
+import 'clinical_summary_builder.dart';
+import 'lab_reference_ranges.dart';
+import 'saved_doctor_questions_repository.dart';
+import '../verify/lab_scan_questions.dart';
 import '../verify/verify_controller.dart';
+import '../trends/reference_range.dart';
+
+export 'lab_reference_ranges.dart' show kStandardLabRanges;
 
 /// Single item in the Measured Lab Facts section.
 @immutable
@@ -23,6 +34,7 @@ class LabFactItem {
   final String statusLabel;
   final bool isFlagged;
   final bool isSyntheticDemo;
+  final DateTime? sortDate;
 
   const LabFactItem({
     required this.testName,
@@ -32,6 +44,7 @@ class LabFactItem {
     required this.statusLabel,
     this.isFlagged = false,
     this.isSyntheticDemo = false,
+    this.sortDate,
   });
 }
 
@@ -128,6 +141,9 @@ class DoctorSummaryData {
   final CycleSummaryData cycleSummary;
   final List<AppObservationItem> appObservations;
   final List<UncertainItem> uncertainItems;
+  final ClinicalSummary clinicalSummary;
+  final bool clinicalSummaryLoading;
+  final String? clinicalSummaryError;
   final List<String> autoQuestions;
   final List<String> customQuestions;
 
@@ -144,6 +160,9 @@ class DoctorSummaryData {
     required this.cycleSummary,
     required this.appObservations,
     required this.uncertainItems,
+    required this.clinicalSummary,
+    required this.clinicalSummaryLoading,
+    required this.clinicalSummaryError,
     required this.autoQuestions,
     required this.customQuestions,
   });
@@ -152,47 +171,60 @@ class DoctorSummaryData {
 }
 
 /// Notifier allowing the user to add and remove custom questions for their doctor.
-class CustomDoctorQuestionsNotifier extends Notifier<List<String>> {
-  @override
-  List<String> build() => [
+class CustomDoctorQuestionsNotifier extends AsyncNotifier<List<String>> {
+  static const _initialQuestions = [
     'Are there specific preconception supplements or dosage adjustments recommended for our stage?',
   ];
 
-  void addQuestion(String question) {
+  @override
+  Future<List<String>> build() {
+    return ref
+        .watch(savedDoctorQuestionsRepositoryProvider)
+        .getQuestions(initialQuestions: _initialQuestions);
+  }
+
+  Future<void> addQuestion(String question) async {
     final trimmed = question.trim();
-    if (trimmed.isNotEmpty && !state.contains(trimmed)) {
-      state = [...state, trimmed];
-    }
+    if (trimmed.isEmpty) return;
+    final current =
+        state.asData?.value ??
+        await ref
+            .read(savedDoctorQuestionsRepositoryProvider)
+            .getQuestions(initialQuestions: _initialQuestions);
+    if (current.contains(trimmed)) return;
+    final updated = [...current, trimmed];
+    await ref
+        .read(savedDoctorQuestionsRepositoryProvider)
+        .saveQuestions(updated);
+    state = AsyncData(updated);
   }
 
-  void removeQuestion(int index) {
-    if (index >= 0 && index < state.length) {
-      final updated = List<String>.from(state)..removeAt(index);
-      state = updated;
-    }
+  Future<void> removeQuestion(int index) async {
+    final current =
+        state.asData?.value ??
+        await ref
+            .read(savedDoctorQuestionsRepositoryProvider)
+            .getQuestions(initialQuestions: _initialQuestions);
+    if (index < 0 || index >= current.length) return;
+    final updated = List<String>.from(current)..removeAt(index);
+    await ref
+        .read(savedDoctorQuestionsRepositoryProvider)
+        .saveQuestions(updated);
+    state = AsyncData(updated);
   }
 
-  void clearQuestions() {
-    state = [];
+  Future<void> clearQuestions() async {
+    await ref
+        .read(savedDoctorQuestionsRepositoryProvider)
+        .saveQuestions(const []);
+    state = const AsyncData([]);
   }
 }
 
 final customDoctorQuestionsProvider =
-    NotifierProvider<CustomDoctorQuestionsNotifier, List<String>>(
+    AsyncNotifierProvider<CustomDoctorQuestionsNotifier, List<String>>(
       CustomDoctorQuestionsNotifier.new,
     );
-
-/// Reference range lookup dictionary for standardized lab tests.
-const Map<String, String> kStandardLabRanges = {
-  'Hemoglobin': '12.0 – 15.5 g/dL',
-  'TSH': '0.4 – 4.0 mIU/L',
-  'Vitamin D': '20.0 – 50.0 ng/mL',
-  'AMH': '1.0 – 4.0 ng/mL',
-  'Fasting Blood Sugar': '70.0 – 99.0 mg/dL',
-  'Ferritin': '15.0 – 150.0 ng/mL',
-  'Semen Analysis Motility': '>= 40 %',
-  'Serum Testosterone': '300.0 – 1000.0 ng/dL',
-};
 
 String _formatShortDate(DateTime dt) {
   const months = [
@@ -213,7 +245,7 @@ String _formatShortDate(DateTime dt) {
 }
 
 /// Riverpod provider aggregating live data across all PreNest health providers into
-/// a structured 5-section doctor summary model.
+/// a structured doctor-visit summary model.
 final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
   final couple = ref.watch(coupleProvider);
   final activePartner = couple.activePartner;
@@ -225,11 +257,46 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
   final labPanelState = ref.watch(pcosLabPanelProvider);
   final moodInsight = ref.watch(moodStateInsightProvider);
   final verifyState = ref.watch(verifyControllerProvider);
-  final customQuestions = ref.watch(customDoctorQuestionsProvider);
+  final customQuestionsState = ref.watch(customDoctorQuestionsProvider);
+  final customQuestions =
+      customQuestionsState.asData?.value ?? const <String>[];
+  final labScanQuestions = ref.watch(labScanQuestionsProvider);
+  final symptomLogsState = ref.watch(symptomLogsProvider);
+  final symptomLogs = symptomLogsState.asData?.value ?? const <SymptomDayLog>[];
+  final reportsState = ref.watch(reportsByPersonProvider(activePartner.id));
+  final reports = reportsState.asData?.value ?? const [];
+  final savedQuestionInputs = [
+    ...customQuestions,
+    ...labScanQuestions.map((question) => '[${question.tag}] ${question.text}'),
+  ];
+  final clinicalSummary = const ClinicalSummaryBuilder().build(
+    recentLogs: _recentLogs(symptomLogs),
+    reports: reports.map(SavedLabReport.fromMedicalReport).toList(),
+    savedQuestions: savedQuestionInputs,
+  );
+  final clinicalSummaryErrors = [
+    if (symptomLogsState.hasError) 'Symptom history: ${symptomLogsState.error}',
+    if (reportsState.hasError) 'Saved lab reports: ${reportsState.error}',
+  ];
 
   // 1. MEASURED LAB & VITALS FACTS
   final measuredLabs = <LabFactItem>[];
   final seenTestNames = <String>{};
+  final isPeriodMode =
+      ref.read(modeSelectionProvider).activeMode(stage) ==
+      PreNestMode.periodTracker;
+
+  final parameterRanges = <String, String>{};
+  for (final parameter in trendParametersFor(
+    activePartner,
+    periodMode: isPeriodMode,
+  )) {
+    if (parameter.referenceRange != null &&
+        parameter.referenceRange!.isNotEmpty) {
+      parameterRanges[parameter.testName] = parameter.referenceRange!;
+    }
+  }
+  parameterRanges.addAll(kStandardLabRanges);
 
   // Pull latest verified lab records for active partner
   final grouped = <String, List<VerifiedResult>>{};
@@ -241,7 +308,14 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
     final list = entry.value..sort((a, b) => a.date.compareTo(b.date));
     final latest = list.last;
     final stdRange =
-        kStandardLabRanges[latest.testNameStd] ?? 'Printed range on report';
+        kStandardLabRanges[latest.testNameStd] ??
+        parameterRanges[latest.testNameStd] ??
+        'Printed range on report';
+    final referenceRange = ReferenceRange.parse(stdRange);
+    final isFlagged =
+        latest.value.isFinite &&
+        referenceRange != null &&
+        !referenceRange.contains(latest.value);
     measuredLabs.add(
       LabFactItem(
         testName: latest.testNameStd,
@@ -251,12 +325,26 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
         statusLabel: latest.status == VerificationStatus.confirmed
             ? 'Confirmed'
             : 'Corrected',
-        isFlagged: false,
+        isFlagged: isFlagged,
         isSyntheticDemo: latest.provenance == RecordProvenance.syntheticDemo,
+        sortDate: latest.date,
       ),
     );
     seenTestNames.add(latest.testNameStd.toLowerCase());
   }
+
+  measuredLabs.sort((a, b) {
+    if (a.isFlagged != b.isFlagged) {
+      return b.isFlagged ? -1 : 1;
+    }
+    return (b.sortDate ?? DateTime.now()).compareTo(
+      a.sortDate ?? DateTime.now(),
+    );
+  });
+
+  final flaggedVerifiedLabs = measuredLabs
+      .where((lab) => lab.isFlagged)
+      .toList();
 
   // Pull logged PCOS lab markers if not already in measuredLabs
   for (final marker in labPanelState.loggedMarkers) {
@@ -340,6 +428,7 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
   final outsideLabs = labPanelState.loggedMarkers
       .where((m) => m.rangeStatus == PcosRangeStatus.outsideRange)
       .toList();
+  final outsideNames = outsideLabs.map((m) => m.name.toLowerCase()).toSet();
   if (outsideLabs.isNotEmpty) {
     for (final lab in outsideLabs) {
       observations.add(
@@ -353,7 +442,7 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
         ),
       );
     }
-  } else {
+  } else if (flaggedVerifiedLabs.isEmpty) {
     observations.add(
       const AppObservationItem(
         category: 'Lab Value Observation',
@@ -362,6 +451,21 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
         isAttentionNeeded: false,
       ),
     );
+  }
+
+  for (final lab in flaggedVerifiedLabs) {
+    if (!outsideNames.contains(lab.testName.toLowerCase())) {
+      observations.add(
+        AppObservationItem(
+          category: 'Verified Lab Observation',
+          title: '${lab.testName}: Outside Reference Range',
+          detail:
+              '${lab.valueWithUnit} recorded on ${lab.dateStr} (Printed reference range: ${lab.referenceRange}). '
+              'Soft-label observation only — please discuss clinical correlation with your physician.',
+          isAttentionNeeded: true,
+        ),
+      );
+    }
   }
 
   // Current synthesized state summary from moodStateInsightProvider
@@ -410,17 +514,6 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
     }
   }
 
-  if (uncertainList.isEmpty) {
-    uncertainList.add(
-      const UncertainItem(
-        title: 'Physical Report Verification',
-        reason: 'All scanned lab records currently verified on-device.',
-        confidencePercent: '100%',
-        recommendation: 'Always bring physical printed diagnostic reports and USG films to your consultation.',
-      ),
-    );
-  }
-
   // 5. QUESTIONS TO ASK YOUR DOCTOR
   final autoQuestions = <String>[];
   final seenQ = <String>{};
@@ -440,6 +533,17 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
     );
   }
 
+  // From verified labs outside printed reference ranges
+  for (final lab in flaggedVerifiedLabs) {
+    if (!outsideNames.contains(lab.testName.toLowerCase()) &&
+        !seenQ.contains(lab.testName.toLowerCase())) {
+      addQ(
+        'My ${lab.testName} reading was ${lab.valueWithUnit} (printed range: ${lab.referenceRange}) on ${lab.dateStr}. What follow-up evaluation or lifestyle adjustments do you advise?',
+      );
+      seenQ.add(lab.testName.toLowerCase());
+    }
+  }
+
   // From PCOS Self-Check
   for (final q in selfCheckState.gynaecologistQuestions) {
     addQ(q);
@@ -448,6 +552,16 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
   // From Mood & Stage Insight
   for (final q in moodInsight.doctorQuestions) {
     addQ(q);
+  }
+
+  for (final question in labScanQuestions) {
+    addQ('[${question.tag}] ${question.text}');
+  }
+  for (final question in clinicalSummary.doctorQuestions) {
+    if (question.startsWith('[From ') &&
+        !savedQuestionInputs.contains(question)) {
+      addQ(question);
+    }
   }
 
   return DoctorSummaryData(
@@ -463,7 +577,28 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
     cycleSummary: cycleSummary,
     appObservations: observations,
     uncertainItems: uncertainList,
+    clinicalSummary: clinicalSummary,
+    clinicalSummaryLoading:
+        symptomLogsState.isLoading || reportsState.isLoading,
+    clinicalSummaryError: clinicalSummaryErrors.isEmpty
+        ? null
+        : clinicalSummaryErrors.join('\n'),
     autoQuestions: autoQuestions,
     customQuestions: customQuestions,
   );
 });
+
+List<SymptomDayLog> _recentLogs(List<SymptomDayLog> logs) {
+  final today = DateTime.now();
+  final cutoff = SymptomDayLog.dateKeyFor(
+    today.subtract(const Duration(days: 29)),
+  );
+  final todayKey = SymptomDayLog.dateKeyFor(today);
+  return logs
+      .where(
+        (log) =>
+            log.dateKey.compareTo(cutoff) >= 0 &&
+            log.dateKey.compareTo(todayKey) <= 0,
+      )
+      .toList(growable: false);
+}
