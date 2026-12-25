@@ -30,7 +30,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
     final currentStage = ref.watch(stageProvider);
     final hintsState = ref.watch(coupleHintsProvider);
     final activePartner = couple.activePartner;
-    final otherPartner = couple.otherPartner;
+    final otherPartnerLabel = couple.otherPartner.displayName();
     final theme = Theme.of(context);
 
     final activeHint = hintsState.activeSmartHint;
@@ -61,30 +61,13 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             Text(
-              '${activePartner.name} (${activePartner.role}) • ${couple.coupleName}',
+              '${activePartner.displayName(fallback: couple.role.label)} (${couple.role.label}) • ${couple.coupleName}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
-        actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-            onPressed: () {
-              ref.read(coupleProvider.notifier).togglePartner();
-              setState(() {
-                _justSubmittedCheckIn = false;
-              });
-            },
-            icon: const Icon(Icons.switch_account_outlined, size: 16),
-            label: Text(
-              'Switch to ${otherPartner.name}',
-              style: const TextStyle(fontSize: 12),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -248,7 +231,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                                   ),
                                   Text(
                                     _optInToSendHint
-                                        ? 'Converts into a supportive, gentle nudge for ${otherPartner.name}'
+                                        ? 'Converts into a supportive, gentle nudge for $otherPartnerLabel'
                                         : 'Stays completely private in your personal reflection log',
                                     style: TextStyle(
                                       fontSize: 11,
@@ -299,7 +282,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                                       backgroundColor: const Color(0xFFE83E62),
                                       content: Text(
                                         _optInToSendHint
-                                            ? 'Gentle hint shared with ${otherPartner.name}!'
+                                            ? 'Gentle hint shared with $otherPartnerLabel!'
                                             : 'Check-in saved privately for yourself.',
                                       ),
                                     ),
@@ -337,7 +320,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                               Expanded(
                                 child: Text(
                                   _optInToSendHint
-                                      ? 'Smart hint generated! Switch to ${otherPartner.name} to see how it appears on their dashboard & AI Advisor.'
+                                      ? 'Smart hint generated! It will appear on $otherPartnerLabel\'s dashboard & AI Advisor.'
                                       : 'Saved as private. Your partner will not see this hint.',
                                   style: const TextStyle(
                                     fontSize: 11.5,
@@ -703,7 +686,9 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                   }
                 } else if (isSelected) {
                   borderColor = theme.colorScheme.primary;
-                  bgColor = theme.colorScheme.primaryContainer.withValues(alpha: 0.3);
+                  bgColor = theme.colorScheme.primaryContainer.withValues(
+                    alpha: 0.3,
+                  );
                 }
               }
 

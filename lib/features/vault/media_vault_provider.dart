@@ -191,7 +191,7 @@ class MediaVaultNotifier extends Notifier<List<VaultMediaItem>> {
         title: 'First Baby Kick Video Clip',
         category: VaultCategory.videoClip,
         stage: PregnancyStage.pregnancy,
-        caption: 'Felt distinct flutter taps on the lower left abdomen right after warm milk. Rohan placed his hand and felt the second tiny kick!',
+        caption: 'Felt distinct flutter taps on the lower left abdomen right after warm milk. My partner placed a hand and felt the second tiny kick!',
         dateLabel: '28 Nov 2026',
         isSharedWithPartner: true,
         isLocked: false,

@@ -103,10 +103,8 @@ List<MedicalReport> _verifiedReports(
   final eligible =
       reports
           .where(
-            (report) => _verifiedResults(
-              report,
-              allowedTests: allowedTests,
-            ).isNotEmpty,
+            (report) =>
+                _verifiedResults(report, allowedTests: allowedTests).isNotEmpty,
           )
           .toList()
         ..sort((a, b) => b.reportDate.compareTo(a.reportDate));

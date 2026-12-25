@@ -323,7 +323,8 @@ class PlanningHubScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDone
-                                      ? const Color(0xFF15803D).withValues(alpha: 0.8)
+                                      ? const Color(0xFF15803D)
+                                            .withValues(alpha: 0.8)
                                       : AppTheme.textMuted,
                                 ),
                               ),
@@ -484,7 +485,8 @@ class PlanningHubScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDone
-                                      ? const Color(0xFF15803D).withValues(alpha: 0.8)
+                                      ? const Color(0xFF15803D)
+                                            .withValues(alpha: 0.8)
                                       : AppTheme.textMuted,
                                 ),
                               ),

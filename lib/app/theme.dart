@@ -15,7 +15,9 @@ class AppTheme {
 
   static const Color scaffoldBg = Color(0xFFFFF8FA); // Warm blush-white canvas
   static const Color cardBg = Color(0xFFFFFFFF); // Pure soft white cards
-  static const Color borderLight = Color(0xFFF5DCE3); // Whisper-soft blush border
+  static const Color borderLight = Color(
+    0xFFF5DCE3,
+  ); // Whisper-soft blush border
   static const Color textDark = Color(0xFF2E1F27); // Warm deep plum-charcoal
   static const Color textMuted = Color(0xFF7D6670); // Soft mauve-grey
   static const Color surfaceMuted = Color(0xFFFFF0F4); // Soft petal surface
@@ -268,9 +270,7 @@ class AppTheme {
         backgroundColor: surfaceMuted,
         selectedColor: primaryTealLight,
         side: const BorderSide(color: borderLight, width: 1),
-        shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-        ),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
         labelStyle: const TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,

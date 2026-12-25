@@ -13,6 +13,8 @@ import '../features/learn/learn_screen.dart';
 import '../features/onboarding/entry_choice_screen.dart';
 import '../features/onboarding/mode_select_screen.dart';
 import '../features/onboarding/onboarding_finale_screen.dart';
+import '../features/onboarding/onboarding_mcq_models.dart';
+import '../features/onboarding/onboarding_mcq_screen.dart';
 import '../features/onboarding/partner_onboarding_screen.dart';
 import '../features/onboarding/planning_intake_screen.dart';
 import '../features/onboarding/splash_intro_screen.dart';
@@ -316,6 +318,16 @@ final appRouter = GoRouter(
           name: 'planningIntake',
           parentNavigatorKey: _rootNavigatorKey,
           builder: (context, state) => const PlanningIntakeScreen(),
+        ),
+        GoRoute(
+          path: 'mcq',
+          name: 'onboardingMcq',
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (context, state) => OnboardingMcqScreen(
+            args: state.extra is OnboardingMcqArgs
+                ? state.extra! as OnboardingMcqArgs
+                : null,
+          ),
         ),
         GoRoute(
           path: 'finale',

@@ -69,27 +69,13 @@ class _MedicineRemindersScreenState
               style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
             ),
             Text(
-              '${activePartner.name} (${activePartner.role}) • ${currentStage.displayName}',
+              '${activePartner.displayName(fallback: couple.role.label)} (${couple.role.label}) • ${currentStage.displayName}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
             ),
           ],
         ),
-        actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-            onPressed: () {
-              ref.read(coupleProvider.notifier).togglePartner();
-            },
-            icon: const Icon(Icons.switch_account_outlined, size: 16),
-            label: Text(
-              'View as ${otherPartner.name}',
-              style: const TextStyle(fontSize: 12),
-            ),
-          ),
-          const SizedBox(width: 8),
-        ],
       ),
       body: Center(
         child: ConstrainedBox(
@@ -562,7 +548,7 @@ class _MedicineRemindersScreenState
                         const SizedBox(width: 6),
                         Text(
                           reminder.isSharedWithPartner
-                              ? 'Shared with ${otherPartner.name}'
+                              ? 'Shared with ${otherPartner.displayName()}'
                               : 'Private to you',
                           style: TextStyle(
                             fontSize: 11.5,

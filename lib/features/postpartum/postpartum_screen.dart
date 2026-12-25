@@ -1099,7 +1099,8 @@ class _VaccineTrackerTab extends ConsumerWidget {
                               style: TextStyle(
                                 fontSize: 12,
                                 color: isCompleted
-                                    ? const Color(0xFF15803D).withValues(alpha: 0.8)
+                                    ? const Color(0xFF15803D)
+                                          .withValues(alpha: 0.8)
                                     : AppTheme.textMuted,
                               ),
                             ),
@@ -1324,7 +1325,9 @@ class _RecoveryAndFeedingTab extends ConsumerWidget {
                                       color: isDone
                                           ? const Color(0xFF15803D)
                                                 .withValues(alpha: 0.85)
-                                          : AppTheme.textDark.withValues(alpha: 0.85),
+                                          : AppTheme.textDark.withValues(
+                                              alpha: 0.85,
+                                            ),
                                     ),
                                   ),
                                   const SizedBox(height: 6),

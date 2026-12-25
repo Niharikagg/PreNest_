@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../profile/profile_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
 
@@ -138,13 +139,38 @@ class ModeSelectionNotifier extends Notifier<ModeSelectionState> {
   }
 
   /// Updates selectedMode and synchronizes the corresponding stage in stageProvider.
+  /// Only the Mother role can change mode/stage; Father inherits Mother's mode.
   void selectMode(PreNestMode mode) {
+    try {
+      if (ref.read(coupleProvider).role.isFather) {
+        return;
+      }
+    } catch (_) {
+      // Allow standalone provider tests that don't override coupleProvider.
+    }
     state = state.copyWith(selectedMode: mode);
     try {
       ref.read(stageProvider.notifier).setStage(mode.stage);
     } catch (_) {
       // Continue gracefully if provider is mocked or running standalone
     }
+  }
+
+  /// Syncs Mother's mode/metadata into a paired Father session.
+  void syncModeFromMother(
+    PreNestMode mode, {
+    bool? irregularCycleMode,
+    String? milestoneNote,
+  }) {
+    state = state.copyWith(
+      selectedMode: mode,
+      irregularCycleMode: irregularCycleMode ?? state.irregularCycleMode,
+      timelineOrMilestoneNote: milestoneNote,
+      clearNote: milestoneNote == null,
+    );
+    try {
+      ref.read(stageProvider.notifier).syncStageFromMother(mode.stage);
+    } catch (_) {}
   }
 
   /// Sets irregular cycle mode for PCOD/PCOS (avoids stressful 'late' alerts).

@@ -798,8 +798,9 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
                 if (vitals.isEmpty)
                   Card(
                     elevation: 0,
-                    color: theme.colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.4),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(color: theme.colorScheme.outlineVariant),
@@ -887,9 +888,7 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'Weight: ${entry.weightKg.toStringAsFixed(1)} kg${entry.note != null
-                                              ? ' • ${entry.note}'
-                                              : ''}',
+                                      'Weight: ${entry.weightKg.toStringAsFixed(1)} kg${entry.note != null ? ' • ${entry.note}' : ''}',
                                       style: TextStyle(
                                         fontSize: 13,
                                         color:

@@ -394,43 +394,18 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
             Row(
               children: [
                 const Icon(
-                  Icons.people_outline,
+                  Icons.person_outline,
                   size: 14,
                   color: AppTheme.textMuted,
                 ),
                 const SizedBox(width: 6),
-                const Text(
-                  'Switch Active Partner:',
-                  style: TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+                Text(
+                  'Profile: ${couple.activePartner.displayName(fallback: couple.role.label)} (${couple.role.label})',
+                  style: const TextStyle(
+                    fontSize: 11.5,
+                    color: AppTheme.textMuted,
+                  ),
                 ),
-                const SizedBox(width: 8),
-                ...couple.partners.map((partner) {
-                  final isSelected = partner.id == couple.activePartnerId;
-                  return Padding(
-                    padding: const EdgeInsets.only(right: 6.0),
-                    child: ChoiceChip(
-                      label: Text(
-                        partner.name,
-                        style: const TextStyle(fontSize: 11.5),
-                      ),
-                      selected: isSelected,
-                      selectedColor: AppTheme.primaryTealLight,
-                      labelStyle: TextStyle(
-                        color: isSelected
-                            ? AppTheme.primaryTealDark
-                            : AppTheme.textDark,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.normal,
-                      ),
-                      onSelected: (_) {
-                        ref
-                            .read(coupleProvider.notifier)
-                            .switchPartner(partner.id);
-                      },
-                    ),
-                  );
-                }),
               ],
             ),
           ],

@@ -78,7 +78,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     final theme = Theme.of(context);
 
     final activePartner = couple.activePartner;
-    final otherPartner = couple.otherPartner;
     final activeMode = modeState.activeMode(stage);
     final activeHint = hintsState.activeSmartHint;
 
@@ -104,7 +103,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               style: TextStyle(fontSize: 17, fontWeight: FontWeight.bold),
             ),
             Text(
-              '${activePartner.name} (${activePartner.role}) • ${activeMode.badge}',
+              '${activePartner.displayName(fallback: couple.role.label)} (${couple.role.label}) • ${activeMode.badge}',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),
@@ -112,17 +111,6 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           ],
         ),
         actions: [
-          TextButton.icon(
-            style: TextButton.styleFrom(visualDensity: VisualDensity.compact),
-            onPressed: () {
-              ref.read(coupleProvider.notifier).togglePartner();
-            },
-            icon: const Icon(Icons.switch_account_outlined, size: 14),
-            label: Text(
-              otherPartner.name,
-              style: const TextStyle(fontSize: 11),
-            ),
-          ),
           IconButton(
             tooltip: 'Clear Chat',
             icon: const Icon(Icons.refresh, size: 20),
@@ -413,7 +401,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Text(
                 timeStr,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
+                  color: theme.colorScheme.onSurfaceVariant.withValues(
+                    alpha: 0.7,
+                  ),
                   fontSize: 10,
                 ),
               ),
@@ -444,7 +434,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 boxShadow: isUser
                     ? [
                         BoxShadow(
-                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
+                          color: theme.colorScheme.primary.withValues(
+                            alpha: 0.15,
+                          ),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),

@@ -16,11 +16,11 @@ class PlatformSecureKeyStorage implements SecureKeyStorage {
     required Future<bool> Function(String key) containsKey,
     required Future<void> Function(String key) delete,
     required Future<void> Function() deleteAll,
-  })  : _readFn = read,
-        _writeFn = write,
-        _containsKeyFn = containsKey,
-        _deleteFn = delete,
-        _deleteAllFn = deleteAll;
+  }) : _readFn = read,
+       _writeFn = write,
+       _containsKeyFn = containsKey,
+       _deleteFn = delete,
+       _deleteAllFn = deleteAll;
 
   @override
   Future<String?> read({required String key}) => _readFn(key);

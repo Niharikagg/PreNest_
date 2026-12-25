@@ -8,6 +8,7 @@ import '../profile/profile_provider.dart';
 import '../stage/stage_provider.dart';
 import 'entry_state.dart';
 import 'mode_selection_state.dart';
+import 'onboarding_mcq_models.dart';
 
 /// Presentation data for the 2x2 stage grid cards.
 class _StageCardInfo {
@@ -126,6 +127,23 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
   }
 
   void _onStageSelected(PreNestMode mode) {
+    final entry = ref.read(entryProvider);
+    final couple = ref.read(coupleProvider);
+    final isFatherDirect =
+        entry.selectedRole.isFather && !couple.isPaired && !entry.isPaired;
+
+    if (isFatherDirect) {
+      context.push(
+        '/onboarding/mcq',
+        extra: OnboardingMcqArgs(
+          role: UserRole.father,
+          mode: mode,
+          displayName: _nameController.text.trim(),
+        ),
+      );
+      return;
+    }
+
     setState(() {
       _selectedMode = mode;
       switch (mode) {
@@ -306,11 +324,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     // Generate clean 6-character partner code
     final partnerCode = CoupleNotifier.generate6CharPartnerCode();
 
-    // 1. Save profile state
+    // 1. Save Mother profile state
     ref
         .read(coupleProvider.notifier)
         .completeOnboardingForSelf(
-          name: name.isNotEmpty ? name : 'Friend',
+          name: name.isNotEmpty ? name : 'Mother',
           partnerCode: partnerCode,
           keyDate: effectiveDate,
         );
@@ -338,21 +356,33 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           );
     }
 
-    // 3. Update entry state invite code
-    ref.read(entryProvider.notifier).generateInviteCode();
+    // 3. Persist invite code & Mother's sync snapshot for Father pairing
+    ref
+        .read(entryProvider.notifier)
+        .generateInviteCode(explicitCode: partnerCode);
 
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Welcome to PreNest, ${name.isNotEmpty ? name : "Friend"}! Partner Code: $partnerCode',
+          'Welcome to PreNest, ${name.isNotEmpty ? name : "Mother"}! Partner Code: $partnerCode',
         ),
         backgroundColor: _dark,
         duration: const Duration(seconds: 3),
       ),
     );
 
-    // Route to Today in the main navigation.
-    context.go('/today');
+    // Route to personalized 10-question MCQ flow before completing onboarding.
+    context.push(
+      '/onboarding/mcq',
+      extra: OnboardingMcqArgs(
+        role: UserRole.mother,
+        mode: _selectedMode,
+        displayName: name.isNotEmpty ? name : 'Mother',
+        keyDate: effectiveDate,
+        bleedingEndDate: _selectedBleedingEndDate,
+        averageCycleLength: _averageCycleLength,
+      ),
+    );
   }
 
   String _formatDate(DateTime d) {
@@ -375,6 +405,48 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final role = ref.watch(sessionRoleProvider);
+    final entry = ref.watch(entryProvider);
+    final couple = ref.watch(coupleProvider);
+    final isPairedFather = role.isFather && (couple.isPaired || entry.isPaired);
+    if (isPairedFather) {
+      return Scaffold(
+        backgroundColor: _backgroundColor,
+        appBar: AppBar(
+          backgroundColor: Colors.transparent,
+          elevation: 0,
+          foregroundColor: AppTheme.textDark,
+          title: const Text('Active Stage'),
+        ),
+        body: Center(
+          child: Padding(
+            padding: const EdgeInsets.all(24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const Icon(Icons.lock_outline_rounded, size: 40, color: _dark),
+                const SizedBox(height: 12),
+                const Text(
+                  'Synced from Mother\'s profile — she controls the active stage.',
+                  textAlign: TextAlign.center,
+                  style: TextStyle(
+                    fontSize: 15,
+                    fontWeight: FontWeight.w600,
+                    color: AppTheme.textDark,
+                  ),
+                ),
+                const SizedBox(height: 16),
+                FilledButton(
+                  onPressed: () => context.pop(),
+                  child: const Text('Go Back'),
+                ),
+              ],
+            ),
+          ),
+        ),
+      );
+    }
+
     return Scaffold(
       backgroundColor: _backgroundColor,
       appBar: AppBar(

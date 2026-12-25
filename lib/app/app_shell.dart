@@ -19,12 +19,7 @@ class AppShell extends ConsumerWidget {
     final theme = Theme.of(context);
     final currentPath = GoRouterState.of(context).uri.path;
     final scannerActive = currentPath == '/scan';
-    final activeName = activePartner.name.trim().isEmpty
-        ? activePartner.role
-        : activePartner.name.trim();
-    final otherName = couple.otherPartner.name.trim().isEmpty
-        ? couple.otherPartner.role
-        : couple.otherPartner.name.trim();
+    final activeName = activePartner.displayName(fallback: couple.role.label);
 
     return Scaffold(
       appBar: AppBar(
@@ -40,7 +35,7 @@ class AppShell extends ConsumerWidget {
               ),
             ),
             Text(
-              '$activeName & $otherName',
+              '$activeName • ${couple.role.label}',
               style: theme.textTheme.bodySmall,
               maxLines: 1,
               overflow: TextOverflow.ellipsis,

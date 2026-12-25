@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
 import '../../app/theme.dart';
@@ -285,9 +286,15 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                 const SizedBox(height: 20),
 
                 // 4. Partner Pairing Code Card
-                _buildSectionTitle('Partner Pairing & Invite Code'),
+                _buildSectionTitle(
+                  couple.role.isMother
+                      ? 'Partner Pairing & Invite Code'
+                      : 'Paired Care Circle Status',
+                ),
                 const SizedBox(height: 8),
-                _buildPartnerPairingCodeCard(context, entry),
+                couple.role.isMother
+                    ? _buildPartnerPairingCodeCard(context, entry)
+                    : _buildFatherPairingStatusCard(context, couple, entry),
 
                 const SizedBox(height: 20),
 
@@ -327,7 +334,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                           ),
                         ),
                         subtitle: Text(
-                          'Automatically synchronize shared items with ${couple.otherPartner.name}\'s paired device',
+                          'Automatically synchronize shared items with ${couple.otherPartner.displayName()}\'s paired device',
                           style: const TextStyle(fontSize: 12),
                         ),
                         value: privacyState.autoSyncCoupleData,
@@ -358,16 +365,14 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                               icon: Icons.check_circle_rounded,
                               iconColor: const Color(0xFF059669),
                               title: 'Shared by Default:',
-                              description:
-                                  'Lab reports, doctor medicines, vitals analysis & shared pregnancy milestones are visible to both partners for unified care.',
+                              description: 'Lab reports, doctor medicines, vitals analysis & shared pregnancy milestones are visible to both partners for unified care.',
                             ),
                             const SizedBox(height: 12),
                             _buildRuleRow(
                               icon: Icons.shield_rounded,
                               iconColor: const Color(0xFFE11D48),
                               title: 'Strictly Private by Default:',
-                              description:
-                                  'Personal emotional reflections, private AI advisor chats, and locked vault photos remain on your personal device unless explicitly opted into sharing.',
+                              description: 'Personal emotional reflections, private AI advisor chats, and locked vault photos remain on your personal device unless explicitly opted into sharing.',
                             ),
                           ],
                         ),
@@ -415,7 +420,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                                 crossAxisAlignment: CrossAxisAlignment.start,
                                 children: [
                                   Text(
-                                    'Active Sharing Policy for ${couple.primaryPartner.name} & ${couple.secondaryPartner.name}',
+                                    'Active Sharing Policy for ${couple.primaryPartner.displayName()} & ${couple.secondaryPartner.displayName()}',
                                     style: const TextStyle(
                                       fontWeight: FontWeight.bold,
                                       fontSize: 13,
@@ -841,10 +846,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                 SizedBox(height: 2),
                 Text(
                   'Secured by Riddhi\'s AppLockGate & Local Biometric Authenticator (5m timeout).',
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Color(0xFF047857),
-                  ),
+                  style: TextStyle(fontSize: 12, color: Color(0xFF047857)),
                 ),
               ],
             ),
@@ -853,10 +855,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
             style: ElevatedButton.styleFrom(
               backgroundColor: const Color(0xFFBE123C),
               foregroundColor: Colors.white,
-              padding: const EdgeInsets.symmetric(
-                horizontal: 14,
-                vertical: 8,
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
             ),
             onPressed: () => securityService.lock(),
             icon: const Icon(Icons.lock_rounded, size: 16),
@@ -915,6 +914,66 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
           ),
         ),
       ],
+    );
+  }
+
+  Widget _buildFatherPairingStatusCard(
+    BuildContext context,
+    CoupleState couple,
+    EntryState entry,
+  ) {
+    final isPaired = couple.isPaired && entry.isPaired;
+    final code = couple.partnerInviteCode ?? entry.partnerCode;
+    return Card(
+      elevation: 0,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppTheme.borderLight),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16.0),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  isPaired ? Icons.link_rounded : Icons.link_off_rounded,
+                  color: isPaired ? AppTheme.successGreen : AppTheme.errorRed,
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Text(
+                    isPaired
+                        ? 'Synced with ${couple.motherProfile.displayName()}'
+                        : 'Not currently paired',
+                    style: const TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 8),
+            Text(
+              isPaired
+                  ? 'Active pairing code: ${code ?? '-'} • Stage is controlled by the Mother\'s profile.'
+                  : 'Enter a valid 6-character pairing code from the Mother\'s app to sync her active stage and shared care data.',
+              style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerRight,
+              child: FilledButton.tonal(
+                onPressed: () => context.push('/onboarding/partner-intake'),
+                child: Text(isPaired ? 'Re-enter Code' : 'Enter Pairing Code'),
+              ),
+            ),
+          ],
+        ),
+      ),
     );
   }
 

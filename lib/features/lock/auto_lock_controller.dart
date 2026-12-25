@@ -1,5 +1,7 @@
 import 'dart:async';
+
 import 'package:flutter/widgets.dart';
+
 import '../../core/security/app_security_service.dart';
 
 /// Manages lifecycle state observing and periodic inactivity checking for auto-locking.

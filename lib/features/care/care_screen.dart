@@ -64,9 +64,9 @@ class CareScreen extends ConsumerWidget {
                     child: Text(
                       AppStrings.t('Care', language),
                       style: Theme.of(context).textTheme.titleLarge?.copyWith(
-                            color: AppTheme.textDark,
-                            fontWeight: FontWeight.bold,
-                          ),
+                        color: AppTheme.textDark,
+                        fontWeight: FontWeight.bold,
+                      ),
                     ),
                   ),
                 ],

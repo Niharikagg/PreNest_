@@ -382,7 +382,9 @@ class _ContractionTimerScreenState
                                       style: TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.w500,
-                                        color: Colors.white.withValues(alpha: 0.9),
+                                        color: Colors.white.withValues(
+                                          alpha: 0.9,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -541,8 +543,9 @@ class _ContractionTimerScreenState
                 if (state.history.isEmpty)
                   Card(
                     elevation: 0,
-                    color: theme.colorScheme.surfaceContainerHighest
-                        .withValues(alpha: 0.4),
+                    color: theme.colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    ),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: const BorderSide(color: AppTheme.borderLight),
@@ -739,7 +742,10 @@ class _ContractionTimerScreenState
       decoration: BoxDecoration(
         color: Colors.white,
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: accentColor.withValues(alpha: 0.25), width: 1.1),
+        border: Border.all(
+          color: accentColor.withValues(alpha: 0.25),
+          width: 1.1,
+        ),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,

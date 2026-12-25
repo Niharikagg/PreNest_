@@ -19,8 +19,7 @@ extension ContentVerificationStatusLabel on ContentVerificationStatus {
     ContentVerificationStatus.needsReview => 'NEEDS_REVIEW',
     ContentVerificationStatus.regionSpecific => 'REGION_SPECIFIC',
     ContentVerificationStatus.outdated => 'OUTDATED',
-    ContentVerificationStatus.expertReviewRequired =>
-      'EXPERT_REVIEW_REQUIRED',
+    ContentVerificationStatus.expertReviewRequired => 'EXPERT_REVIEW_REQUIRED',
   };
 }
 
@@ -95,8 +94,7 @@ const List<GuideArticle> kSeedGuideArticles = [
     lastReviewed: _reviewedOn,
     region: 'India emergency access; clinical guidance is global',
     reviewRequired: true,
-    summary:
-        'Urgent medical information about symptoms in pregnancy that need immediate assessment. It is not a diagnostic tool.',
+    summary: 'Urgent medical information about symptoms in pregnancy that need immediate assessment. It is not a diagnostic tool.',
     keyTakeaways: [
       'Seek urgent care for heavy vaginal bleeding, seizures, severe headache with visual changes, fever, or fluid leaking from the vagina.',
       'A noticeable reduction or change in your baby\'s usual movements should be discussed urgently with your maternity care provider.',
@@ -123,8 +121,7 @@ const List<GuideArticle> kSeedGuideArticles = [
     lastReviewed: _reviewedOn,
     region: 'Global',
     reviewRequired: false,
-    summary:
-        'Urgent medical information for the weeks after birth. These warning signs need prompt professional assessment, not self-diagnosis.',
+    summary: 'Urgent medical information for the weeks after birth. These warning signs need prompt professional assessment, not self-diagnosis.',
     keyTakeaways: [
       'Get immediate help for heavy bleeding or large clots, chest pain, difficulty breathing, seizures, or severe headache with visual changes.',
       'Fever, worsening pain, foul-smelling discharge, or a red, swollen, draining wound may need urgent assessment.',
@@ -144,14 +141,12 @@ const List<GuideArticle> kSeedGuideArticles = [
     displayOrder: 3,
     readTimeLabel: '3 min read',
     source: 'National Health Mission India - PMSMA',
-    sourceUrl:
-        'https://nhm.gov.in/nhm_live/index1.php?lang=1&level=3&lid=689&sublinkid=1308',
+    sourceUrl: 'https://nhm.gov.in/nhm_live/index1.php?lang=1&level=3&lid=689&sublinkid=1308',
     verificationStatus: ContentVerificationStatus.regionSpecific,
     lastReviewed: _reviewedOn,
     region: 'India',
     reviewRequired: false,
-    summary:
-        'A practical folder and question list for antenatal care visits, following the schedule set by your maternity team.',
+    summary: 'A practical folder and question list for antenatal care visits, following the schedule set by your maternity team.',
     keyTakeaways: [
       'Take your Mother and Child Protection (MCP) card, previous scan reports, laboratory reports, and current medicines or supplements.',
       'Write down symptoms, questions, blood-pressure or weight records, and any concerns about fetal growth or movement.',
@@ -171,14 +166,12 @@ const List<GuideArticle> kSeedGuideArticles = [
     displayOrder: 4,
     readTimeLabel: '4 min read',
     source: 'WHO - Nutrition counselling during pregnancy',
-    sourceUrl:
-        'https://www.who.int/tools/elena/interventions/nutrition-counselling-pregnancy',
+    sourceUrl: 'https://www.who.int/tools/elena/interventions/nutrition-counselling-pregnancy',
     verificationStatus: ContentVerificationStatus.verified,
     lastReviewed: _reviewedOn,
     region: 'Global; Indian food examples',
     reviewRequired: false,
-    summary:
-        'Balanced, practical Indian meal ideas with food-safety reminders and support for prescribed prenatal supplements.',
+    summary: 'Balanced, practical Indian meal ideas with food-safety reminders and support for prescribed prenatal supplements.',
     keyTakeaways: [
       'Aim for a varied diet with vegetables, fruit, whole grains, pulses or other protein foods, and pasteurized dairy or suitable alternatives.',
       'Indian meal ideas such as dal with roti, khichdi with vegetables, curd with fruit, eggs, fish, paneer, tofu, and beans can be adapted to preference and budget.',
@@ -198,13 +191,13 @@ const List<GuideArticle> kSeedGuideArticles = [
     displayOrder: 5,
     readTimeLabel: '4 min read',
     source: 'WHO - Daily iron and folic acid supplementation during pregnancy',
-    sourceUrl: 'https://www.who.int/tools/elena/interventions/daily-iron-pregnancy',
+    sourceUrl:
+        'https://www.who.int/tools/elena/interventions/daily-iron-pregnancy',
     verificationStatus: ContentVerificationStatus.verified,
     lastReviewed: _reviewedOn,
     region: 'Global; Indian food examples',
     reviewRequired: false,
-    summary:
-        'Food ideas that can support iron intake alongside prescribed iron and folic-acid supplements; it is not treatment for anaemia.',
+    summary: 'Food ideas that can support iron intake alongside prescribed iron and folic-acid supplements; it is not treatment for anaemia.',
     keyTakeaways: [
       'Pulses, beans, leafy vegetables, whole grains, meat, fish, and eggs can contribute iron, depending on your diet.',
       'Vitamin-C-containing foods such as citrus fruit, guava, amla, tomatoes, or capsicum can support absorption of plant-source iron.',
@@ -223,13 +216,13 @@ const List<GuideArticle> kSeedGuideArticles = [
     displayOrder: 6,
     readTimeLabel: '4 min read',
     source: 'WHO - Early initiation of breastfeeding',
-    sourceUrl: 'https://www.who.int/tools/elena/interventions/early-breastfeeding',
+    sourceUrl:
+        'https://www.who.int/tools/elena/interventions/early-breastfeeding',
     verificationStatus: ContentVerificationStatus.verified,
     lastReviewed: _reviewedOn,
     region: 'Global',
     reviewRequired: false,
-    summary:
-        'Early skin-to-skin contact, breastfeeding support, and flexible recovery guidance for the first weeks after birth.',
+    summary: 'Early skin-to-skin contact, breastfeeding support, and flexible recovery guidance for the first weeks after birth.',
     keyTakeaways: [
       'When medically possible, early skin-to-skin contact and breastfeeding within the first hour are encouraged with staff support.',
       'Colostrum is the first milk and provides important protective factors for newborns.',
@@ -254,8 +247,7 @@ const List<GuideArticle> kSeedGuideArticles = [
     lastReviewed: _reviewedOn,
     region: 'India; general wellbeing guidance is global',
     reviewRequired: true,
-    summary:
-        'Support for common emotional changes after birth, when to contact a professional, and India-specific Tele-MANAS contact details.',
+    summary: 'Support for common emotional changes after birth, when to contact a professional, and India-specific Tele-MANAS contact details.',
     keyTakeaways: [
       'Tearfulness, irritability, or anxiety can occur in the first days after birth. Severe, worsening, or persistent symptoms deserve professional support.',
       'Symptoms that interfere with daily life, become severe, or persist beyond about two weeks should prompt contact with a healthcare professional.',
@@ -281,8 +273,7 @@ const List<GuideArticle> kSeedGuideArticles = [
     lastReviewed: _reviewedOn,
     region: 'Global',
     reviewRequired: false,
-    summary:
-        'A practical preconception conversation guide, including WHO folic-acid guidance and individualized health review.',
+    summary: 'A practical preconception conversation guide, including WHO folic-acid guidance and individualized health review.',
     keyTakeaways: [
       'WHO recommends 400 micrograms of folic acid daily from when you begin trying to conceive until 12 weeks of pregnancy.',
       'Review current medicines, chronic conditions, vaccines, and family or genetic history with a clinician before pregnancy where possible.',
@@ -302,14 +293,12 @@ const List<GuideArticle> kSeedGuideArticles = [
     displayOrder: 9,
     readTimeLabel: '4 min read',
     source: '2023 International Evidence-based PCOS Guideline',
-    sourceUrl:
-        'https://www.asrm.org/practice-guidance/practice-committee-documents/recommendations-from-the-2023-international-evidence-based-guideline-for-the-assessment-and-management-of-polycystic-ovary-syndrome/',
+    sourceUrl: 'https://www.asrm.org/practice-guidance/practice-committee-documents/recommendations-from-the-2023-international-evidence-based-guideline-for-the-assessment-and-management-of-polycystic-ovary-syndrome/',
     verificationStatus: ContentVerificationStatus.verified,
     lastReviewed: _reviewedOn,
     region: 'Global',
     reviewRequired: false,
-    summary:
-        'An evidence-based introduction to PCOS, sustainable lifestyle support, and when medical evaluation is important.',
+    summary: 'An evidence-based introduction to PCOS, sustainable lifestyle support, and when medical evaluation is important.',
     keyTakeaways: [
       'PCOS is a hormonal condition that can involve irregular ovulation, higher androgen levels, and metabolic concerns including insulin resistance.',
       'Healthy eating, regular physical activity, and behavioural support can improve general and metabolic health; no single diet pattern is proven best for everyone with PCOS.',
@@ -335,8 +324,7 @@ const List<GuideArticle> kSeedGuideArticles = [
     lastReviewed: _reviewedOn,
     region: 'Global; local maternity-team guidance takes priority',
     reviewRequired: false,
-    summary:
-        'Gender-inclusive, practical ways a partner can prepare, communicate, comfort, and share care during labour and the early days.',
+    summary: 'Gender-inclusive, practical ways a partner can prepare, communicate, comfort, and share care during labour and the early days.',
     keyTakeaways: [
       'Follow the maternity team\'s instructions about when to call or come to hospital; contraction-timing rules such as 5-1-1 are not universal.',
       'Pack documents, contact numbers, comfortable clothing, and baby essentials before the due period.',
@@ -355,15 +343,14 @@ const List<GuideArticle> kSeedGuideArticles = [
     priority: 6.5,
     displayOrder: 11,
     readTimeLabel: '3 min read',
-    source: 'AUA/ASRM Guideline - Diagnosis and treatment of infertility in men',
-    sourceUrl:
-        'https://www.asrm.org/practice-guidance/practice-committee-documents/diagnosis-and-treatment-of-infertility-in-men-auaasrm-guideline-part-i-2020/',
+    source:
+        'AUA/ASRM Guideline - Diagnosis and treatment of infertility in men',
+    sourceUrl: 'https://www.asrm.org/practice-guidance/practice-committee-documents/diagnosis-and-treatment-of-infertility-in-men-auaasrm-guideline-part-i-2020/',
     verificationStatus: ContentVerificationStatus.verified,
     lastReviewed: _reviewedOn,
     region: 'Global',
     reviewRequired: false,
-    summary:
-        'Evidence-aware preconception habits and appropriate evaluation, without blaming either partner or promising unproven supplements.',
+    summary: 'Evidence-aware preconception habits and appropriate evaluation, without blaming either partner or promising unproven supplements.',
     keyTakeaways: [
       'Avoid tobacco, recreational drugs, and anabolic steroids or testosterone when trying to preserve fertility; discuss medicines with a clinician.',
       'Support general health through regular activity, a sustainable weight, chronic-condition care, and avoiding harmful alcohol use.',
@@ -424,45 +411,46 @@ final filteredArticlesProvider = Provider<List<GuideArticle>>((ref) {
   final state = ref.watch(guidesProvider);
   final currentStage = ref.watch(stageProvider);
 
-  final articles = state.articles.where((article) {
-    if (state.searchQuery.trim().isNotEmpty) {
-      final q = state.searchQuery.trim().toLowerCase();
-      final inTitle = article.title.toLowerCase().contains(q);
-      final inSummary = article.summary.toLowerCase().contains(q);
-      final inBody = article.body.toLowerCase().contains(q);
-      final inTakeaways = article.keyTakeaways.any(
-        (takeaway) => takeaway.toLowerCase().contains(q),
-      );
-      final inSource = article.source.toLowerCase().contains(q);
-      if (!inTitle && !inSummary && !inBody && !inTakeaways && !inSource) {
-        return false;
-      }
-    }
+  final articles =
+      state.articles.where((article) {
+        if (state.searchQuery.trim().isNotEmpty) {
+          final q = state.searchQuery.trim().toLowerCase();
+          final inTitle = article.title.toLowerCase().contains(q);
+          final inSummary = article.summary.toLowerCase().contains(q);
+          final inBody = article.body.toLowerCase().contains(q);
+          final inTakeaways = article.keyTakeaways.any(
+            (takeaway) => takeaway.toLowerCase().contains(q),
+          );
+          final inSource = article.source.toLowerCase().contains(q);
+          if (!inTitle && !inSummary && !inBody && !inTakeaways && !inSource) {
+            return false;
+          }
+        }
 
-    if (state.selectedCategory == 'All') return true;
+        if (state.selectedCategory == 'All') return true;
 
-    if (state.selectedCategory == 'For You') {
-      return switch (currentStage) {
-        PregnancyStage.plan =>
-          article.category == 'Period & PCOS' || article.category == 'Planning',
-        PregnancyStage.trying =>
-          article.category == 'Planning' ||
+        if (state.selectedCategory == 'For You') {
+          return switch (currentStage) {
+            PregnancyStage.plan =>
               article.category == 'Period & PCOS' ||
-              article.category == 'Partner',
-        PregnancyStage.pregnancy =>
-          article.category == 'Pregnancy' || article.category == 'Partner',
-        PregnancyStage.postpartum =>
-          article.category == 'Postpartum' || article.category == 'Partner',
-      };
-    }
+                  article.category == 'Planning',
+            PregnancyStage.trying =>
+              article.category == 'Planning' ||
+                  article.category == 'Period & PCOS' ||
+                  article.category == 'Partner',
+            PregnancyStage.pregnancy =>
+              article.category == 'Pregnancy' || article.category == 'Partner',
+            PregnancyStage.postpartum =>
+              article.category == 'Postpartum' || article.category == 'Partner',
+          };
+        }
 
-    return article.category == state.selectedCategory;
-  }).toList()
-    ..sort((a, b) {
-      final priorityOrder = b.priority.compareTo(a.priority);
-      if (priorityOrder != 0) return priorityOrder;
-      return a.displayOrder.compareTo(b.displayOrder);
-    });
+        return article.category == state.selectedCategory;
+      }).toList()..sort((a, b) {
+        final priorityOrder = b.priority.compareTo(a.priority);
+        if (priorityOrder != 0) return priorityOrder;
+        return a.displayOrder.compareTo(b.displayOrder);
+      });
 
   return articles;
 });

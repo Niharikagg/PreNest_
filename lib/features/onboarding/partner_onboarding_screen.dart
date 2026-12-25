@@ -5,6 +5,7 @@ import 'package:go_router/go_router.dart';
 
 import '../../app/theme.dart';
 import '../profile/profile_provider.dart';
+import '../sync/couple_sync_repository.dart';
 import 'entry_state.dart';
 
 /// Partner Login & Profile Link screen:
@@ -54,26 +55,39 @@ class _PartnerOnboardingScreenState
       return;
     }
 
-    // 1. Link session as the partner in coupleProvider
+    // 1. Look up Mother's local sync snapshot (if it exists on this device).
+    final syncSnapshot = ref
+        .read(coupleSyncRepositoryProvider)
+        .loadSnapshotByCodeSync(rawCode);
+
+    // 2. Link session as Father in coupleProvider (never picks stage manually).
     ref
         .read(coupleProvider.notifier)
         .completeOnboardingWithPartnerCode(
           partnerName: name,
           partnerCode: rawCode,
+          syncedMotherSnapshot: syncSnapshot,
         );
 
-    // 2. Link pairing status in entryProvider
+    // 3. Link pairing status & bind Mother's active stage/mode in entryProvider.
     ref.read(entryProvider.notifier).pairWithCode(rawCode);
 
+    final matchedLocal = syncSnapshot != null && syncSnapshot.inviteActive;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
-        content: Text('Connected as partner ($name)! Syncing shared care...'),
-        backgroundColor: const Color(0xFF15803D),
-        duration: const Duration(seconds: 2),
+        content: Text(
+          matchedLocal
+              ? 'Connected as Father ($name). Synced to Mother\'s active stage.'
+              : 'Entered as Father ($name). No local Mother profile matched $rawCode yet — temporary unpaired state until cloud sync is connected.',
+        ),
+        backgroundColor: matchedLocal
+            ? const Color(0xFF15803D)
+            : AppTheme.primaryTealDark,
+        duration: const Duration(seconds: 3),
       ),
     );
 
-    // 3. Route to Today in the main navigation.
+    // 4. Skip stage selection completely and route straight to Today.
     context.go('/today');
   }
 
@@ -167,9 +181,7 @@ class _PartnerOnboardingScreenState
                             decoration: BoxDecoration(
                               color: AppTheme.primaryTealLight,
                               shape: BoxShape.circle,
-                              border: Border.all(
-                                color: AppTheme.borderLight,
-                              ),
+                              border: Border.all(color: AppTheme.borderLight),
                             ),
                             child: const Icon(
                               Icons.handshake_rounded,
@@ -207,9 +219,7 @@ class _PartnerOnboardingScreenState
                           decoration: BoxDecoration(
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(24),
-                            border: Border.all(
-                              color: AppTheme.borderLight,
-                            ),
+                            border: Border.all(color: AppTheme.borderLight),
                             boxShadow: [
                               BoxShadow(
                                 color: _dark.withValues(alpha: 0.08),
@@ -232,7 +242,7 @@ class _PartnerOnboardingScreenState
                                   color: _wine,
                                 ),
                                 decoration: _inputDecoration(
-                                  hintText: 'e.g., Rohan',
+                                  hintText: 'Enter your name',
                                   errorText: _nameError,
                                   prefixIcon: Icons.person_outline_rounded,
                                 ),
@@ -330,8 +340,9 @@ class _PartnerOnboardingScreenState
                                     SizedBox(width: 10),
                                     Expanded(
                                       child: Text(
-                                        'Your partner can find her 6-character '
-                                        'code at the top of her PreNest home screen.',
+                                        'Your stage is automatically synced from '
+                                        'the Mother\'s profile. We won\'t share '
+                                        'your private answers with your partner.',
                                         style: TextStyle(
                                           fontSize: 12,
                                           color: _dark,

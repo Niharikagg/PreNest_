@@ -1,0 +1,2582 @@
+{
+  "mother": {
+    "period_tracker": [
+      {
+        "id": "m_pt_1",
+        "dataTag": "tracking_goal",
+        "question": "What brings you to cycle tracking right now?",
+        "subtitle": "Helps us shape your daily insights gently.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Understanding my cycle patterns",
+            "value": "understand_patterns",
+            "comfortMessage": "Getting to know your own rhythm is a wonderful act of self-care. We'll help you spot trends calmly, without any pressure."
+          },
+          {
+            "id": "b",
+            "label": "Managing PCOD / PCOS symptoms",
+            "value": "manage_pcos",
+            "comfortMessage": "You're not alone in navigating PCOD or PCOS. We'll focus on gentle symptom logging and questions you can bring to your doctor."
+          },
+          {
+            "id": "c",
+            "label": "Reducing period pain or PMS stress",
+            "value": "manage_symptoms",
+            "comfortMessage": "Your comfort matters deeply. Tracking how you feel can help you and your clinician find supportive routines that work for you."
+          },
+          {
+            "id": "d",
+            "label": "Just checking in on overall wellness",
+            "value": "general_wellness",
+            "comfortMessage": "Building a simple check-in habit is a great start. Move at your own pace and log only what feels useful."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_2",
+        "dataTag": "cycle_regularity",
+        "question": "How regular are your periods usually?",
+        "subtitle": "No judgment — every body has its own rhythm.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Mostly predictable (26–32 days)",
+            "value": "regular",
+            "comfortMessage": "A steady pattern makes it easier to notice subtle shifts. We'll keep your calendar calm and easy to read."
+          },
+          {
+            "id": "b",
+            "label": "Sometimes early or delayed",
+            "value": "somewhat_irregular",
+            "comfortMessage": "Small shifts are very common with stress, travel, or hormones. We'll turn off stressful 'late' alerts and track gently."
+          },
+          {
+            "id": "c",
+            "label": "Often irregular or unpredictable",
+            "value": "irregular",
+            "comfortMessage": "Irregular cycles can feel frustrating, and we've got you. Irregular-cycle mode will stay on so you never see stressful 'late' warnings. Sharing a few months of logs with a gynecologist can help."
+          },
+          {
+            "id": "d",
+            "label": "Very infrequent or not sure yet",
+            "value": "very_irregular",
+            "comfortMessage": "It's completely okay not to have a clear pattern yet. We'll keep tracking simple and non-judgmental—consider chatting with a doctor whenever you're ready."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_3",
+        "dataTag": "known_conditions",
+        "question": "Has a doctor mentioned any of these?",
+        "subtitle": "Optional — helps tailor educational tips only.",
+        "options": [
+          {
+            "id": "a",
+            "label": "PCOD or PCOS",
+            "value": "pcos",
+            "comfortMessage": "Thank you for sharing. We'll keep your experience supportive, non-alarming, and focused on patterns you can review with your doctor."
+          },
+          {
+            "id": "b",
+            "label": "Thyroid or hormonal imbalance",
+            "value": "thyroid",
+            "comfortMessage": "Hormonal health touches energy, mood, and cycles. We'll organize your logs neatly so follow-up visits feel easier."
+          },
+          {
+            "id": "c",
+            "label": "Endometriosis, fibroids, or heavy flow",
+            "value": "endo_fibroids",
+            "comfortMessage": "Managing painful or heavy cycles takes real strength. Detailed symptom notes can be very helpful for your gynecologist."
+          },
+          {
+            "id": "d",
+            "label": "None or prefer not to say",
+            "value": "none",
+            "comfortMessage": "That's totally fine. PreNest will still adapt smoothly as you log, and you can update this anytime."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_4",
+        "dataTag": "bleeding_flow",
+        "question": "How would you describe your typical flow?",
+        "subtitle": "Only a rough idea is plenty.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Light or short (1–3 days)",
+            "value": "light",
+            "comfortMessage": "Lighter flows are part of a wide normal range. Logging helps you notice if things suddenly change so you can mention it to a doctor."
+          },
+          {
+            "id": "b",
+            "label": "Moderate (4–5 days)",
+            "value": "moderate",
+            "comfortMessage": "Thanks for letting us know. We'll use this as a gentle baseline when summarizing your cycle history."
+          },
+          {
+            "id": "c",
+            "label": "Heavy or prolonged (6+ days)",
+            "value": "heavy",
+            "comfortMessage": "Heavy flows can be exhausting. Keeping track of pad/tampon changes and fatigue is a helpful step to share with a healthcare provider."
+          },
+          {
+            "id": "d",
+            "label": "Changes a lot from cycle to cycle",
+            "value": "variable",
+            "comfortMessage": "Varying flow is common when cycles fluctuate. A quick daily tap gives you a clearer picture over time without guesswork."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_5",
+        "dataTag": "common_symptoms",
+        "question": "Which symptom bothers you the most?",
+        "subtitle": "We'll highlight gentle comfort ideas for it.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Cramps, bloating, or lower back ache",
+            "value": "pain_bloating",
+            "comfortMessage": "Discomfort deserves care and rest. Warmth, hydration, and logging intensity can help you prepare—talk to a doctor if pain disrupts daily life."
+          },
+          {
+            "id": "b",
+            "label": "Acne, hair fall, or weight shifts",
+            "value": "hormonal_signs",
+            "comfortMessage": "These signs can feel personal and frustrating. You're not doing anything wrong—tracking them helps your doctor see the bigger picture."
+          },
+          {
+            "id": "c",
+            "label": "Mood swings, fatigue, or brain fog",
+            "value": "mood_fatigue",
+            "comfortMessage": "Your energy and emotions are valid signals, not flaws. Noticing patterns can help you give yourself grace on lower-energy days."
+          },
+          {
+            "id": "d",
+            "label": "Mild or very few symptoms",
+            "value": "mild",
+            "comfortMessage": "We're glad things feel manageable! Simple check-ins can still help you stay attuned to your body over time."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_6",
+        "dataTag": "sleep_quality",
+        "question": "How has your sleep been lately?",
+        "subtitle": "Rest plays a big role in cycle balance.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Restful most nights",
+            "value": "good",
+            "comfortMessage": "Steady rest is a wonderful foundation for hormonal and emotional balance."
+          },
+          {
+            "id": "b",
+            "label": "Broken or light sleep",
+            "value": "light",
+            "comfortMessage": "Sleep can shift across your cycle. Even small calming wind-down habits can help you feel a bit more rested."
+          },
+          {
+            "id": "c",
+            "label": "Often up late or under 6 hours",
+            "value": "short",
+            "comfortMessage": "Busy seasons happen—no guilt here. If short sleep leaves you drained, gentle routines and a chat with a clinician can help."
+          },
+          {
+            "id": "d",
+            "label": "Depends on my cycle week",
+            "value": "cycle_linked",
+            "comfortMessage": "That's a really perceptive observation. Many people sleep differently before a period, and tracking makes it easier to plan rest."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_7",
+        "dataTag": "stress_level",
+        "question": "How stressed have you felt this past month?",
+        "subtitle": "Honest check-in — strictly private to you.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Mostly calm and steady",
+            "value": "low",
+            "comfortMessage": "It's great to hear you've had some breathing room. We'll keep your reminders light and encouraging."
+          },
+          {
+            "id": "b",
+            "label": "A bit busy, managing okay",
+            "value": "moderate",
+            "comfortMessage": "Juggling everyday life takes effort. Short pauses for rest and water can make a gentle difference."
+          },
+          {
+            "id": "c",
+            "label": "Frequently overwhelmed",
+            "value": "high",
+            "comfortMessage": "Thank you for being honest. High stress can affect how your body and cycle feel—you deserve support and lighter expectations right now."
+          },
+          {
+            "id": "d",
+            "label": "Up and down with my cycle",
+            "value": "fluctuating",
+            "comfortMessage": "Emotional ups and downs are very human. Noticing them ahead of time can help you ask for comfort when you need it most."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_8",
+        "dataTag": "movement_routine",
+        "question": "What does gentle movement look like for you?",
+        "subtitle": "Every kind of movement counts.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Regular walks, yoga, or workouts",
+            "value": "active",
+            "comfortMessage": "Moving regularly is wonderful for mood and stamina. Listening to your energy on period days is equally important."
+          },
+          {
+            "id": "b",
+            "label": "A few times a week when possible",
+            "value": "occasional",
+            "comfortMessage": "Consistency doesn't need to be perfect. Showing up when you have energy is more than enough."
+          },
+          {
+            "id": "c",
+            "label": "Mostly light stretching or daily chores",
+            "value": "light",
+            "comfortMessage": "Everyday movement counts! Gentle stretching and short walks can feel really soothing during crampy or tired days."
+          },
+          {
+            "id": "d",
+            "label": "Just getting started right now",
+            "value": "starting",
+            "comfortMessage": "Starting small is the kindest way to build a habit. Even five calm minutes is a win."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_9",
+        "dataTag": "doctor_visit_frequency",
+        "question": "When did you last speak with a doctor about your cycle?",
+        "subtitle": "Helps us shape helpful doctor-prep notes.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Within the last 6 months",
+            "value": "recent",
+            "comfortMessage": "Staying connected with your clinician is empowering. PreNest will help you bring clear logs to your next check-in."
+          },
+          {
+            "id": "b",
+            "label": "About a year ago",
+            "value": "within_year",
+            "comfortMessage": "You're right on time for a routine wellness check whenever you feel ready. Your symptom log can guide the conversation."
+          },
+          {
+            "id": "c",
+            "label": "More than a year ago",
+            "value": "over_year",
+            "comfortMessage": "No worries at all—life gets busy. Having a few weeks of cycle notes ready makes booking a visit feel much less stressful."
+          },
+          {
+            "id": "d",
+            "label": "Haven't discussed it yet",
+            "value": "never",
+            "comfortMessage": "Whenever you have questions about pain, flow, or irregular cycles, a gynecologist is a safe, helpful partner to consult."
+          }
+        ]
+      },
+      {
+        "id": "m_pt_10",
+        "dataTag": "notification_preference",
+        "question": "What kind of reminders feel most supportive?",
+        "subtitle": "You stay in full control of alerts.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Gentle daily log nudges",
+            "value": "daily_gentle",
+            "comfortMessage": "We'll keep reminders calm, brief, and easy to dismiss—never nagging or alarming."
+          },
+          {
+            "id": "b",
+            "label": "Only key cycle & appointment alerts",
+            "value": "key_only",
+            "comfortMessage": "Keeping things quiet and focused is great. You'll only hear from us for the milestones that matter to you."
+          },
+          {
+            "id": "c",
+            "label": "Self-care & symptom tips",
+            "value": "self_care",
+            "comfortMessage": "We'll share warm, practical wellness reminders tailored to how you're feeling—always informational, never diagnostic."
+          },
+          {
+            "id": "d",
+            "label": "Keep notifications quiet for now",
+            "value": "minimal",
+            "comfortMessage": "Totally respected. Your PreNest space will be here quietly whenever you choose to open it."
+          }
+        ]
+      }
+    ],
+    "planning_pregnancy": [
+      {
+        "id": "m_pl_1",
+        "dataTag": "planning_stage",
+        "question": "Where are you in your planning journey?",
+        "subtitle": "We'll meet you right where you are.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Thinking ahead (6+ months out)",
+            "value": "thinking_ahead",
+            "comfortMessage": "Giving yourself time to prepare calmly is a loving gift to your future self. There's no rush here."
+          },
+          {
+            "id": "b",
+            "label": "Preparing health & habits now",
+            "value": "preparing_now",
+            "comfortMessage": "Small, steady steps before conception build a strong foundation. We'll help you track what feels right."
+          },
+          {
+            "id": "c",
+            "label": "Actively trying to conceive",
+            "value": "actively_trying",
+            "comfortMessage": "This stage can bring both hope and waiting. We're here to keep things supportive, grounded, and gentle on your heart."
+          },
+          {
+            "id": "d",
+            "label": "Exploring options with a doctor",
+            "value": "doctor_guided",
+            "comfortMessage": "Partnering with a clinician gives you clear, personalized care. PreNest can keep your notes and appointments organized."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_2",
+        "dataTag": "cycle_regularity",
+        "question": "How predictable is your menstrual cycle?",
+        "subtitle": "Helps avoid stressful timing alerts.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Regular most months",
+            "value": "regular",
+            "comfortMessage": "Knowing your usual pattern is a helpful starting point. Remember, ovulation can still shift slightly from month to month."
+          },
+          {
+            "id": "b",
+            "label": "Varies by a few days to a week",
+            "value": "somewhat_irregular",
+            "comfortMessage": "A little variation is very normal. We'll keep your planning calendar flexible and stress-free."
+          },
+          {
+            "id": "c",
+            "label": "Irregular or linked to PCOD/PCOS",
+            "value": "irregular",
+            "comfortMessage": "Many people with irregular cycles go on to conceive with gentle guidance. We'll keep irregular-cycle mode on and avoid stressful alerts."
+          },
+          {
+            "id": "d",
+            "label": "Still learning my pattern",
+            "value": "unsure",
+            "comfortMessage": "No pressure to know everything today. Tracking a couple of cycles can give you and your doctor helpful clarity."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_3",
+        "dataTag": "folic_acid_status",
+        "question": "Have you started a prenatal or folic acid routine?",
+        "subtitle": "Doctors often discuss folic acid before conception.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, taking it as advised by my doctor",
+            "value": "taking_daily",
+            "comfortMessage": "That's a great step! We can help you keep gentle daily reminders if you'd like."
+          },
+          {
+            "id": "b",
+            "label": "Sometimes, still building the habit",
+            "value": "occasional",
+            "comfortMessage": "Building a new routine takes time. A calm reminder paired with a meal can make it effortless."
+          },
+          {
+            "id": "c",
+            "label": "Planning to ask my doctor soon",
+            "value": "asking_doctor",
+            "comfortMessage": "Asking your clinician which dose suits you best is always the safest path. We'll keep it on your visit checklist."
+          },
+          {
+            "id": "d",
+            "label": "Not sure what I need yet",
+            "value": "unsure",
+            "comfortMessage": "You don't need to guess supplements on your own. A quick preconception chat with a doctor can give you clear, safe guidance."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_4",
+        "dataTag": "preconception_checkup",
+        "question": "Have you had a preconception checkup?",
+        "subtitle": "A friendly baseline visit can be reassuring.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, everything feels clear",
+            "value": "done_clear",
+            "comfortMessage": "Having a baseline behind you brings real peace of mind. We'll help you keep your records tidy."
+          },
+          {
+            "id": "b",
+            "label": "Scheduled or planning to book soon",
+            "value": "planned",
+            "comfortMessage": "Booking that check-in is a wonderful proactive step. Bring any questions you'd like to talk through openly."
+          },
+          {
+            "id": "c",
+            "label": "Not yet, curious what's included",
+            "value": "curious",
+            "comfortMessage": "Clinicians usually review health history, vaccines, iron/thyroid checks, and nutrition. We'll keep a simple checklist ready."
+          },
+          {
+            "id": "d",
+            "label": "Prefer to wait a little longer",
+            "value": "later",
+            "comfortMessage": "You get to move at your own pace. PreNest will be ready whenever you decide to schedule a visit."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_5",
+        "dataTag": "trying_duration",
+        "question": "How long have you been actively trying?",
+        "subtitle": "Every timeline is deeply valid.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Not actively trying yet",
+            "value": "not_yet",
+            "comfortMessage": "Preparing ahead gives you calm space to focus on wellness and joy together."
+          },
+          {
+            "id": "b",
+            "label": "Less than 6 months",
+            "value": "under_6m",
+            "comfortMessage": "It's completely normal for conception to take several cycles. Be gentle with yourself along the way."
+          },
+          {
+            "id": "c",
+            "label": "6 to 12 months",
+            "value": "6_to_12m",
+            "comfortMessage": "Waiting month after month can feel emotionally heavy. Checking in with a doctor can offer reassuring next steps if you'd like."
+          },
+          {
+            "id": "d",
+            "label": "Over 12 months",
+            "value": "over_12m",
+            "comfortMessage": "We're sending you so much warmth. You deserve compassionate support—speaking with a fertility or OB-GYN specialist can open helpful doors."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_6",
+        "dataTag": "nutrition_habits",
+        "question": "How do your everyday meals feel right now?",
+        "subtitle": "Progress, never perfection.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Balanced most days",
+            "value": "balanced",
+            "comfortMessage": "Nourishing yourself steadily is a great anchor during preconception planning."
+          },
+          {
+            "id": "b",
+            "label": "Trying to add more iron, protein & greens",
+            "value": "improving",
+            "comfortMessage": "Small additions each week add up beautifully. You're already moving in a caring direction."
+          },
+          {
+            "id": "c",
+            "label": "Often rushed or irregular meals",
+            "value": "busy",
+            "comfortMessage": "Busy schedules make meals tricky—no guilt at all. Simple snacks and hydration still support your energy."
+          },
+          {
+            "id": "d",
+            "label": "Would love simple guidance",
+            "value": "needs_guidance",
+            "comfortMessage": "We'll share gentle, culturally familiar meal ideas you can discuss with your doctor or nutritionist."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_7",
+        "dataTag": "emotional_state",
+        "question": "How are you feeling emotionally about this stage?",
+        "subtitle": "Whatever you feel is welcome here.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Excited and hopeful",
+            "value": "hopeful",
+            "comfortMessage": "We love holding space for your hope! Enjoy this meaningful chapter one step at a time."
+          },
+          {
+            "id": "b",
+            "label": "Calm, taking it one month at a time",
+            "value": "calm",
+            "comfortMessage": "That grounded mindset is so protective for your peace of mind."
+          },
+          {
+            "id": "c",
+            "label": "A little anxious or overwhelmed",
+            "value": "anxious",
+            "comfortMessage": "It's completely natural to feel nervous when something matters so much. We'll keep your space calm and free from pressure."
+          },
+          {
+            "id": "d",
+            "label": "Mixed feelings — both excited and tired",
+            "value": "mixed",
+            "comfortMessage": "Both feelings can live side by side. You don't have to be upbeat every day for your journey to be going well."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_8",
+        "dataTag": "caffeine_sleep_habits",
+        "question": "Which everyday habit feels easiest to focus on first?",
+        "subtitle": "One gentle habit beats ten stressful rules.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Earlier, more restful sleep",
+            "value": "sleep",
+            "comfortMessage": "Prioritizing rest supports mood, energy, and overall wellbeing—a wonderful place to begin."
+          },
+          {
+            "id": "b",
+            "label": "Hydration and steady meals",
+            "value": "hydration",
+            "comfortMessage": "Simple nourishment goes a long way. We'll cheer on your small daily wins."
+          },
+          {
+            "id": "c",
+            "label": "Gentle daily walks or stretching",
+            "value": "movement",
+            "comfortMessage": "Easy, joyful movement helps clear stress and builds stamina naturally."
+          },
+          {
+            "id": "d",
+            "label": "Cutting back gently on stress or caffeine",
+            "value": "stress_caffeine",
+            "comfortMessage": "Gradual shifts are much kinder and easier to keep. A doctor can also share safe personal guidance."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_9",
+        "dataTag": "partner_involvement",
+        "question": "How would you like your partner involved?",
+        "subtitle": "Your privacy always stays in your hands.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Actively sharing key reminders & visits",
+            "value": "active_share",
+            "comfortMessage": "Teamwork makes planning lighter. You can share only the milestones you choose using a 6-character code."
+          },
+          {
+            "id": "b",
+            "label": "Share gentle updates, keep notes private",
+            "value": "partial_share",
+            "comfortMessage": "Healthy boundaries feel good. Your personal logs and chats stay strictly private to your profile."
+          },
+          {
+            "id": "c",
+            "label": "Managing solo for now",
+            "value": "solo",
+            "comfortMessage": "You're fully supported here on your own terms. You can always invite a partner later if you wish."
+          },
+          {
+            "id": "d",
+            "label": "We're still figuring that out together",
+            "value": "deciding",
+            "comfortMessage": "Take all the time you need. You control every sharing setting inside PreNest."
+          }
+        ]
+      },
+      {
+        "id": "m_pl_10",
+        "dataTag": "biggest_question",
+        "question": "What would help you feel most supported right now?",
+        "subtitle": "Shapes the calm tips you see first.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Clear, bite-sized preconception checklists",
+            "value": "checklists",
+            "comfortMessage": "We'll keep your checklist simple, practical, and completely free of clutter."
+          },
+          {
+            "id": "b",
+            "label": "Gentle emotional support during the wait",
+            "value": "emotional",
+            "comfortMessage": "You're never just a chart or a number here. We'll keep every message warm and reassuring."
+          },
+          {
+            "id": "c",
+            "label": "Organizing baseline labs & doctor questions",
+            "value": "doctor_prep",
+            "comfortMessage": "Having reports and questions in one calm place makes every appointment feel smoother."
+          },
+          {
+            "id": "d",
+            "label": "Understanding my fertile window simply",
+            "value": "cycle_education",
+            "comfortMessage": "We'll explain cycle windows in plain, stress-free language—always noting that estimates vary from person to person."
+          }
+        ]
+      }
+    ],
+    "pregnant": [
+      {
+        "id": "m_pr_1",
+        "dataTag": "trimester_estimate",
+        "question": "Which stage of pregnancy are you in right now?",
+        "subtitle": "You can refine your exact due date anytime.",
+        "options": [
+          {
+            "id": "a",
+            "label": "First trimester (Weeks 1–12)",
+            "value": "first",
+            "comfortMessage": "Congratulations on this new beginning! Early weeks can bring fatigue and big emotions—rest whenever your body asks."
+          },
+          {
+            "id": "b",
+            "label": "Second trimester (Weeks 13–27)",
+            "value": "second",
+            "comfortMessage": "Many people find a steadier rhythm in these weeks. We'll keep your upcoming scans and gentle milestones organized."
+          },
+          {
+            "id": "c",
+            "label": "Third trimester (Weeks 28–40+)",
+            "value": "third",
+            "comfortMessage": "You've come so far! We'll focus on calm comfort, movement tracking, birth prep, and key danger-sign reminders."
+          },
+          {
+            "id": "d",
+            "label": "Just found out / not sure yet",
+            "value": "unsure",
+            "comfortMessage": "Take a deep breath—you're right on time. A visit with your OB-GYN will confirm your timeline safely."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_2",
+        "dataTag": "pregnancy_history",
+        "question": "Is this your first pregnancy?",
+        "subtitle": "Helps tailor reassurance and checklists.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, my first pregnancy",
+            "value": "first_pregnancy",
+            "comfortMessage": "Everything is new, and every question is completely valid. We'll walk through each milestone gently with you."
+          },
+          {
+            "id": "b",
+            "label": "I've been pregnant before",
+            "value": "experienced",
+            "comfortMessage": "Welcome back! Every pregnancy has its own rhythm, and we're here to help keep this one organized and calm."
+          },
+          {
+            "id": "c",
+            "label": "Rainbow journey after a previous loss",
+            "value": "after_loss",
+            "comfortMessage": "We're holding extra gentleness for your heart. Your feelings—joy, caution, or both—are completely valid here. Lean on your doctor whenever you need reassurance."
+          },
+          {
+            "id": "d",
+            "label": "Prefer not to say",
+            "value": "private",
+            "comfortMessage": "Completely respected. We'll keep your experience warm, private, and tailored to what you choose to share."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_3",
+        "dataTag": "anc_registration",
+        "question": "Have you connected with an OB-GYN or clinic yet?",
+        "subtitle": "Regular ANC checkups keep you and baby supported.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, I have regular ANC visits planned",
+            "value": "regular_anc",
+            "comfortMessage": "Wonderful! PreNest will help you track visit notes, vitals, and questions between appointments."
+          },
+          {
+            "id": "b",
+            "label": "First appointment is booked",
+            "value": "first_booked",
+            "comfortMessage": "That's a great step. Jot down any symptoms or questions beforehand so nothing slips your mind."
+          },
+          {
+            "id": "c",
+            "label": "Still looking for a doctor or clinic",
+            "value": "searching",
+            "comfortMessage": "Finding a clinician who listens makes a big difference. Take your time—ask friends or local clinics when you're ready."
+          },
+          {
+            "id": "d",
+            "label": "Planning to book soon",
+            "value": "planning",
+            "comfortMessage": "Booking your initial checkup soon is a caring way to get personalized guidance and peace of mind."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_4",
+        "dataTag": "current_symptoms",
+        "question": "How has your body been feeling lately?",
+        "subtitle": "Listen to your energy — it changes often.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Nausea, food aversions, or low appetite",
+            "value": "nausea",
+            "comfortMessage": "Queasy days are tough. Small, frequent sips and light snacks can help—reach out to your doctor if you can't keep fluids down."
+          },
+          {
+            "id": "b",
+            "label": "Tired, sleepy, or heavy-legged",
+            "value": "fatigue",
+            "comfortMessage": "Your body is doing extraordinary work. Rest is productive right now—give yourself permission to pause."
+          },
+          {
+            "id": "c",
+            "label": "Backache, heartburn, or swelling",
+            "value": "aches",
+            "comfortMessage": "Physical shifts are common as your bump grows. Mention new or sudden swelling, headaches, or severe pain to your doctor promptly."
+          },
+          {
+            "id": "d",
+            "label": "Feeling mostly comfortable right now",
+            "value": "comfortable",
+            "comfortMessage": "We're so glad you're feeling steady! Enjoy these comfortable days and keep your gentle check-ins going."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_5",
+        "dataTag": "prenatal_vitamins",
+        "question": "How is your prescribed prenatal routine going?",
+        "subtitle": "Always follow your doctor's specific advice.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Taking them steadily every day",
+            "value": "steady",
+            "comfortMessage": "Consistent habits are tough during pregnancy—well done! Keep checking in with your clinician on iron or calcium as needed."
+          },
+          {
+            "id": "b",
+            "label": "Trying, but sometimes forget or feel queasy",
+            "value": "struggling",
+            "comfortMessage": "So many expecting parents struggle with pills when nauseated. Ask your doctor about timing or gentler alternatives."
+          },
+          {
+            "id": "c",
+            "label": "Waiting for my doctor's prescription",
+            "value": "waiting",
+            "comfortMessage": "Waiting to confirm with your doctor is the safest approach. We'll keep this as a gentle note for your visit."
+          },
+          {
+            "id": "d",
+            "label": "On an additional plan (iron/thyroid/BP)",
+            "value": "special_plan",
+            "comfortMessage": "Keeping track of extra medicines is easier with quiet reminders. Always confirm any dose changes directly with your doctor."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_6",
+        "dataTag": "emotional_checkin",
+        "question": "How is your heart feeling this week?",
+        "subtitle": "Pregnancy emotions can shift quickly.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Warm, joyful, and connected",
+            "value": "joyful",
+            "comfortMessage": "Savor that warmth. You're doing a beautiful job caring for yourself and your little one."
+          },
+          {
+            "id": "b",
+            "label": "Calm and taking each week as it comes",
+            "value": "calm",
+            "comfortMessage": "One gentle week at a time is a wonderful rhythm. We'll keep your space uncluttered."
+          },
+          {
+            "id": "c",
+            "label": "Worried or overthinking between scans",
+            "value": "anxious",
+            "comfortMessage": "Waiting between appointments can feel nerve-wracking. You're not alone—talk to your doctor or a trusted person whenever worries feel heavy."
+          },
+          {
+            "id": "d",
+            "label": "A little overwhelmed by advice",
+            "value": "overwhelmed",
+            "comfortMessage": "Everyone has opinions during pregnancy! It's okay to tune out the noise and trust your doctor and your own calm pace."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_7",
+        "dataTag": "sleep_comfort",
+        "question": "How well are you sleeping?",
+        "subtitle": "Even short rests help recharge you.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Sleeping fairly well",
+            "value": "good",
+            "comfortMessage": "Restful sleep is such a blessing during pregnancy. Keep enjoying your soothing bedtime routine."
+          },
+          {
+            "id": "b",
+            "label": "Waking up often for comfort or bathroom trips",
+            "value": "broken",
+            "comfortMessage": "Frequent wake-ups are very common. Pillows for support and small daytime rests can help ease the fatigue."
+          },
+          {
+            "id": "c",
+            "label": "Hard to fall asleep with thoughts racing",
+            "value": "racing",
+            "comfortMessage": "Your mind is carrying a lot right now. Writing down worries or taking a few slow breaths before bed can soften the night."
+          },
+          {
+            "id": "d",
+            "label": "Uncomfortable finding a good position",
+            "value": "position",
+            "comfortMessage": "Side sleeping with a pillow between your knees or under your belly often feels gentler—ask your doctor if discomfort keeps growing."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_8",
+        "dataTag": "support_circle",
+        "question": "Who is in your everyday support circle?",
+        "subtitle": "Support makes the journey feel lighter.",
+        "options": [
+          {
+            "id": "a",
+            "label": "My partner is closely involved",
+            "value": "partner",
+            "comfortMessage": "Sharing this chapter with a caring partner is wonderful. You can share selected reminders using your pairing code."
+          },
+          {
+            "id": "b",
+            "label": "Family or close friends nearby",
+            "value": "family",
+            "comfortMessage": "Having people around who check in on you is precious. Don't hesitate to let them help with small tasks."
+          },
+          {
+            "id": "c",
+            "label": "Mostly managing on my own right now",
+            "value": "solo",
+            "comfortMessage": "Your strength is inspiring, and you deserve care too. Keep your doctor and trusted helpline contacts close whenever needed."
+          },
+          {
+            "id": "d",
+            "label": "A mix of partner, family, and doctor",
+            "value": "full_circle",
+            "comfortMessage": "A thoughtful circle around you makes every milestone feel steadier and warmer."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_9",
+        "dataTag": "known_pregnancy_flags",
+        "question": "Has your doctor mentioned monitoring anything extra?",
+        "subtitle": "Optional — for your personal organization only.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Blood pressure or sugar levels",
+            "value": "bp_sugar",
+            "comfortMessage": "Keeping steady logs helps your doctor care for you safely. Always act promptly on any urgent symptoms your clinician explained."
+          },
+          {
+            "id": "b",
+            "label": "Iron/hemoglobin or thyroid levels",
+            "value": "iron_thyroid",
+            "comfortMessage": "These are very common checks in pregnancy. Organizing lab dates and reminders here makes follow-ups easier."
+          },
+          {
+            "id": "c",
+            "label": "Nothing extra right now",
+            "value": "none",
+            "comfortMessage": "Glad to hear things are smooth. Remember to seek urgent care anytime for warning signs like heavy bleeding, severe headache, or reduced movement."
+          },
+          {
+            "id": "d",
+            "label": "Prefer not to note here",
+            "value": "private",
+            "comfortMessage": "Totally fine. PreNest respects your privacy and keeps everything simple."
+          }
+        ]
+      },
+      {
+        "id": "m_pr_10",
+        "dataTag": "pregnancy_priority",
+        "question": "What do you want PreNest to focus on most?",
+        "subtitle": "Personalizes your Today screen experience.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Week-by-week updates & ANC visit prep",
+            "value": "anc_prep",
+            "comfortMessage": "We'll keep your upcoming appointments, scans, and weekly notes calm and clear."
+          },
+          {
+            "id": "b",
+            "label": "Vitals, medicine reminders & reports",
+            "value": "vitals_reports",
+            "comfortMessage": "Having your health records tidy in one private vault takes a lot off your mind."
+          },
+          {
+            "id": "c",
+            "label": "Kick counter, birth plan & late-stage tools",
+            "value": "birth_prep",
+            "comfortMessage": "When the time comes, calm tracking tools will be right at your fingertips."
+          },
+          {
+            "id": "d",
+            "label": "Gentle emotional reassurance & tips",
+            "value": "reassurance",
+            "comfortMessage": "We'll keep your daily space warm, grounding, and reassuring—always encouraging doctor care when needed."
+          }
+        ]
+      }
+    ],
+    "postpartum": [
+      {
+        "id": "m_po_1",
+        "dataTag": "postpartum_stage",
+        "question": "How long ago did you welcome your baby?",
+        "subtitle": "Recovery unfolds at its own gentle pace.",
+        "options": [
+          {
+            "id": "a",
+            "label": "First 2 weeks",
+            "value": "0_2w",
+            "comfortMessage": "You are right in the tender earliest days. Rest, warm food, hydration, and asking for help are everything right now."
+          },
+          {
+            "id": "b",
+            "label": "2 to 6 weeks",
+            "value": "2_6w",
+            "comfortMessage": "The fourth trimester is a big transition. Be so gentle with your healing body and remember your 6-week doctor checkup."
+          },
+          {
+            "id": "c",
+            "label": "6 weeks to 3 months",
+            "value": "6w_3m",
+            "comfortMessage": "You're finding your footing day by day. Even when routines feel messy, you're doing an amazing job."
+          },
+          {
+            "id": "d",
+            "label": "More than 3 months",
+            "value": "3m_plus",
+            "comfortMessage": "Healing and adjusting continue well beyond the first few weeks. Your wellbeing still deserves front-row care."
+          }
+        ]
+      },
+      {
+        "id": "m_po_2",
+        "dataTag": "birth_type",
+        "question": "How was your delivery experience?",
+        "subtitle": "Every birth story deserves respect and gentle recovery.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Vaginal delivery",
+            "value": "vaginal",
+            "comfortMessage": "Your body did incredible work. Rest, gentle hydration, and keeping track of healing signs will help you recover comfortably."
+          },
+          {
+            "id": "b",
+            "label": "C-section delivery",
+            "value": "c_section",
+            "comfortMessage": "Recovering from major surgery while caring for a newborn takes real courage. Please lean on help and check any incision concerns with your doctor."
+          },
+          {
+            "id": "c",
+            "label": "Assisted or unexpected change of plan",
+            "value": "assisted",
+            "comfortMessage": "When birth takes an unexpected turn, it can take time to process emotionally and physically. Your feelings are completely valid."
+          },
+          {
+            "id": "d",
+            "label": "Prefer not to share",
+            "value": "private",
+            "comfortMessage": "Completely respected. We'll keep your postpartum checklist warm, supportive, and focused on your comfort."
+          }
+        ]
+      },
+      {
+        "id": "m_po_3",
+        "dataTag": "physical_recovery",
+        "question": "How is your physical recovery feeling?",
+        "subtitle": "Check in with your own body too.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Gradually feeling stronger",
+            "value": "improving",
+            "comfortMessage": "Steady healing is wonderful—still take things gently and honor your energy limits."
+          },
+          {
+            "id": "b",
+            "label": "Sore, exhausted, or still adjusting",
+            "value": "sore",
+            "comfortMessage": "Recovery isn't a straight line. Rest when you can, nourish yourself, and reach out to your doctor if pain worsens."
+          },
+          {
+            "id": "c",
+            "label": "Concerned about bleeding, fever, or pain",
+            "value": "concerned",
+            "comfortMessage": "Please listen to your instincts. Contact your doctor or urgent care promptly for heavy bleeding, fever, foul odor, or severe pain."
+          },
+          {
+            "id": "d",
+            "label": "Taking it one day at a time",
+            "value": "day_by_day",
+            "comfortMessage": "One calm day at a time is the kindest pace right now. We're right here alongside you."
+          }
+        ]
+      },
+      {
+        "id": "m_po_4",
+        "dataTag": "feeding_journey",
+        "question": "How is feeding going for you and baby?",
+        "subtitle": "Fed and supported is what matters most.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Breastfeeding",
+            "value": "breastfeeding",
+            "comfortMessage": "Nursing takes patience and energy. Remember to sip water, eat well, and ask a lactation specialist or doctor if latching hurts."
+          },
+          {
+            "id": "b",
+            "label": "Formula feeding",
+            "value": "formula",
+            "comfortMessage": "Formula nourishes your baby lovingly and gives you flexibility to rest and share feeds. You're doing wonderfully."
+          },
+          {
+            "id": "c",
+            "label": "Combination of both",
+            "value": "combo",
+            "comfortMessage": "Finding a rhythm that works for both of you is smart, caring parenting."
+          },
+          {
+            "id": "d",
+            "label": "Still figuring it out together",
+            "value": "figuring_out",
+            "comfortMessage": "Feeding often takes trial and gentle support in the early weeks. Your pediatrician is a great ally whenever you have questions."
+          }
+        ]
+      },
+      {
+        "id": "m_po_5",
+        "dataTag": "mood_checkin",
+        "question": "How have your mood and emotions felt lately?",
+        "subtitle": "Strictly private — you never have to hide tough days.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Mostly calm and connected",
+            "value": "steady",
+            "comfortMessage": "So glad to hear you feel grounded. Keep carving out small moments just for you."
+          },
+          {
+            "id": "b",
+            "label": "Tearful or extra sensitive some days",
+            "value": "sensitive",
+            "comfortMessage": "Emotional waves are very common after birth as hormones shift and sleep drops. You're not weak—be gentle with yourself and talk with someone you trust."
+          },
+          {
+            "id": "c",
+            "label": "Often anxious, numb, or overwhelmed",
+            "value": "overwhelmed",
+            "comfortMessage": "Thank you for trusting us with how you feel. You deserve real warmth and support—please consider speaking with your doctor or Tele-MANAS (14416) anytime."
+          },
+          {
+            "id": "d",
+            "label": "Up and down with sleep",
+            "value": "sleep_linked",
+            "comfortMessage": "Sleep loss deeply affects mood. Even a single protected nap or shared shift can lighten how the day feels."
+          }
+        ]
+      },
+      {
+        "id": "m_po_6",
+        "dataTag": "sleep_rest",
+        "question": "Are you able to get any stretches of rest?",
+        "subtitle": "No judgment — newborn sleep is unpredictable.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Getting decent stretches with help",
+            "value": "supported",
+            "comfortMessage": "That shared care makes such a difference for recovery. Keep protecting that rest!"
+          },
+          {
+            "id": "b",
+            "label": "Mostly short naps between feeds",
+            "value": "short_naps",
+            "comfortMessage": "Those broken nights are exhausting. Leave non-urgent chores aside—resting matters more."
+          },
+          {
+            "id": "c",
+            "label": "Very little rest right now",
+            "value": "very_little",
+            "comfortMessage": "Running on empty is so hard. If you can, ask a partner, family member, or trusted helper to take even a short shift so you can close your eyes."
+          },
+          {
+            "id": "d",
+            "label": "Hard to fall asleep even when baby sleeps",
+            "value": "insomnia",
+            "comfortMessage": "That happens to many new parents whose minds stay on alert. Sharing this with your doctor can help you find safe, gentle support."
+          }
+        ]
+      },
+      {
+        "id": "m_po_7",
+        "dataTag": "help_at_home",
+        "question": "How supported do you feel at home?",
+        "subtitle": "Healing truly takes a village.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Well supported by partner or family",
+            "value": "well_supported",
+            "comfortMessage": "It's comforting to know you have hands around you. Keep telling them specifically what helps most."
+          },
+          {
+            "id": "b",
+            "label": "Some help, though nights feel lonely",
+            "value": "partial",
+            "comfortMessage": "Quiet nights can feel long. Remember you can always check in with your care circle or ask for an extra evening hand."
+          },
+          {
+            "id": "c",
+            "label": "Mostly handling things on my own",
+            "value": "solo",
+            "comfortMessage": "You are carrying so much with incredible love. Please remember to lean on your pediatrician, doctor, or local support whenever you can."
+          },
+          {
+            "id": "d",
+            "label": "Still figuring out who does what",
+            "value": "adjusting",
+            "comfortMessage": "New routines take a few weeks to settle. Small, clear agreements with loved ones can lighten the mental load."
+          }
+        ]
+      },
+      {
+        "id": "m_po_8",
+        "dataTag": "postpartum_checkup",
+        "question": "Have you had your postpartum checkup?",
+        "subtitle": "Your own follow-up is just as important as baby's.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, already checked in",
+            "value": "done",
+            "comfortMessage": "Wonderful! Keep listening to your body and reach back out anytime new questions come up."
+          },
+          {
+            "id": "b",
+            "label": "Scheduled for soon",
+            "value": "scheduled",
+            "comfortMessage": "Glad you're on the calendar. Bring notes about mood, pain, bleeding, or energy so your doctor has the full picture."
+          },
+          {
+            "id": "c",
+            "label": "Haven't booked yet — busy with baby",
+            "value": "not_booked",
+            "comfortMessage": "It's so easy to put yourself last! Even a quick reminder helps ensure your own healing gets proper care."
+          },
+          {
+            "id": "d",
+            "label": "Not sure when I should go",
+            "value": "unsure",
+            "comfortMessage": "Many doctors recommend a visit around 6 weeks after birth—or sooner if anything worries you. Call your clinic to confirm your timing."
+          }
+        ]
+      },
+      {
+        "id": "m_po_9",
+        "dataTag": "baby_vaccines",
+        "question": "Would you like gentle reminders for baby's vaccines?",
+        "subtitle": "Follows the pediatrician schedule calmly.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, keep UIP vaccine dates handy",
+            "value": "yes_reminders",
+            "comfortMessage": "We'll keep your baby's upcoming immunization dates neatly organized so you never have to scramble."
+          },
+          {
+            "id": "b",
+            "label": "I already track them on a clinic card",
+            "value": "clinic_card",
+            "comfortMessage": "Great! Keeping a digital copy here as a quiet backup is always there if you want it."
+          },
+          {
+            "id": "c",
+            "label": "Only show key monthly milestones",
+            "value": "milestones_only",
+            "comfortMessage": "Keeping things simple and calm helps free up your headspace."
+          },
+          {
+            "id": "d",
+            "label": "Decide later",
+            "value": "later",
+            "comfortMessage": "No rush—you can toggle vaccine reminders anytime from your Postpartum hub."
+          }
+        ]
+      },
+      {
+        "id": "m_po_10",
+        "dataTag": "postpartum_priority",
+        "question": "What would feel most helpful right now?",
+        "subtitle": "Sets the tone for your postpartum home view.",
+        "options": [
+          {
+            "id": "a",
+            "label": "My healing & gentle recovery checklist",
+            "value": "recovery",
+            "comfortMessage": "You matter just as much as your baby. We'll keep your recovery reminders calm and manageable."
+          },
+          {
+            "id": "b",
+            "label": "Private mood check-ins & emotional care",
+            "value": "mood",
+            "comfortMessage": "We'll hold a warm, private space for your feelings—with trusted support links like Tele-MANAS (14416) whenever you want them."
+          },
+          {
+            "id": "c",
+            "label": "Baby vaccines & pediatrician visit notes",
+            "value": "baby_care",
+            "comfortMessage": "Having your baby's appointments and records in one spot makes busy days feel lighter."
+          },
+          {
+            "id": "d",
+            "label": "A little bit of everything, kept simple",
+            "value": "balanced",
+            "comfortMessage": "Simple, calm, and supportive—that's exactly how PreNest will show up for you."
+          }
+        ]
+      }
+    ]
+  },
+  "father": {
+    "period_tracker": [
+      {
+        "id": "f_pt_1",
+        "dataTag": "father_goal",
+        "question": "What brings you here as a supportive partner?",
+        "subtitle": "Your answers stay strictly private to you.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Understanding her cycle & PCOD/PCOS better",
+            "value": "learn_cycle",
+            "comfortMessage": "Taking time to learn shows deep care. Small moments of understanding go a really long way."
+          },
+          {
+            "id": "b",
+            "label": "Knowing how to show up on tough days",
+            "value": "show_up",
+            "comfortMessage": "You don't need to fix everything—just listening, bringing warmth, and easing small chores helps more than you know."
+          },
+          {
+            "id": "c",
+            "label": "Preparing together for the future",
+            "value": "future_prep",
+            "comfortMessage": "Showing up early as a team builds trust and makes future steps feel calmer together."
+          },
+          {
+            "id": "d",
+            "label": "Just exploring calmly right now",
+            "value": "exploring",
+            "comfortMessage": "Welcome! Go at your own pace—there's no test to pass here, only helpful perspective."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_2",
+        "dataTag": "father_comfort_level",
+        "question": "How familiar are you with cycle health & PCOD?",
+        "subtitle": "No pressure — most partners are still learning.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Pretty new to all of this",
+            "value": "beginner",
+            "comfortMessage": "Glad you're here! We'll keep everything plain, respectful, and easy to understand."
+          },
+          {
+            "id": "b",
+            "label": "Know the basics, want to understand more",
+            "value": "basics",
+            "comfortMessage": "Curiosity and empathy make a great partner. You'll pick up practical ways to help effortlessly."
+          },
+          {
+            "id": "c",
+            "label": "Fairly aware from conversations together",
+            "value": "aware",
+            "comfortMessage": "That open communication is a real strength between you two."
+          },
+          {
+            "id": "d",
+            "label": "Want to know what's helpful vs. unhelpful",
+            "value": "practical",
+            "comfortMessage": "Love that mindset! Knowing when to offer comfort versus advice is one of the best partner skills."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_3",
+        "dataTag": "father_support_style",
+        "question": "How do you naturally like to show care?",
+        "subtitle": "Play to your natural strengths.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Practical help (food, tea, errands, chores)",
+            "value": "practical",
+            "comfortMessage": "Taking real tasks off her plate on crampy or low-energy days is genuinely huge."
+          },
+          {
+            "id": "b",
+            "label": "Listening patiently and reassuring",
+            "value": "listening",
+            "comfortMessage": "Steady, non-judgmental listening helps her feel safe and understood."
+          },
+          {
+            "id": "c",
+            "label": "Planning ahead and remembering visits",
+            "value": "planning",
+            "comfortMessage": "Sharing the mental load of schedules and appointments is a quiet superpower."
+          },
+          {
+            "id": "d",
+            "label": "A gentle mix depending on the day",
+            "value": "mixed",
+            "comfortMessage": "Checking in with a simple 'What would feel most helpful today?' is always a winning move."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_4",
+        "dataTag": "father_privacy_comfort",
+        "question": "How do you feel about privacy boundaries?",
+        "subtitle": "Trust grows when boundaries feel respected.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Respecting her privacy feels natural",
+            "value": "respectful",
+            "comfortMessage": "Thank you for that. Her private logs stay hers unless she chooses to share a hint or milestone with you."
+          },
+          {
+            "id": "b",
+            "label": "Happy to receive only opted-in hints",
+            "value": "hints_only",
+            "comfortMessage": "Simple, opted-in updates keep you thoughtfully in the loop without overwhelming either of you."
+          },
+          {
+            "id": "c",
+            "label": "Not sure what's okay to ask — learning",
+            "value": "learning",
+            "comfortMessage": "Asking kindly and letting her lead the pace is always the most respectful path."
+          },
+          {
+            "id": "d",
+            "label": "We're open about talking things through",
+            "value": "open",
+            "comfortMessage": "Openness paired with healthy privacy keeps your connection strong and relaxed."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_5",
+        "dataTag": "father_own_stress",
+        "question": "How have your own energy and stress been?",
+        "subtitle": "Strictly private to your Father profile.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Feeling steady and grounded",
+            "value": "steady",
+            "comfortMessage": "Glad you're feeling balanced—that calm energy supports both of you."
+          },
+          {
+            "id": "b",
+            "label": "Busy with work, managing okay",
+            "value": "busy",
+            "comfortMessage": "Work and life add up fast. Even small resets help you stay present at home."
+          },
+          {
+            "id": "c",
+            "label": "Feeling stretched or tired lately",
+            "value": "stretched",
+            "comfortMessage": "Your wellbeing counts too. Give yourself permission to rest and talk openly when you're running low."
+          },
+          {
+            "id": "d",
+            "label": "Up and down from week to week",
+            "value": "fluctuating",
+            "comfortMessage": "Totally human. You don't have to carry everything perfectly to be a great partner."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_6",
+        "dataTag": "father_tough_day_response",
+        "question": "When she's having a painful or low-energy day, what helps you respond?",
+        "subtitle": "Small calm habits build confidence.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Asking softly what she needs",
+            "value": "ask_needs",
+            "comfortMessage": "Simple and respectful—letting her choose between quiet rest, food, or company always lands well."
+          },
+          {
+            "id": "b",
+            "label": "Quietly handling chores or dinner",
+            "value": "handle_chores",
+            "comfortMessage": "Action without asking for extra credit is deeply comforting on hard days."
+          },
+          {
+            "id": "c",
+            "label": "Sitting with her without trying to fix it",
+            "value": "present",
+            "comfortMessage": "Just being calm and present often matters more than any solution."
+          },
+          {
+            "id": "d",
+            "label": "Would appreciate gentle reminders on how to help",
+            "value": "wants_tips",
+            "comfortMessage": "We'll share practical, low-pressure partner tips whenever you open PreNest."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_7",
+        "dataTag": "father_doctor_support",
+        "question": "How comfortable are you joining doctor visits if invited?",
+        "subtitle": "Only if and when she wants company.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Happy to join and take notes",
+            "value": "happy_join",
+            "comfortMessage": "Being an extra pair of ears during a doctor visit can feel really reassuring for her."
+          },
+          {
+            "id": "b",
+            "label": "Willing to go if she asks",
+            "value": "if_asked",
+            "comfortMessage": "Following her lead shows both care and respect for her comfort."
+          },
+          {
+            "id": "c",
+            "label": "Can help with transport or wait outside",
+            "value": "logistics",
+            "comfortMessage": "Handling the ride and logistics removes a ton of everyday stress."
+          },
+          {
+            "id": "d",
+            "label": "Haven't talked about it yet",
+            "value": "undiscussed",
+            "comfortMessage": "Whenever the time feels right, simply offering 'Would you like company?' is thoughtful and kind."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_8",
+        "dataTag": "father_learn_topic",
+        "question": "What topic would you like plain-English tips on?",
+        "subtitle": "No medical jargon — just helpful context.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Understanding irregular cycles & PCOD",
+            "value": "pcos_basics",
+            "comfortMessage": "We'll explain why cycles vary and remind you both that a doctor is the best partner for medical guidance."
+          },
+          {
+            "id": "b",
+            "label": "Mood & energy shifts across the month",
+            "value": "mood_shifts",
+            "comfortMessage": "Knowing patterns makes it easier not to take low-energy days personally."
+          },
+          {
+            "id": "c",
+            "label": "Supportive everyday habits together",
+            "value": "habits",
+            "comfortMessage": "Simple shared habits—like evening walks or balanced meals—benefit you both."
+          },
+          {
+            "id": "d",
+            "label": "When to gently encourage seeing a doctor",
+            "value": "when_doctor",
+            "comfortMessage": "Knowing red flags calmly helps you offer supportive encouragement when medical care matters."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_9",
+        "dataTag": "father_sleep_lifestyle",
+        "question": "How are your own sleep and daily routines?",
+        "subtitle": "Private check-in — your health matters too.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Pretty steady most days",
+            "value": "steady",
+            "comfortMessage": "Nice work keeping a solid baseline—it pays off in energy and patience."
+          },
+          {
+            "id": "b",
+            "label": "Working on better sleep or exercise",
+            "value": "improving",
+            "comfortMessage": "Small, realistic steps are always easier to keep than drastic changes."
+          },
+          {
+            "id": "c",
+            "label": "Irregular due to work or stress",
+            "value": "irregular",
+            "comfortMessage": "That's really common. Even one calm habit a day can help you feel a bit more grounded."
+          },
+          {
+            "id": "d",
+            "label": "Just starting to pay attention",
+            "value": "starting",
+            "comfortMessage": "Taking stock is always the first win. Keep it simple and kind."
+          }
+        ]
+      },
+      {
+        "id": "f_pt_10",
+        "dataTag": "father_reminder_style",
+        "question": "How should PreNest keep you updated?",
+        "subtitle": "Low-noise and respectful.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Only shared hints & key dates",
+            "value": "shared_only",
+            "comfortMessage": "Clean and focused—you'll see only what's shared with you plus gentle partner reminders."
+          },
+          {
+            "id": "b",
+            "label": "Occasional supportive partner tips",
+            "value": "tips",
+            "comfortMessage": "Short, practical ideas without clutter or spam."
+          },
+          {
+            "id": "c",
+            "label": "Gentle check-in nudges once in a while",
+            "value": "occasional",
+            "comfortMessage": "Light touches that keep you connected without feeling like homework."
+          },
+          {
+            "id": "d",
+            "label": "Keep alerts off — I'll check in myself",
+            "value": "minimal",
+            "comfortMessage": "Completely respected. Your partner space is ready whenever you open it."
+          }
+        ]
+      }
+    ],
+    "planning_pregnancy": [
+      {
+        "id": "f_pl_1",
+        "dataTag": "father_planning_feelings",
+        "question": "How are you feeling about planning for a baby?",
+        "subtitle": "Strictly private to you — honesty is welcome.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Excited and ready to begin",
+            "value": "excited",
+            "comfortMessage": "That warmth and readiness is a wonderful anchor as you prepare together."
+          },
+          {
+            "id": "b",
+            "label": "Hopeful, with a few quiet nerves",
+            "value": "nervous_hopeful",
+            "comfortMessage": "Feeling excited and nervous at the same time is completely normal—it just shows how much you care."
+          },
+          {
+            "id": "c",
+            "label": "Taking it calmly, one step at a time",
+            "value": "calm",
+            "comfortMessage": "A steady pace keeps this chapter enjoyable and grounded for both of you."
+          },
+          {
+            "id": "d",
+            "label": "Still processing the big change",
+            "value": "processing",
+            "comfortMessage": "Big milestones deserve space to think and breathe. Go gently with yourself."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_2",
+        "dataTag": "father_support_style",
+        "question": "How do you want to contribute during planning?",
+        "subtitle": "Conception and prep are a team journey.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Focusing on my own health & habits too",
+            "value": "own_health",
+            "comfortMessage": "Your health matters every bit as much! Sleep, movement, and checkups make a great shared investment."
+          },
+          {
+            "id": "b",
+            "label": "Being emotionally steady & encouraging",
+            "value": "emotional",
+            "comfortMessage": "Keeping the emotional tone warm and pressure-free is a huge gift to both of you."
+          },
+          {
+            "id": "c",
+            "label": "Helping plan visits, savings & logistics",
+            "value": "logistics",
+            "comfortMessage": "Sharing the practical planning lightens the mental load tremendously."
+          },
+          {
+            "id": "d",
+            "label": "A balanced mix of all three",
+            "value": "balanced",
+            "comfortMessage": "Showing up as an equal teammate sets the tone for everything ahead."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_3",
+        "dataTag": "father_health_checkup",
+        "question": "Have you thought about a quick wellness checkup for yourself?",
+        "subtitle": "Partners benefit from preconception care too.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, already checked in recently",
+            "value": "done",
+            "comfortMessage": "Awesome proactive move! Keeping your own baseline strong supports your future family."
+          },
+          {
+            "id": "b",
+            "label": "Open to booking one soon",
+            "value": "planned",
+            "comfortMessage": "A simple routine visit with your doctor is a great step whenever you're ready."
+          },
+          {
+            "id": "c",
+            "label": "Didn't realize partners could do that",
+            "value": "new_idea",
+            "comfortMessage": "It's very common not to hear about it! Doctors can review sleep, nutrition, and general wellness for both partners."
+          },
+          {
+            "id": "d",
+            "label": "Prefer to wait for now",
+            "value": "later",
+            "comfortMessage": "No rush at all—keep it as an option whenever the timing feels right."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_4",
+        "dataTag": "father_lifestyle_focus",
+        "question": "Which everyday habit feels easiest to strengthen?",
+        "subtitle": "Small private wins build momentum.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Consistent sleep and wind-down",
+            "value": "sleep",
+            "comfortMessage": "Better rest lifts mood, focus, and overall wellbeing for both of you."
+          },
+          {
+            "id": "b",
+            "label": "Regular walks or light workouts",
+            "value": "exercise",
+            "comfortMessage": "Moving together can also be a nice way to unwind and talk."
+          },
+          {
+            "id": "c",
+            "label": "Balanced meals and less late-night snacking",
+            "value": "nutrition",
+            "comfortMessage": "Simple, steady fuel helps you feel energized and ready."
+          },
+          {
+            "id": "d",
+            "label": "Cutting back gently on stress or habits",
+            "value": "stress_habits",
+            "comfortMessage": "Gradual, realistic changes stick best—speak with a doctor if you'd like extra support."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_5",
+        "dataTag": "father_waiting_coping",
+        "question": "If conception takes a few months, how do you tend to handle waiting?",
+        "subtitle": "Private check-in — no right answer.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Stay patient and reassuring",
+            "value": "patient",
+            "comfortMessage": "Steady patience is deeply comforting when months feel long."
+          },
+          {
+            "id": "b",
+            "label": "Focus on enjoying our time together",
+            "value": "present",
+            "comfortMessage": "Protecting joy and connection keeps the journey from feeling like a checklist."
+          },
+          {
+            "id": "c",
+            "label": "Sometimes worry quietly",
+            "value": "quiet_worry",
+            "comfortMessage": "It's completely valid to feel quiet worries too. Sharing them gently—or talking to a doctor together—can lighten the weight."
+          },
+          {
+            "id": "d",
+            "label": "Prefer clear facts and next steps",
+            "value": "facts",
+            "comfortMessage": "We'll keep guidance factual, calm, and clear—without hype or guesswork."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_6",
+        "dataTag": "father_communication",
+        "question": "How do you two usually talk about sensitive topics?",
+        "subtitle": "Helps tailor gentle couple tips.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Openly and often",
+            "value": "open",
+            "comfortMessage": "That openness will serve you so well through every stage ahead."
+          },
+          {
+            "id": "b",
+            "label": "Better during calm, unhurried moments",
+            "value": "calm_moments",
+            "comfortMessage": "Picking quiet moments—like an evening walk—makes big conversations feel softer."
+          },
+          {
+            "id": "c",
+            "label": "Sometimes unsure what to say",
+            "value": "unsure",
+            "comfortMessage": "Even 'I'm here with you and learning too' means more than perfect words."
+          },
+          {
+            "id": "d",
+            "label": "Still building that rhythm together",
+            "value": "building",
+            "comfortMessage": "Every couple builds communication over time. Small honest check-ins go a long way."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_7",
+        "dataTag": "father_own_stress",
+        "question": "What's been weighing on your mind the most?",
+        "subtitle": "Your private space — never shared automatically.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Finances, work, or stability",
+            "value": "finances_work",
+            "comfortMessage": "Wanting to provide stability comes from love. Take planning one manageable step at a time."
+          },
+          {
+            "id": "b",
+            "label": "Making sure my partner feels supported",
+            "value": "partner_care",
+            "comfortMessage": "Just caring that much already makes you a thoughtful partner. Remember to care for yourself too."
+          },
+          {
+            "id": "c",
+            "label": "Uncertainty about timing or health",
+            "value": "uncertainty",
+            "comfortMessage": "Uncertainty is tough—a preconception chat with a doctor can replace guesswork with calm clarity."
+          },
+          {
+            "id": "d",
+            "label": "Feeling pretty calm overall",
+            "value": "calm",
+            "comfortMessage": "We love hearing that. Keep enjoying this meaningful season together."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_8",
+        "dataTag": "father_partner_visits",
+        "question": "How do you feel about joining preconception doctor visits?",
+        "subtitle": "Optional teamwork step.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Definitely want to join",
+            "value": "yes",
+            "comfortMessage": "Going together makes planning feel shared right from day one."
+          },
+          {
+            "id": "b",
+            "label": "Happy to join whenever invited",
+            "value": "if_invited",
+            "comfortMessage": "Staying flexible and supportive respects both your schedules and comfort."
+          },
+          {
+            "id": "c",
+            "label": "I can help track questions & reminders",
+            "value": "prep_help",
+            "comfortMessage": "Jotting down questions beforehand is genuinely helpful at clinic visits."
+          },
+          {
+            "id": "d",
+            "label": "We haven't planned visits yet",
+            "value": "not_yet",
+            "comfortMessage": "No hurry—when you're ready to book, PreNest will help you stay organized."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_9",
+        "dataTag": "father_sync_awareness",
+        "question": "How will you use PreNest with your partner?",
+        "subtitle": "You can always sync via her 6-character code later.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Use it now for my own private prep",
+            "value": "private_prep",
+            "comfortMessage": "Your private answers stay strictly on your profile. Connect a code anytime you're ready."
+          },
+          {
+            "id": "b",
+            "label": "Plan to enter her pairing code later",
+            "value": "pair_later",
+            "comfortMessage": "Sounds great! When you enter her code, you'll see only the milestones she chooses to share."
+          },
+          {
+            "id": "c",
+            "label": "Learn checklists for both of us",
+            "value": "checklists",
+            "comfortMessage": "We'll keep your 'For Him' checklist simple, practical, and easy to follow."
+          },
+          {
+            "id": "d",
+            "label": "Just checking in occasionally",
+            "value": "occasional",
+            "comfortMessage": "Completely fine—your calm space will be ready whenever you drop by."
+          }
+        ]
+      },
+      {
+        "id": "f_pl_10",
+        "dataTag": "father_priority",
+        "question": "What would help you most in PreNest?",
+        "subtitle": "Personalizes your partner dashboard.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Simple 'For Him' health & prep checklist",
+            "value": "checklist",
+            "comfortMessage": "Practical, bite-sized steps—no fluff or guilt."
+          },
+          {
+            "id": "b",
+            "label": "Tips on supporting her emotionally",
+            "value": "support_tips",
+            "comfortMessage": "Warm, respectful reminders for staying connected through the wait."
+          },
+          {
+            "id": "c",
+            "label": "Shared dates & appointment tracking",
+            "value": "calendar",
+            "comfortMessage": "We'll keep important milestones tidy once you choose to sync."
+          },
+          {
+            "id": "d",
+            "label": "A private space to ask questions calmly",
+            "value": "private_ai",
+            "comfortMessage": "Your private companion chat is always kept strictly separate from your partner's profile."
+          }
+        ]
+      }
+    ],
+    "pregnant": [
+      {
+        "id": "f_pr_1",
+        "dataTag": "trimester_estimate",
+        "question": "Which stage of pregnancy are you supporting right now?",
+        "subtitle": "Helps tailor timely partner tips.",
+        "options": [
+          {
+            "id": "a",
+            "label": "First trimester (Weeks 1–12)",
+            "value": "first",
+            "comfortMessage": "Congratulations! Early weeks often bring tiredness and nausea—extra patience, water, and quiet help go a long way."
+          },
+          {
+            "id": "b",
+            "label": "Second trimester (Weeks 13–27)",
+            "value": "second",
+            "comfortMessage": "Such an exciting stretch! Great time to join scans, ask questions, and start calm planning together."
+          },
+          {
+            "id": "c",
+            "label": "Third trimester (Weeks 28–40+)",
+            "value": "third",
+            "comfortMessage": "You're in the home stretch! Keeping hospital logistics, comfort, and urgent warning signs handy makes a big difference."
+          },
+          {
+            "id": "d",
+            "label": "Just found out / not sure yet",
+            "value": "unsure",
+            "comfortMessage": "Take a breath and soak it in—her doctor will confirm the timeline at her upcoming visit."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_2",
+        "dataTag": "father_emotions",
+        "question": "How are you honestly feeling right now?",
+        "subtitle": "Private to you — every reaction is valid.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Overjoyed and excited",
+            "value": "joyful",
+            "comfortMessage": "Enjoy that joy! It's such a special moment to carry together."
+          },
+          {
+            "id": "b",
+            "label": "A mix of excitement and nerves",
+            "value": "mixed",
+            "comfortMessage": "Totally normal—becoming a parent is huge. You'll learn step by step just like everyone else."
+          },
+          {
+            "id": "c",
+            "label": "Feeling a bit overwhelmed or anxious",
+            "value": "anxious",
+            "comfortMessage": "Thank you for being honest. You don't have to have it all figured out today—focus on one small helpful step at a time."
+          },
+          {
+            "id": "d",
+            "label": "Calm and focused on practical prep",
+            "value": "focused",
+            "comfortMessage": "Steady, grounded energy is a wonderful gift to an expecting home."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_3",
+        "dataTag": "father_support_style",
+        "question": "How can you best support her day-to-day?",
+        "subtitle": "Pick what feels most doable right now.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Meals, hydration, and household chores",
+            "value": "chores_meals",
+            "comfortMessage": "Lightening everyday tasks protects her energy and shows love in action."
+          },
+          {
+            "id": "b",
+            "label": "Joining appointments & keeping records",
+            "value": "appointments",
+            "comfortMessage": "Showing up to clinic visits together helps both of you feel calm and informed."
+          },
+          {
+            "id": "c",
+            "label": "Offering comfort, calm ears & reassurance",
+            "value": "comfort",
+            "comfortMessage": "Emotional steadiness matters just as much as practical help."
+          },
+          {
+            "id": "d",
+            "label": "A thoughtful mix of all of these",
+            "value": "mixed",
+            "comfortMessage": "Small, consistent acts of care add up beautifully over nine months."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_4",
+        "dataTag": "father_danger_sign_awareness",
+        "question": "How familiar are you with pregnancy warning signs?",
+        "subtitle": "Calm preparedness keeps everyone safer.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Know the basics already",
+            "value": "basics",
+            "comfortMessage": "Great! Keeping your clinic number and emergency contacts handy gives extra peace of mind."
+          },
+          {
+            "id": "b",
+            "label": "Would like a simple, clear reference",
+            "value": "wants_guide",
+            "comfortMessage": "We'll keep a plain-language danger-sign guide right in PreNest—always reminding you to call a doctor or emergency care (108) if unsure."
+          },
+          {
+            "id": "c",
+            "label": "Still learning what's normal vs. urgent",
+            "value": "learning",
+            "comfortMessage": "Asking the doctor during visits is the best way to feel confident. Whenever something feels sudden or wrong, checking in promptly is always right."
+          },
+          {
+            "id": "d",
+            "label": "Ready to note her doctor's emergency advice",
+            "value": "doctor_notes",
+            "comfortMessage": "Keeping the clinician's specific instructions within easy reach is smart and reassuring."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_5",
+        "dataTag": "father_appointments",
+        "question": "Are you planning to join upcoming scans or ANC visits?",
+        "subtitle": "Shared moments build connection.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, as many as I can",
+            "value": "most",
+            "comfortMessage": "Hearing updates and asking questions together makes the journey feel truly shared."
+          },
+          {
+            "id": "b",
+            "label": "Key scans and milestone visits",
+            "value": "key_scans",
+            "comfortMessage": "Prioritizing key visits works wonderfully with busy work schedules."
+          },
+          {
+            "id": "c",
+            "label": "Helping with rides and logistics",
+            "value": "logistics",
+            "comfortMessage": "Making appointments easy to get to takes real pressure off her shoulders."
+          },
+          {
+            "id": "d",
+            "label": "Still working out my schedule",
+            "value": "figuring_out",
+            "comfortMessage": "Take it one appointment at a time—even a quick debrief afterwards shows you care."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_6",
+        "dataTag": "father_birth_prep",
+        "question": "How prepared do you feel for delivery day?",
+        "subtitle": "No rush — confidence builds week by week.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Feeling pretty prepared already",
+            "value": "prepared",
+            "comfortMessage": "That calm readiness will mean the world when the big day arrives."
+          },
+          {
+            "id": "b",
+            "label": "Starting to read up and plan",
+            "value": "starting",
+            "comfortMessage": "Starting gently gives you plenty of time to ask her doctor what to expect."
+          },
+          {
+            "id": "c",
+            "label": "Hospital bag & plan still ahead",
+            "value": "upcoming",
+            "comfortMessage": "We'll keep checklists tidy so packing and planning feel simple later on."
+          },
+          {
+            "id": "d",
+            "label": "A little nervous about that day",
+            "value": "nervous",
+            "comfortMessage": "Almost every partner feels nervous before delivery day. Calm preparation and knowing who to call makes a big difference."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_7",
+        "dataTag": "father_own_stress",
+        "question": "How are you holding up with work and pressure?",
+        "subtitle": "Strictly private to your profile.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Handling things well right now",
+            "value": "well",
+            "comfortMessage": "Glad to hear it! Keep protecting your rest and downtime too."
+          },
+          {
+            "id": "b",
+            "label": "Juggling a lot, but staying steady",
+            "value": "juggling",
+            "comfortMessage": "Balancing work and prep takes real effort—give yourself credit for showing up."
+          },
+          {
+            "id": "c",
+            "label": "Feeling worn out or worried",
+            "value": "stressed",
+            "comfortMessage": "Your mental load matters too. Leaning on trusted friends, family, or a doctor helps you stay steady."
+          },
+          {
+            "id": "d",
+            "label": "Taking things week by week",
+            "value": "week_by_week",
+            "comfortMessage": "One steady week at a time is the healthiest pace for everyone."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_8",
+        "dataTag": "father_birth_plan_role",
+        "question": "How would you like to help with her birth plan?",
+        "subtitle": "Her comfort leads, your support anchors.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Review her preferences & advocate kindly",
+            "value": "advocate",
+            "comfortMessage": "Knowing her wishes ahead of time lets you speak up calmly when she wants to focus on herself."
+          },
+          {
+            "id": "b",
+            "label": "Handle hospital bag, route & contacts",
+            "value": "logistics",
+            "comfortMessage": "Having practical details locked down keeps delivery day much smoother."
+          },
+          {
+            "id": "c",
+            "label": "Stay calm by her side and encourage",
+            "value": "presence",
+            "comfortMessage": "Your steady presence and voice can be deeply grounding during labor."
+          },
+          {
+            "id": "d",
+            "label": "Ask her doctor together what to plan",
+            "value": "doctor_guided",
+            "comfortMessage": "Reviewing options with her care team helps align expectations safely."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_9",
+        "dataTag": "father_family_support",
+        "question": "Will family or friends be helping once baby arrives?",
+        "subtitle": "Early planning eases postpartum stress.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Yes, close family nearby",
+            "value": "family_near",
+            "comfortMessage": "Having trusted help nearby is wonderful—agreeing gently on boundaries early helps everyone."
+          },
+          {
+            "id": "b",
+            "label": "Mostly the two of us at first",
+            "value": "couple_only",
+            "comfortMessage": "Quiet bonding time is special! Simple meal prep and rest shifts will help you both thrive."
+          },
+          {
+            "id": "c",
+            "label": "A mix of visits and solo days",
+            "value": "mixed",
+            "comfortMessage": "Balancing help with quiet family time often feels just right."
+          },
+          {
+            "id": "d",
+            "label": "Still deciding on plans",
+            "value": "deciding",
+            "comfortMessage": "You have time to decide what protects her recovery and your peace best."
+          }
+        ]
+      },
+      {
+        "id": "f_pr_10",
+        "dataTag": "father_priority",
+        "question": "What should PreNest highlight for you first?",
+        "subtitle": "Tailors your partner home experience.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Simple weekly partner action tips",
+            "value": "weekly_tips",
+            "comfortMessage": "Bite-sized, practical ideas that actually help week by week."
+          },
+          {
+            "id": "b",
+            "label": "Emergency warning signs & doctor notes",
+            "value": "safety",
+            "comfortMessage": "Calm, quick-reference safety info right when you need it."
+          },
+          {
+            "id": "c",
+            "label": "Hospital bag & birth prep checklists",
+            "value": "prep",
+            "comfortMessage": "We'll keep logistics organized so nothing slips through the cracks."
+          },
+          {
+            "id": "d",
+            "label": "Shared milestones from her code",
+            "value": "shared",
+            "comfortMessage": "You can link a 6-character code anytime to stay synced on the updates she shares."
+          }
+        ]
+      }
+    ],
+    "postpartum": [
+      {
+        "id": "f_po_1",
+        "dataTag": "postpartum_stage",
+        "question": "How long ago did you welcome your baby?",
+        "subtitle": "Welcome to this new chapter!",
+        "options": [
+          {
+            "id": "a",
+            "label": "First 2 weeks",
+            "value": "0_2w",
+            "comfortMessage": "Congratulations! These earliest days are intense and tender—protecting her rest, food, and hydration is the biggest win."
+          },
+          {
+            "id": "b",
+            "label": "2 to 6 weeks",
+            "value": "2_6w",
+            "comfortMessage": "You're both finding your footing one feed at a time. Keep checking in gently on how she's healing too."
+          },
+          {
+            "id": "c",
+            "label": "6 weeks to 3 months",
+            "value": "6w_3m",
+            "comfortMessage": "You've already come through the steepest learning curve. Give yourself credit for every tired shift you've taken."
+          },
+          {
+            "id": "d",
+            "label": "More than 3 months",
+            "value": "3m_plus",
+            "comfortMessage": "Your steady presence continues to anchor your family as routines keep evolving."
+          }
+        ]
+      },
+      {
+        "id": "f_po_2",
+        "dataTag": "father_emotions",
+        "question": "How are you adjusting to life with a newborn?",
+        "subtitle": "Strictly private to your Father profile.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Happy and soaking it in",
+            "value": "happy",
+            "comfortMessage": "So glad you're feeling connected—enjoy those tiny moments."
+          },
+          {
+            "id": "b",
+            "label": "Tired, but grateful",
+            "value": "tired_grateful",
+            "comfortMessage": "Running on low sleep while showing up with love takes real heart. You're doing great."
+          },
+          {
+            "id": "c",
+            "label": "Stressed, anxious, or unsure if I'm doing enough",
+            "value": "anxious",
+            "comfortMessage": "Many new fathers feel this exact way. You don't have to be perfect—just present. Talking with a trusted friend or doctor helps too."
+          },
+          {
+            "id": "d",
+            "label": "Taking each day as it comes",
+            "value": "day_by_day",
+            "comfortMessage": "One day—and sometimes one hour—at a time is the wisest approach right now."
+          }
+        ]
+      },
+      {
+        "id": "f_po_3",
+        "dataTag": "father_support_style",
+        "question": "Which daily support feels easiest to own right now?",
+        "subtitle": "Owning even one lane takes huge weight off her.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Meals, snacks & keeping her water full",
+            "value": "meals_water",
+            "comfortMessage": "Healing and feeding take enormous energy—bringing nourishment without being asked is gold."
+          },
+          {
+            "id": "b",
+            "label": "Diapers, burping, soothing & baby shifts",
+            "value": "baby_shifts",
+            "comfortMessage": "Hands-on baby time gives her real rest and builds your own bond right away."
+          },
+          {
+            "id": "c",
+            "label": "Laundry, chores & managing visitors",
+            "value": "household",
+            "comfortMessage": "Protecting the home's calm and keeping chores moving lifts tremendous invisible stress."
+          },
+          {
+            "id": "d",
+            "label": "A mix depending on the day",
+            "value": "mixed",
+            "comfortMessage": "Staying flexible and stepping in where needed is true teamwork."
+          }
+        ]
+      },
+      {
+        "id": "f_po_4",
+        "dataTag": "father_sleep_state",
+        "question": "How is your own sleep holding up?",
+        "subtitle": "Your rest matters so you can care safely too.",
+        "options": [
+          {
+            "id": "a",
+            "label": "We're taking turns and managing okay",
+            "value": "shifts",
+            "comfortMessage": "Trading protected sleep blocks is one of the best gifts you can give each other."
+          },
+          {
+            "id": "b",
+            "label": "Pretty broken and tired",
+            "value": "broken",
+            "comfortMessage": "Newborn nights are tough on everyone. Keep expectations low and catch quick naps when possible."
+          },
+          {
+            "id": "c",
+            "label": "Exhausted trying to balance work and nights",
+            "value": "exhausted",
+            "comfortMessage": "That double load is heavy. If trusted family or friends can step in briefly, let them help you both breathe."
+          },
+          {
+            "id": "d",
+            "label": "Starting to settle into a rhythm",
+            "value": "settling",
+            "comfortMessage": "Glad things are softening a bit—keep celebrating those small wins."
+          }
+        ]
+      },
+      {
+        "id": "f_po_5",
+        "dataTag": "father_mood_awareness",
+        "question": "How comfortable are you checking in on her emotional health?",
+        "subtitle": "Gentle care makes it safe to speak up.",
+        "options": [
+          {
+            "id": "a",
+            "label": "We check in openly already",
+            "value": "open",
+            "comfortMessage": "Making room for honest feelings protects her wellbeing deeply."
+          },
+          {
+            "id": "b",
+            "label": "Want to know what signs to notice gently",
+            "value": "learning",
+            "comfortMessage": "Persistent sadness, intense worry, or feeling overwhelmed deserve warm support—encourage speaking with a doctor or Tele-MANAS (14416) kindly."
+          },
+          {
+            "id": "c",
+            "label": "Sometimes unsure how to bring it up",
+            "value": "unsure",
+            "comfortMessage": "Simple words work best: 'How are you really holding up today? No need to be strong for me.'"
+          },
+          {
+            "id": "d",
+            "label": "Always ready to listen and help find support",
+            "value": "ready",
+            "comfortMessage": "Being a steady, non-judgmental ally makes reaching out feel so much safer."
+          }
+        ]
+      },
+      {
+        "id": "f_po_6",
+        "dataTag": "father_bonding",
+        "question": "How is bonding with your baby feeling?",
+        "subtitle": "Every bond grows on its own timeline.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Feeling deeply connected already",
+            "value": "connected",
+            "comfortMessage": "Enjoy every cuddle and tiny milestone—it's a bond you're building for life."
+          },
+          {
+            "id": "b",
+            "label": "Growing steadily day by day",
+            "value": "growing",
+            "comfortMessage": "So many parents bond gradually through everyday care, feeds, and soothing. That's completely normal."
+          },
+          {
+            "id": "c",
+            "label": "Sometimes feel unsure holding or soothing",
+            "value": "unsure",
+            "comfortMessage": "Every newborn comes with a learning curve! Confidence builds quickly with hands-on skin-to-skin time and practice."
+          },
+          {
+            "id": "d",
+            "label": "Wish I had more quiet time with baby",
+            "value": "wants_time",
+            "comfortMessage": "Even 15 calm minutes of holding, singing, or strolling together builds deep warmth."
+          }
+        ]
+      },
+      {
+        "id": "f_po_7",
+        "dataTag": "father_visitor_boundaries",
+        "question": "How are visitors and outside advice feeling?",
+        "subtitle": "Protecting calm energy helps her heal.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Well balanced and respectful",
+            "value": "balanced",
+            "comfortMessage": "That healthy balance gives your new family room to breathe and bond."
+          },
+          {
+            "id": "b",
+            "label": "A bit much — trying to set gentle limits",
+            "value": "too_much",
+            "comfortMessage": "Stepping in warmly to manage visits and protect her rest is one of the kindest things you can do right now."
+          },
+          {
+            "id": "c",
+            "label": "Mostly just us at home",
+            "value": "quiet",
+            "comfortMessage": "A peaceful nest helps everyone recover—remember it's also okay to ask trusted help when you're tired."
+          },
+          {
+            "id": "d",
+            "label": "Still figuring out what feels right",
+            "value": "adjusting",
+            "comfortMessage": "Checking in together on what you need each week keeps boundaries easy."
+          }
+        ]
+      },
+      {
+        "id": "f_po_8",
+        "dataTag": "father_baby_appointments",
+        "question": "How are you helping track baby's pediatrician & vaccine visits?",
+        "subtitle": "Sharing the calendar lightens the mental load.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Tracking dates & going together",
+            "value": "together",
+            "comfortMessage": "Teamwork at pediatrician visits makes every milestone calmer."
+          },
+          {
+            "id": "b",
+            "label": "Helping with transport & notes",
+            "value": "logistics",
+            "comfortMessage": "Handling the bag, ride, and clinic details removes so much stress."
+          },
+          {
+            "id": "c",
+            "label": "Would like simple reminders here",
+            "value": "wants_reminders",
+            "comfortMessage": "Once you sync or set milestones, gentle reminders will keep key dates handy."
+          },
+          {
+            "id": "d",
+            "label": "She mostly tracks them for now",
+            "value": "partner_tracks",
+            "comfortMessage": "Offering to add the next visit to your own calendar is an easy way to share the load."
+          }
+        ]
+      },
+      {
+        "id": "f_po_9",
+        "dataTag": "father_self_care",
+        "question": "Who checks in on how YOU are doing?",
+        "subtitle": "Fathers need support and care too.",
+        "options": [
+          {
+            "id": "a",
+            "label": "My partner, family, or close friends",
+            "value": "supported",
+            "comfortMessage": "Having people in your corner helps you stay steady for your family."
+          },
+          {
+            "id": "b",
+            "label": "Mostly keeping things to myself",
+            "value": "solo",
+            "comfortMessage": "You don't have to bottle up stress. Even a short honest chat with a friend or helpline can lift a real weight."
+          },
+          {
+            "id": "c",
+            "label": "Finding small breaks when possible",
+            "value": "small_breaks",
+            "comfortMessage": "A short walk, shower, or quiet coffee counts—recharging helps you show up warmly."
+          },
+          {
+            "id": "d",
+            "label": "Hadn't really thought about it",
+            "value": "unthought",
+            "comfortMessage": "Taking care of yourself isn't selfish—it's part of taking care of your new family."
+          }
+        ]
+      },
+      {
+        "id": "f_po_10",
+        "dataTag": "father_priority",
+        "question": "What should PreNest focus on for you?",
+        "subtitle": "Shapes your calm partner hub.",
+        "options": [
+          {
+            "id": "a",
+            "label": "Practical ways to help her heal & rest",
+            "value": "help_her",
+            "comfortMessage": "Clear, bite-sized actions that make a real difference every day."
+          },
+          {
+            "id": "b",
+            "label": "Postpartum mood & support guidance",
+            "value": "mood_support",
+            "comfortMessage": "Gentle, non-judgmental info with trusted support contacts like Tele-MANAS (14416) ready anytime."
+          },
+          {
+            "id": "c",
+            "label": "Newborn vaccine & milestone reminders",
+            "value": "baby_milestones",
+            "comfortMessage": "Keeps important dates handy so you both feel prepared."
+          },
+          {
+            "id": "d",
+            "label": "A private check-in space just for me",
+            "value": "private_space",
+            "comfortMessage": "Your private answers and chats always stay strictly yours."
+          }
+        ]
+      }
+    ]
+  }
+}

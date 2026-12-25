@@ -1,4 +1,5 @@
 import 'dart:math';
+
 import 'key_generator.dart';
 import 'secure_key_storage.dart';
 
@@ -82,9 +83,7 @@ class DatabaseKeyManager implements DatabaseKeyProvider {
     }
     // Verify key has non-zero entropy (not all zeroes)
     if (key.every((byte) => byte == 0)) {
-      throw StateError(
-        'Generated database key contains zero entropy.',
-      );
+      throw StateError('Generated database key contains zero entropy.');
     }
   }
 

@@ -193,7 +193,9 @@ class TestDetailScreen extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: labelInfo.color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: labelInfo.color.withValues(alpha: 0.3)),
+                    border: Border.all(
+                      color: labelInfo.color.withValues(alpha: 0.3),
+                    ),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,

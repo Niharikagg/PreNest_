@@ -160,7 +160,6 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
 
   @override
   Widget build(BuildContext context) {
-
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
       appBar: AppBar(

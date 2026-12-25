@@ -183,7 +183,7 @@ class MedicineRemindersNotifier extends Notifier<List<MedicineReminder>> {
     PregnancyStage? stageScope,
     bool isSharedWithPartner = true,
     String notes = '',
-    String partnerOwnerId = 'partner_priya',
+    String partnerOwnerId = 'primary_user',
   }) {
     final newReminder = MedicineReminder(
       id: 'med_${DateTime.now().millisecondsSinceEpoch}',

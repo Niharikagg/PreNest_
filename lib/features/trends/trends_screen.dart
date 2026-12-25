@@ -59,35 +59,11 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
               ),
               const SizedBox(height: 4),
               Text(
-                'Verified report readings for ${partner.name.trim().isEmpty ? partner.role : partner.name}',
+                'Verified report readings for ${partner.displayName(fallback: couple.role.label)}',
                 key: const ValueKey('trend-profile-context'),
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: theme.colorScheme.onSurfaceVariant,
                 ),
-              ),
-              const SizedBox(height: 16),
-              SegmentedButton<String>(
-                key: const ValueKey('trend-profile-selector'),
-                segments: [
-                  ButtonSegment(
-                    value: couple.primaryPartner.id,
-                    icon: const Icon(Icons.female_rounded),
-                    label: const Text('Her'),
-                  ),
-                  ButtonSegment(
-                    value: couple.secondaryPartner.id,
-                    icon: const Icon(Icons.male_rounded),
-                    label: const Text('Him'),
-                  ),
-                ],
-                selected: {partner.id},
-                onSelectionChanged: (selection) {
-                  if (selection.isNotEmpty) {
-                    ref
-                        .read(coupleProvider.notifier)
-                        .switchPartner(selection.first);
-                  }
-                },
               ),
               const SizedBox(height: 16),
               DropdownButtonFormField<String>(

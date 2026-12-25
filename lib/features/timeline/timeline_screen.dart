@@ -685,6 +685,19 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
   }
 
   void _showModes(PreNestMode selected, AppLanguage language) {
+    final role = ref.read(sessionRoleProvider);
+    if (role.isFather) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text(
+            'Synced from Mother\'s profile — she controls the active stage.',
+          ),
+          duration: Duration(seconds: 3),
+        ),
+      );
+      return;
+    }
+
     const modes = [
       (PregnancyStage.trying, 'Period Tracker', Icons.water_drop_rounded),
       (PregnancyStage.plan, 'Planning', Icons.spa_rounded),
@@ -730,6 +743,9 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                       ref
                           .read(modeSelectionProvider.notifier)
                           .selectMode(PreNestMode.fromStage(stage));
+                      ref
+                          .read(entryProvider.notifier)
+                          .syncCurrentMotherSnapshot();
                       Navigator.of(sheetContext).pop();
                     },
                   );

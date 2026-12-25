@@ -305,7 +305,12 @@ void main() {
           ),
         ]),
       );
-      container.read(coupleProvider.notifier).switchPartner('secondary_user');
+      container
+          .read(coupleProvider.notifier)
+          .completeOnboardingWithPartnerCode(
+            partnerName: 'Father',
+            partnerCode: 'ABC123',
+          );
       await _pumpNarrowScreen(tester, container);
       await _extract(container);
       await _pumpFrames(tester);

@@ -36,7 +36,8 @@ class _PrivacyShieldState extends State<PrivacyShield>
   void didChangeAppLifecycleState(AppLifecycleState state) {
     if (!widget.enableRecentsShield) return;
 
-    final shouldCover = state == AppLifecycleState.inactive ||
+    final shouldCover =
+        state == AppLifecycleState.inactive ||
         state == AppLifecycleState.paused ||
         state == AppLifecycleState.hidden;
 

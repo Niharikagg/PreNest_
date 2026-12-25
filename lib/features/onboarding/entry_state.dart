@@ -1,11 +1,16 @@
-
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../couple/couple_hints_provider.dart';
 import '../profile/profile_provider.dart';
+import '../reminders/medicine_reminders_provider.dart';
+import '../stage/stage.dart';
+import '../stage/stage_provider.dart';
+import '../sync/couple_sync_repository.dart';
+import 'mode_selection_state.dart';
 
 /// Choice made by the user at the onboarding entry step.
-enum SetupChoice { forMyself, partnerCode }
+enum SetupChoice { forMyself, fatherDirect, partnerCode }
 
 /// Model capturing partner-specific private intake answers.
 @immutable
@@ -72,12 +77,14 @@ class PartnerIntakeData {
 }
 
 /// State model representing the user's entry choice, pairing status,
-/// active invite code, and private partner intake data.
+/// active invite code, local sync match status, and private partner intake data.
 @immutable
 class EntryState {
   final SetupChoice? choice;
   final String? partnerCode;
   final bool isPaired;
+  final bool hasMatchedMotherSnapshot;
+  final String? syncedMotherName;
   final String? errorMessage;
   final String? generatedInviteCode;
   final bool inviteActive;
@@ -87,16 +94,26 @@ class EntryState {
     this.choice,
     this.partnerCode,
     this.isPaired = false,
+    this.hasMatchedMotherSnapshot = false,
+    this.syncedMotherName,
     this.errorMessage,
     this.generatedInviteCode,
     this.inviteActive = true,
     this.partnerIntake,
   });
 
+  UserRole get selectedRole =>
+      (choice == SetupChoice.partnerCode || choice == SetupChoice.fatherDirect)
+          ? UserRole.father
+          : UserRole.mother;
+
   EntryState copyWith({
     SetupChoice? choice,
     String? partnerCode,
     bool? isPaired,
+    bool? hasMatchedMotherSnapshot,
+    String? syncedMotherName,
+    bool clearSyncedMotherName = false,
     String? errorMessage,
     bool clearError = false,
     String? generatedInviteCode,
@@ -110,6 +127,11 @@ class EntryState {
       choice: choice ?? this.choice,
       partnerCode: clearPartnerCode ? null : (partnerCode ?? this.partnerCode),
       isPaired: isPaired ?? this.isPaired,
+      hasMatchedMotherSnapshot:
+          hasMatchedMotherSnapshot ?? this.hasMatchedMotherSnapshot,
+      syncedMotherName: clearSyncedMotherName
+          ? null
+          : (syncedMotherName ?? this.syncedMotherName),
       errorMessage: clearError ? null : (errorMessage ?? this.errorMessage),
       generatedInviteCode: clearGeneratedCode
           ? null
@@ -129,6 +151,8 @@ class EntryState {
           choice == other.choice &&
           partnerCode == other.partnerCode &&
           isPaired == other.isPaired &&
+          hasMatchedMotherSnapshot == other.hasMatchedMotherSnapshot &&
+          syncedMotherName == other.syncedMotherName &&
           errorMessage == other.errorMessage &&
           generatedInviteCode == other.generatedInviteCode &&
           inviteActive == other.inviteActive &&
@@ -139,6 +163,8 @@ class EntryState {
       choice.hashCode ^
       partnerCode.hashCode ^
       isPaired.hashCode ^
+      hasMatchedMotherSnapshot.hashCode ^
+      syncedMotherName.hashCode ^
       errorMessage.hashCode ^
       generatedInviteCode.hashCode ^
       inviteActive.hashCode ^
@@ -152,19 +178,44 @@ class EntryNotifier extends Notifier<EntryState> {
     return const EntryState();
   }
 
-  /// Sets choice to 'for myself' and keeps invite active.
+  /// Sets choice to Mother setup (`SetupChoice.forMyself`) and keeps invite active.
   void selectForMyself() {
     state = state.copyWith(
       choice: SetupChoice.forMyself,
       clearPartnerCode: true,
       isPaired: false,
+      hasMatchedMotherSnapshot: false,
+      clearSyncedMotherName: true,
       clearError: true,
     );
   }
 
-  /// Generates a fresh 6-character alphanumeric code and sets inviteActive = true.
-  void generateInviteCode() {
-    final newCode = CoupleNotifier.generate6CharPartnerCode();
+  /// Sets choice to direct Father onboarding (`SetupChoice.fatherDirect`)
+  /// so he can pick a mode and answer his private 10-question set before pairing.
+  void selectFatherDirect() {
+    state = state.copyWith(
+      choice: SetupChoice.fatherDirect,
+      clearPartnerCode: true,
+      isPaired: false,
+      hasMatchedMotherSnapshot: false,
+      clearSyncedMotherName: true,
+      clearError: true,
+    );
+  }
+
+  /// Generates a fresh 6-character alphanumeric code, sets `inviteActive = true`,
+  /// and saves Mother's current sync snapshot under that code.
+  void generateInviteCode({String? explicitCode}) {
+    final oldCode = state.generatedInviteCode;
+    final newCode = (explicitCode != null && explicitCode.trim().length == 6)
+        ? explicitCode.trim().toUpperCase()
+        : CoupleNotifier.generate6CharPartnerCode();
+
+    if (oldCode != null && oldCode != newCode) {
+      try {
+        ref.read(coupleSyncRepositoryProvider).revokeCodeSync(oldCode);
+      } catch (_) {}
+    }
 
     state = state.copyWith(
       generatedInviteCode: newCode,
@@ -175,21 +226,89 @@ class EntryNotifier extends Notifier<EntryState> {
     try {
       ref.read(coupleProvider.notifier).setPartnerInviteCode(newCode);
     } catch (_) {}
+
+    syncCurrentMotherSnapshot(overrideCode: newCode);
   }
 
-  /// Clears generatedInviteCode / partnerCode, sets inviteActive = false, isPaired = false.
+  /// Saves Mother's latest stage, mode, reminders, and opted-in hint into the
+  /// local sync repository under her active 6-character pairing code.
+  void syncCurrentMotherSnapshot({String? overrideCode}) {
+    final code = (overrideCode ?? state.generatedInviteCode ?? '')
+        .trim()
+        .toUpperCase();
+    if (code.length != 6 || !state.inviteActive) return;
+
+    try {
+      final couple = ref.read(coupleProvider);
+      if (couple.role.isFather) return;
+
+      final stage = ref.read(stageProvider);
+      final modeState = ref.read(modeSelectionProvider);
+      final activeMode = modeState.activeMode(stage);
+      final hintsState = ref.read(coupleHintsProvider);
+      final reminders = ref.read(medicineRemindersProvider);
+
+      final hint = hintsState.activeSmartHint;
+      final snapshot = MotherSyncSnapshot(
+        pairingCode: code,
+        inviteActive: true,
+        motherName: couple.motherProfile.name.trim(),
+        activeStageName: stage.name,
+        activeModeName: activeMode.name,
+        keyDateIso: couple.keyDate?.toIso8601String(),
+        irregularCycleMode: modeState.irregularCycleMode,
+        milestoneNote: modeState.timelineOrMilestoneNote,
+        sharedReminderIds: reminders
+            .where((r) => r.isSharedWithPartner)
+            .map((r) => r.id)
+            .toList(growable: false),
+        sharedSmartHint: hint == null
+            ? null
+            : <String, dynamic>{
+                'id': hint.id,
+                'fromPartnerId': hint.fromPartnerId,
+                'fromPartnerName': hint.fromPartnerName,
+                'hintText': hint.hintText,
+                'createdAt': hint.createdAt.toIso8601String(),
+                'isAcknowledged': hint.isAcknowledged,
+              },
+        updatedAtIso: DateTime.now().toIso8601String(),
+      );
+
+      ref.read(coupleSyncRepositoryProvider).saveSnapshotSync(snapshot);
+    } catch (_) {
+      // Allow standalone tests without all feature providers wired.
+    }
+  }
+
+  /// Clears generatedInviteCode / partnerCode, invalidates the code in local
+  /// sync storage, and sets `inviteActive = false`, `isPaired = false`.
   void revokePairingCode() {
+    final codeToRevoke = state.generatedInviteCode ?? state.partnerCode;
+    if (codeToRevoke != null && codeToRevoke.trim().isNotEmpty) {
+      try {
+        ref.read(coupleSyncRepositoryProvider).revokeCodeSync(codeToRevoke);
+      } catch (_) {}
+    }
+
     state = state.copyWith(
       clearGeneratedCode: true,
       clearPartnerCode: true,
       inviteActive: false,
       isPaired: false,
+      hasMatchedMotherSnapshot: false,
+      clearSyncedMotherName: true,
       clearError: true,
     );
+
+    try {
+      ref.read(coupleProvider.notifier).markUnpaired();
+    } catch (_) {}
   }
 
-  /// Validates a 6-character partner code, trims & uppercases it,
-  /// updates state to paired, and syncs the active partner profile.
+  /// Validates a 6-character pairing code, trims & uppercases it, looks up the
+  /// local Mother sync snapshot, and binds Father's stage to Mother's stage
+  /// when matched. Returns `true` if the code format is valid.
   bool pairWithCode(String code) {
     final cleanCode = code.trim().toUpperCase();
     if (cleanCode.length != 6) {
@@ -199,27 +318,57 @@ class EntryNotifier extends Notifier<EntryState> {
       return false;
     }
 
+    MotherSyncSnapshot? snapshot;
+    try {
+      snapshot = ref
+          .read(coupleSyncRepositoryProvider)
+          .loadSnapshotByCodeSync(cleanCode);
+    } catch (_) {
+      snapshot = null;
+    }
+
+    final matched = snapshot != null && snapshot.inviteActive;
+
     state = state.copyWith(
       choice: SetupChoice.partnerCode,
       partnerCode: cleanCode,
-      isPaired: true,
-      clearError: true,
+      isPaired: matched,
+      hasMatchedMotherSnapshot: matched,
+      syncedMotherName: matched ? snapshot.motherName : null,
+      clearSyncedMotherName: !matched,
+      errorMessage: matched
+          ? null
+          : 'No local Mother profile matched $cleanCode yet. '
+                'Running in temporary unpaired state until cloud sync is connected.',
+      clearError: matched,
     );
 
-    // Sync active partner profile if applicable
-    try {
-      final coupleState = ref.read(coupleProvider);
-      // Switch active partner to the secondary partner (e.g. Him connecting to Her profile)
-      if (coupleState.secondaryPartner.id.isNotEmpty) {
-        ref
-            .read(coupleProvider.notifier)
-            .switchPartner(coupleState.secondaryPartner.id);
-      }
-    } catch (_) {
-      // Continue gracefully if provider is mocked or running standalone
+    if (matched) {
+      _applyMotherSnapshot(snapshot);
     }
 
     return true;
+  }
+
+  void _applyMotherSnapshot(MotherSyncSnapshot snapshot) {
+    final matchedStage = PregnancyStage.values.firstWhere(
+      (s) => s.name == snapshot.activeStageName,
+      orElse: () => PregnancyStage.plan,
+    );
+    final matchedMode = PreNestMode.values.firstWhere(
+      (m) => m.name == snapshot.activeModeName,
+      orElse: () => PreNestMode.fromStage(matchedStage),
+    );
+
+    try {
+      ref
+          .read(modeSelectionProvider.notifier)
+          .syncModeFromMother(
+            matchedMode,
+            irregularCycleMode: snapshot.irregularCycleMode,
+            milestoneNote: snapshot.milestoneNote,
+          );
+    } catch (_) {}
   }
 
   /// Saves the partner's completed private intake data.

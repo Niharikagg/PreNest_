@@ -15,10 +15,7 @@ class _TimelineExploreSection extends StatelessWidget {
         side: const BorderSide(color: AppTheme.borderLight),
       ),
       child: ListTile(
-        contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 6,
-        ),
+        contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
         leading: Container(
           width: 42,
           height: 42,
@@ -26,10 +23,7 @@ class _TimelineExploreSection extends StatelessWidget {
             color: const Color(0xFFF3E8FF),
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Icon(
-            Icons.shield_outlined,
-            color: Color(0xFF7C3AED),
-          ),
+          child: const Icon(Icons.shield_outlined, color: Color(0xFF7C3AED)),
         ),
         title: Text(
           AppStrings.t('Privacy & Lock', language),
@@ -53,4 +47,3 @@ class _TimelineExploreSection extends StatelessWidget {
     );
   }
 }
-

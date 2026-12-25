@@ -236,7 +236,9 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                           boxShadow: isChecked
                               ? [
                                   BoxShadow(
-                                    color: AppTheme.warmRose.withValues(alpha: 0.06),
+                                    color: AppTheme.warmRose.withValues(
+                                      alpha: 0.06,
+                                    ),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),

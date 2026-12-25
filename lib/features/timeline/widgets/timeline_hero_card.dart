@@ -113,14 +113,6 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                     ],
                   ),
                 ),
-                if (mode != PreNestMode.periodTracker)
-                  IconButton(
-                    tooltip: 'Switch partner',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () =>
-                        ref.read(coupleProvider.notifier).togglePartner(),
-                    icon: const Icon(Icons.switch_account_outlined),
-                  ),
               ],
             ),
             const SizedBox(height: 6),

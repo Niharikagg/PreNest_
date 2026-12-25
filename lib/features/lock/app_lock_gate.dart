@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+
 import '../../core/security/app_security_service.dart';
 import 'auto_lock_controller.dart';
 import 'lock_screen.dart';
@@ -68,9 +69,7 @@ class _AppLockGateState extends State<AppLockGate> {
                 )
               : KeyedSubtree(
                   key: const ValueKey('locked_screen'),
-                  child: LockScreen(
-                    securityService: widget.securityService,
-                  ),
+                  child: LockScreen(securityService: widget.securityService),
                 ),
         ),
       ),

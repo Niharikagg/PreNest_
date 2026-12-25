@@ -1,5 +1,7 @@
 import 'dart:math';
+
 import 'package:flutter/foundation.dart';
+
 import '../contracts/security_service.dart';
 import 'biometric_authenticator.dart';
 import 'key_generator.dart';
@@ -29,8 +31,8 @@ class AppSecurityService with ChangeNotifier implements SecurityService {
     Duration? inactivityTimeout,
     DateTime Function()? clock,
     this._random,
-  })  : inactivityTimeout = inactivityTimeout ?? defaultInactivityTimeout,
-        _clock = clock ?? DateTime.now;
+  }) : inactivityTimeout = inactivityTimeout ?? defaultInactivityTimeout,
+       _clock = clock ?? DateTime.now;
 
   @override
   bool get isUnlocked => _isUnlocked;
@@ -103,10 +105,7 @@ class AppSecurityService with ChangeNotifier implements SecurityService {
     // First run: generate 32 cryptographically secure random bytes
     final newKey = KeyGenerator.generate32ByteKey(_random);
     final encodedHex = KeyGenerator.encodeToHex(newKey);
-    await _secureStorage.write(
-      key: databaseKeyStorageAlias,
-      value: encodedHex,
-    );
+    await _secureStorage.write(key: databaseKeyStorageAlias, value: encodedHex);
     _cachedDatabaseKey = newKey;
     return List<int>.unmodifiable(newKey);
   }

@@ -168,14 +168,14 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                                     ),
                                     SizedBox(height: compact ? 24 : 29),
                                     _ChoiceCard(
-                                      badge: 'Her Setup',
+                                      badge: 'I am the Mother',
                                       symbolAlignment: Alignment.centerRight,
                                       symbolOffset: 3.5,
                                       symbolColor: const Color(0xFFE07A94),
                                       description:
                                           'Set up your personal journey, select '
-                                          'your active health stage, and track '
-                                          'key dates.',
+                                          'your active health stage, and generate '
+                                          'a 6-character code to share.',
                                       onTap: () {
                                         ref
                                             .read(entryProvider.notifier)
@@ -185,19 +185,41 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                                     ),
                                     SizedBox(height: compact ? 18 : 22),
                                     _ChoiceCard(
-                                      badge: 'His Setup',
+                                      badge: 'I am the Father',
                                       symbolAlignment: Alignment.centerLeft,
                                       symbolOffset: -3.5,
                                       symbolColor: AppTheme.primaryTealDark,
                                       description:
-                                          'Connect to your partner’s profile '
-                                          'with their 6-character code and join '
-                                          'the shared care circle.',
+                                          'Choose your journey stage for private '
+                                          'partner guidance, or link a 6-character '
+                                          'code from the Mother anytime.',
                                       onTap: () {
-                                        context.go(
-                                          '/onboarding/partner-intake',
-                                        );
+                                        ref
+                                            .read(entryProvider.notifier)
+                                            .selectFatherDirect();
+                                        context.go('/onboarding/mode');
                                       },
+                                    ),
+                                    const SizedBox(height: 10),
+                                    Center(
+                                      child: TextButton.icon(
+                                        onPressed: () {
+                                          context.go(
+                                            '/onboarding/partner-intake',
+                                          );
+                                        },
+                                        icon: const Icon(
+                                          Icons.vpn_key_outlined,
+                                          size: 16,
+                                        ),
+                                        label: const Text(
+                                          'Have a 6-character pairing code? Enter code',
+                                        ),
+                                        style: TextButton.styleFrom(
+                                          foregroundColor:
+                                              AppTheme.primaryTealDark,
+                                        ),
+                                      ),
                                     ),
                                   ],
                                 ),

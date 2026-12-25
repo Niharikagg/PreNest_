@@ -51,10 +51,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
         actions: [
           IconButton(
             tooltip: 'Security & Lock Settings',
-            icon: const Icon(
-              Icons.shield_rounded,
-              color: AppTheme.primaryTeal,
-            ),
+            icon: const Icon(Icons.shield_rounded, color: AppTheme.primaryTeal),
             onPressed: () => context.push('/privacy-sync'),
           ),
           IconButton(
