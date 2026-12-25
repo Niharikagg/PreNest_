@@ -26,7 +26,9 @@ class RecordsScreen extends ConsumerWidget {
     final theme = Theme.of(context);
 
     if (testNames.isEmpty) {
-      final displayName = activePartner.name.isNotEmpty ? activePartner.name : 'you';
+      final displayName = activePartner.name.isNotEmpty
+          ? activePartner.name
+          : 'you';
       return Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -38,7 +40,7 @@ class RecordsScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFCCFBF1),
+                    color: const Color(0xFFFFE9EF),
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: const Color(0xFF99F6E4),
@@ -48,7 +50,7 @@ class RecordsScreen extends ConsumerWidget {
                   child: const Icon(
                     Icons.document_scanner_outlined,
                     size: 48,
-                    color: Color(0xFF0F766E),
+                    color: Color(0xFFE83E62),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -75,7 +77,7 @@ class RecordsScreen extends ConsumerWidget {
                   icon: const Icon(Icons.document_scanner_rounded, size: 18),
                   label: const Text('Scan Lab Report'),
                   style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F766E),
+                    backgroundColor: const Color(0xFFE83E62),
                     foregroundColor: Colors.white,
                     padding: const EdgeInsets.symmetric(
                       horizontal: 24,
@@ -92,7 +94,7 @@ class RecordsScreen extends ConsumerWidget {
                   icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
                   label: const Text('Export One-Page Doctor Summary'),
                   style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFF0F766E),
+                    foregroundColor: const Color(0xFFE83E62),
                     side: const BorderSide(color: Color(0xFF99F6E4)),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(14),
@@ -121,7 +123,7 @@ class RecordsScreen extends ConsumerWidget {
                   borderRadius: BorderRadius.circular(16),
                   side: const BorderSide(color: Color(0xFF99F6E4), width: 1.5),
                 ),
-                color: const Color(0xFFF0FDFA),
+                color: const Color(0xFFFFF5F7),
                 child: InkWell(
                   borderRadius: BorderRadius.circular(16),
                   onTap: () => context.push('/doctor-summary'),
@@ -132,12 +134,12 @@ class RecordsScreen extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFCCFBF1),
+                            color: const Color(0xFFFFE9EF),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: const Icon(
                             Icons.picture_as_pdf_rounded,
-                            color: Color(0xFF0F766E),
+                            color: Color(0xFFE83E62),
                             size: 24,
                           ),
                         ),
@@ -159,7 +161,7 @@ class RecordsScreen extends ConsumerWidget {
                                 'Single-page A4 PDF: verified labs, vitals, cycle & doctor questions',
                                 style: TextStyle(
                                   fontSize: 11.5,
-                                  color: Color(0xFF0F766E),
+                                  color: Color(0xFFE83E62),
                                 ),
                               ),
                             ],
@@ -168,7 +170,7 @@ class RecordsScreen extends ConsumerWidget {
                         const Icon(
                           Icons.arrow_forward_ios_rounded,
                           size: 14,
-                          color: Color(0xFF0F766E),
+                          color: Color(0xFFE83E62),
                         ),
                       ],
                     ),
@@ -182,6 +184,12 @@ class RecordsScreen extends ConsumerWidget {
             // Sort chronologically to find latest
             records.sort((a, b) => a.date.compareTo(b.date));
             final latest = records.last;
+            final containsSynthetic = records.any(
+              (record) => record.provenance == RecordProvenance.syntheticDemo,
+            );
+            final containsUserReport = records.any(
+              (record) => record.provenance == RecordProvenance.userVerified,
+            );
 
             return Card(
               margin: const EdgeInsets.only(bottom: 12),
@@ -240,6 +248,21 @@ class RecordsScreen extends ConsumerWidget {
                                     color: theme.colorScheme.onSurfaceVariant,
                                   ),
                                 ),
+                                if (containsSynthetic)
+                                  Padding(
+                                    padding: const EdgeInsets.only(top: 4),
+                                    child: Text(
+                                      containsUserReport
+                                          ? 'Includes synthetic demo readings'
+                                          : 'SYNTHETIC DEMO DATA',
+                                      style: const TextStyle(
+                                        fontSize: 10,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: 0.3,
+                                        color: Color(0xFF9A3412),
+                                      ),
+                                    ),
+                                  ),
                               ],
                             ),
                           ),

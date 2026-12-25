@@ -191,9 +191,9 @@ class TestDetailScreen extends ConsumerWidget {
                     vertical: 4,
                   ),
                   decoration: BoxDecoration(
-                    color: labelInfo.color.withOpacity(0.12),
+                    color: labelInfo.color.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(20),
-                    border: Border.all(color: labelInfo.color.withOpacity(0.3)),
+                    border: Border.all(color: labelInfo.color.withValues(alpha: 0.3)),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -475,13 +475,24 @@ class TestDetailScreen extends ConsumerWidget {
                       fontSize: 14,
                     ),
                   ),
-                  Text(
-                    'Stage: ${_capitalize(record.stage)}',
-                    style: TextStyle(
-                      fontSize: 12,
-                      color: theme.colorScheme.onSurfaceVariant,
+                  if (record.stage.isNotEmpty)
+                    Text(
+                      'Stage: ${_capitalize(record.stage)}',
+                      style: TextStyle(
+                        fontSize: 12,
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
                     ),
-                  ),
+                  if (record.provenance == RecordProvenance.syntheticDemo)
+                    const Text(
+                      'SYNTHETIC DEMO',
+                      style: TextStyle(
+                        fontSize: 10,
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 0.3,
+                        color: Color(0xFF9A3412),
+                      ),
+                    ),
                 ],
               ),
             ),

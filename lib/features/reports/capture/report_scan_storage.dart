@@ -26,21 +26,21 @@ class ReportScanStorage {
           await (supportDirectoryProvider ?? getApplicationSupportDirectory)();
     } on MissingPlatformDirectoryException catch (error) {
       throw ReportScanStorageException(
-        'Could not access persistent app storage: ${error.message}',
+        'Could not access private app storage: ${error.message}',
       );
     } on PlatformException catch (error) {
       throw ReportScanStorageException(
-        'Could not access persistent app storage: '
+        'Could not access private app storage: '
         '${error.message ?? error.code}',
       );
     } on MissingPluginException {
       throw const ReportScanStorageException(
-        'Persistent app storage is unavailable on this platform.',
+        'Private app storage is unavailable on this platform.',
       );
     }
 
     final reportsDirectory = Directory(
-      _joinPath(supportDirectory.path, 'reports'),
+      _joinPath(supportDirectory.path, 'session_reports'),
     );
     final timestamp = DateTime.now().microsecondsSinceEpoch;
     var scanId = 'scan_$timestamp';
@@ -83,7 +83,7 @@ class ReportScanStorage {
     } on FileSystemException catch (error) {
       final cleanupMessage = await _removeIncompleteScan(scanDirectory);
       throw ReportScanStorageException(
-        'Could not prepare persistent report storage: ${error.message}'
+        'Could not prepare session report storage: ${error.message}'
         '${cleanupMessage ?? ''}',
       );
     }
@@ -94,7 +94,7 @@ class ReportScanStorage {
       return await source.copy(destination.path);
     } on FileSystemException catch (error) {
       throw ReportScanStorageException(
-        'Could not copy scanned $format into persistent storage: '
+        'Could not copy scanned $format into session storage: '
         '${error.message}',
       );
     }
@@ -108,6 +108,40 @@ class ReportScanStorage {
       return null;
     } on FileSystemException catch (error) {
       return ' Incomplete scan cleanup failed: ${error.message}';
+    }
+  }
+
+  Future<void> clearSessionScans() async {
+    final Directory supportDirectory;
+    try {
+      supportDirectory =
+          await (supportDirectoryProvider ?? getApplicationSupportDirectory)();
+    } on MissingPlatformDirectoryException catch (error) {
+      throw ReportScanStorageException(
+        'Could not access private app storage: ${error.message}',
+      );
+    } on PlatformException catch (error) {
+      throw ReportScanStorageException(
+        'Could not access private app storage: '
+        '${error.message ?? error.code}',
+      );
+    } on MissingPluginException {
+      throw const ReportScanStorageException(
+        'Private app storage is unavailable on this platform.',
+      );
+    }
+
+    final sessionDirectory = Directory(
+      _joinPath(supportDirectory.path, 'session_reports'),
+    );
+    try {
+      if (await sessionDirectory.exists()) {
+        await sessionDirectory.delete(recursive: true);
+      }
+    } on FileSystemException catch (error) {
+      throw ReportScanStorageException(
+        'Could not clear previous session scans: ${error.message}',
+      );
     }
   }
 

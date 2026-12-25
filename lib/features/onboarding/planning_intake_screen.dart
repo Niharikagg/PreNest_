@@ -160,7 +160,6 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
 
     return Scaffold(
       backgroundColor: AppTheme.scaffoldBg,
@@ -207,10 +206,10 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFCCFBF1).withOpacity(0.4),
+                      color: const Color(0xFFFFE9EF).withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
-                        color: AppTheme.primaryTeal.withOpacity(0.2),
+                        color: AppTheme.primaryTeal.withValues(alpha: 0.2),
                       ),
                     ),
                     child: Row(
@@ -246,7 +245,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                                 'Help us personalize your pre-pregnancy checklists, nutrition baselines, and doctor questions.',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Color(0xFF0F766E),
+                                  color: Color(0xFFE83E62),
                                   height: 1.35,
                                 ),
                               ),
@@ -308,7 +307,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? const Color(0xFFF0FDFA)
+                                        ? const Color(0xFFFFF5F7)
                                         : Colors.white,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
@@ -378,7 +377,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                               Icon(
                                 Icons.medication_rounded,
                                 size: 20,
-                                color: Color(0xFF0F766E),
+                                color: Color(0xFFE83E62),
                               ),
                               SizedBox(width: 8),
                               Expanded(

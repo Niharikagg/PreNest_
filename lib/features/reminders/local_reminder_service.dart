@@ -17,6 +17,7 @@ class LocalReminderService {
 
   final ReminderDirectoryProvider _directoryProvider;
   Future<void> _pendingOperations = Future<void>.value();
+  List<Reminder>? _sessionReminders;
 
   Future<Reminder> create(Reminder reminder) => _serialize(() async {
     _validate(reminder);
@@ -29,7 +30,6 @@ class LocalReminderService {
       );
     }
     reminders.add(reminder);
-    await _writeAll(reminders);
     return reminder;
   });
 
@@ -47,7 +47,6 @@ class LocalReminderService {
       throw StateError('Reminder "${reminder.id}" does not exist.');
     }
     reminders[index] = reminder;
-    await _writeAll(reminders);
     return reminder;
   });
 
@@ -61,7 +60,6 @@ class LocalReminderService {
     if (reminders.length == oldLength) {
       throw StateError('Reminder "$id" does not exist.');
     }
-    await _writeAll(reminders);
   });
 
   Future<T> _serialize<T>(Future<T> Function() operation) {
@@ -74,28 +72,23 @@ class LocalReminderService {
   }
 
   Future<List<Reminder>> _readAll() async {
+    final loadedReminders = _sessionReminders;
+    if (loadedReminders != null) return loadedReminders;
+
     final file = await _storageFile();
     if (!await file.exists()) {
-      return <Reminder>[];
+      return _sessionReminders = <Reminder>[];
     }
     final decoded = jsonDecode(await file.readAsString());
     if (decoded is! List) {
       throw const FormatException('Stored reminders must be a JSON list.');
     }
-    return decoded.map((item) {
+    return _sessionReminders = decoded.map((item) {
       if (item is! Map) {
         throw const FormatException('Stored reminder must be a JSON object.');
       }
       return Reminder.fromJson(Map<String, Object?>.from(item));
     }).toList();
-  }
-
-  Future<void> _writeAll(List<Reminder> reminders) async {
-    final file = await _storageFile();
-    await file.writeAsString(
-      jsonEncode(reminders.map((item) => item.toJson()).toList()),
-      flush: true,
-    );
   }
 
   Future<File> _storageFile() async {

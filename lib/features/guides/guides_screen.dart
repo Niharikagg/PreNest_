@@ -37,7 +37,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
       case 'Period & PCOS':
         return const Color(0xFFE11D48); // Rose
       case 'Planning':
-        return const Color(0xFF0F766E); // Teal
+        return const Color(0xFFE83E62); // Teal
       case 'Pregnancy':
         return const Color(0xFF0284C7); // Sky
       case 'Postpartum':
@@ -52,9 +52,9 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
   Color _getCategoryContainerColor(String category) {
     switch (category) {
       case 'Period & PCOS':
-        return const Color(0xFFFFE4E6);
+        return const Color(0xFFFFF0F4);
       case 'Planning':
-        return const Color(0xFFCCFBF1);
+        return const Color(0xFFFFE9EF);
       case 'Pregnancy':
         return const Color(0xFFE0F2FE);
       case 'Postpartum':
@@ -62,7 +62,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
       case 'Partner':
         return const Color(0xFFF3E8FF);
       default:
-        return const Color(0xFFCCFBF1);
+        return const Color(0xFFFFE9EF);
     }
   }
 
@@ -84,12 +84,14 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
     final state = ref.watch(guidesProvider);
     final notifier = ref.read(guidesProvider.notifier);
     final articles = ref.watch(filteredArticlesProvider);
-    final currentLang = ref.watch(languageProvider);
-    final theme = Theme.of(context);
+    final isTopicSelected =
+        state.selectedCategory != 'All' && state.selectedCategory != 'For You';
 
     return Scaffold(
       appBar: AppBar(
-        title: const Text('Articles & Guides Library'),
+        title: Text(
+          state.selectedCategory == 'All' ? 'Guides' : state.selectedCategory,
+        ),
         scrolledUnderElevation: 1,
       ),
       body: Center(
@@ -136,113 +138,117 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                 ),
               ),
 
-              // Horizontal Category Chips
-              SizedBox(
-                height: 44,
-                child: ListView.separated(
-                  scrollDirection: Axis.horizontal,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                  physics: const BouncingScrollPhysics(),
-                  itemCount: _categories.length,
-                  separatorBuilder: (context, index) =>
-                      const SizedBox(width: 8),
-                  itemBuilder: (context, index) {
-                    final cat = _categories[index];
-                    final isSelected = state.selectedCategory == cat;
-                    final catColor = _getCategoryColor(cat);
+              if (!isTopicSelected) ...[
+                // Horizontal Category Chips
+                SizedBox(
+                  height: 44,
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    physics: const BouncingScrollPhysics(),
+                    itemCount: _categories.length,
+                    separatorBuilder: (context, index) =>
+                        const SizedBox(width: 8),
+                    itemBuilder: (context, index) {
+                      final cat = _categories[index];
+                      final isSelected = state.selectedCategory == cat;
+                      final catColor = _getCategoryColor(cat);
 
-                    return ChoiceChip(
-                      label: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          if (cat == 'For You') ...[
-                            Icon(
-                              Icons.auto_awesome_rounded,
-                              size: 13,
-                              color: isSelected ? Colors.white : catColor,
-                            ),
-                            const SizedBox(width: 4),
+                      return ChoiceChip(
+                        label: Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            if (cat == 'For You') ...[
+                              Icon(
+                                Icons.auto_awesome_rounded,
+                                size: 13,
+                                color: isSelected ? Colors.white : catColor,
+                              ),
+                              const SizedBox(width: 4),
+                            ],
+                            Text(cat),
                           ],
-                          Text(cat),
-                        ],
-                      ),
-                      selected: isSelected,
-                      onSelected: (_) {
-                        notifier.setCategory(cat);
-                      },
-                      selectedColor: cat == 'For You'
-                          ? AppTheme.primaryTeal
-                          : _getCategoryContainerColor(cat),
-                      backgroundColor: Colors.white,
-                      labelStyle: TextStyle(
-                        fontSize: 12,
-                        fontWeight: isSelected
-                            ? FontWeight.bold
-                            : FontWeight.w500,
-                        color: isSelected
-                            ? (cat == 'For You' ? Colors.white : catColor)
-                            : AppTheme.textDark,
-                      ),
-                      side: BorderSide(
-                        color: isSelected ? catColor : AppTheme.borderLight,
-                        width: 1,
-                      ),
-                    );
-                  },
+                        ),
+                        selected: isSelected,
+                        onSelected: (_) {
+                          notifier.setCategory(cat);
+                        },
+                        selectedColor: cat == 'For You'
+                            ? AppTheme.primaryTeal
+                            : _getCategoryContainerColor(cat),
+                        backgroundColor: Colors.white,
+                        labelStyle: TextStyle(
+                          fontSize: 12,
+                          fontWeight: isSelected
+                              ? FontWeight.bold
+                              : FontWeight.w500,
+                          color: isSelected
+                              ? (cat == 'For You' ? Colors.white : catColor)
+                              : AppTheme.textDark,
+                        ),
+                        side: BorderSide(
+                          color: isSelected ? catColor : AppTheme.borderLight,
+                          width: 1,
+                        ),
+                      );
+                    },
+                  ),
                 ),
-              ),
-              const SizedBox(height: 8),
+                const SizedBox(height: 8),
 
-              // Filter Count & Source Attribution Banner
-              Padding(
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16.0,
-                  vertical: 4.0,
-                ),
-                child: Row(
-                  mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                  children: [
-                    Text(
-                      '${articles.length} ${articles.length == 1 ? 'article' : 'articles'} found',
-                      style: const TextStyle(
-                        fontSize: 12,
-                        color: AppTheme.textMuted,
-                        fontWeight: FontWeight.w600,
+                // Filter Count & Source Attribution Banner
+                Padding(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16.0,
+                    vertical: 4.0,
+                  ),
+                  child: Wrap(
+                    alignment: WrapAlignment.spaceBetween,
+                    crossAxisAlignment: WrapCrossAlignment.center,
+                    runSpacing: 4,
+                    children: [
+                      Text(
+                        '${articles.length} ${articles.length == 1 ? 'article' : 'articles'} found',
+                        style: const TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.textMuted,
+                          fontWeight: FontWeight.w600,
+                        ),
                       ),
-                    ),
-                    Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 8,
-                        vertical: 2,
-                      ),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFDCFCE7),
-                        borderRadius: BorderRadius.circular(6),
-                      ),
-                      child: const Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Icon(
-                            Icons.verified_outlined,
-                            size: 12,
-                            color: Color(0xFF15803D),
-                          ),
-                          SizedBox(width: 4),
-                          Text(
-                            'ICMR • MoHFW • WHO • ACOG',
-                            style: TextStyle(
-                              fontSize: 10,
-                              fontWeight: FontWeight.bold,
+                      Container(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 8,
+                          vertical: 2,
+                        ),
+                        decoration: BoxDecoration(
+                          color: const Color(0xFFDCFCE7),
+                          borderRadius: BorderRadius.circular(6),
+                        ),
+                        child: const Row(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            Icon(
+                              Icons.verified_outlined,
+                              size: 12,
                               color: Color(0xFF15803D),
                             ),
-                          ),
-                        ],
+                            SizedBox(width: 4),
+                            Text(
+                              'WHO • MoHFW • NHM • ACOG • ASRM',
+                              style: TextStyle(
+                                fontSize: 10,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF15803D),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
-              ),
-              const SizedBox(height: 4),
+                const SizedBox(height: 4),
+              ],
 
               // Articles List
               Expanded(
@@ -276,7 +282,7 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                               ),
                               const SizedBox(height: 4),
                               const Text(
-                                'Try clearing your search query or selecting "All".',
+                                'Try clearing your search query.',
                                 style: TextStyle(
                                   fontSize: 12.5,
                                   color: AppTheme.textMuted,
@@ -287,9 +293,15 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                                 onPressed: () {
                                   _searchController.clear();
                                   notifier.setSearchQuery('');
-                                  notifier.setCategory('All');
+                                  if (!isTopicSelected) {
+                                    notifier.setCategory('All');
+                                  }
                                 },
-                                child: const Text('Reset Filters'),
+                                child: Text(
+                                  isTopicSelected
+                                      ? 'Clear Search'
+                                      : 'Reset Filters',
+                                ),
                               ),
                             ],
                           ),
@@ -329,26 +341,46 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
                                       mainAxisAlignment:
                                           MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 8,
-                                            vertical: 2.5,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: catContainer,
-                                            borderRadius: BorderRadius.circular(
-                                              6,
+                                        if (!isTopicSelected)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 8,
+                                              vertical: 2.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: catContainer,
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: Text(
+                                              article.category,
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: catColor,
+                                              ),
                                             ),
                                           ),
-                                          child: Text(
-                                            article.category,
-                                            style: TextStyle(
-                                              fontSize: 10.5,
-                                              fontWeight: FontWeight.bold,
-                                              color: catColor,
+                                        if (article.isUrgent)
+                                          Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 7,
+                                              vertical: 2.5,
+                                            ),
+                                            decoration: BoxDecoration(
+                                              color: const Color(0xFFFFF0F4),
+                                              borderRadius:
+                                                  BorderRadius.circular(6),
+                                            ),
+                                            child: const Text(
+                                              'Urgent info',
+                                              style: TextStyle(
+                                                fontSize: 10.5,
+                                                fontWeight: FontWeight.bold,
+                                                color: Color(0xFFBE123C),
+                                              ),
                                             ),
                                           ),
-                                        ),
                                         Row(
                                           children: [
                                             const Icon(
@@ -397,29 +429,31 @@ class _GuidesScreenState extends ConsumerState<GuidesScreen> {
 
                                     // Source Pill & Read Button Arrow
                                     Row(
-                                      mainAxisAlignment:
-                                          MainAxisAlignment.spaceBetween,
                                       children: [
-                                        Container(
-                                          padding: const EdgeInsets.symmetric(
-                                            horizontal: 7,
-                                            vertical: 2,
-                                          ),
-                                          decoration: BoxDecoration(
-                                            color: AppTheme.surfaceMuted,
-                                            borderRadius: BorderRadius.circular(
-                                              4,
+                                        Expanded(
+                                          child: Container(
+                                            padding: const EdgeInsets.symmetric(
+                                              horizontal: 7,
+                                              vertical: 2,
                                             ),
-                                          ),
-                                          child: Text(
-                                            'Source: ${article.sourceLabel}',
-                                            style: const TextStyle(
-                                              fontSize: 10,
-                                              fontWeight: FontWeight.w600,
-                                              color: AppTheme.textMuted,
+                                            decoration: BoxDecoration(
+                                              color: AppTheme.surfaceMuted,
+                                              borderRadius:
+                                                  BorderRadius.circular(4),
+                                            ),
+                                            child: Text(
+                                              'Source: ${article.source}',
+                                              maxLines: 1,
+                                              overflow: TextOverflow.ellipsis,
+                                              style: const TextStyle(
+                                                fontSize: 10,
+                                                fontWeight: FontWeight.w600,
+                                                color: AppTheme.textMuted,
+                                              ),
                                             ),
                                           ),
                                         ),
+                                        const SizedBox(width: 8),
                                         const Row(
                                           children: [
                                             Text(
@@ -561,21 +595,25 @@ class _ArticleDetailModal extends ConsumerWidget {
                     // Metadata Row: Source & Read Time
                     Row(
                       children: [
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 8,
-                            vertical: 3,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFDCFCE7),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            'Source: ${article.sourceLabel}',
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.bold,
-                              color: Color(0xFF15803D),
+                        Expanded(
+                          child: Container(
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 8,
+                              vertical: 3,
+                            ),
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFDCFCE7),
+                              borderRadius: BorderRadius.circular(6),
+                            ),
+                            child: Text(
+                              'Source: ${article.source}',
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: const TextStyle(
+                                fontSize: 11,
+                                fontWeight: FontWeight.bold,
+                                color: Color(0xFF15803D),
+                              ),
                             ),
                           ),
                         ),
@@ -604,7 +642,7 @@ class _ArticleDetailModal extends ConsumerWidget {
                     // TTS Read Aloud Action Button
                     FilledButton.icon(
                       style: FilledButton.styleFrom(
-                        backgroundColor: const Color(0xFFF0FDFA),
+                        backgroundColor: const Color(0xFFFFF5F7),
                         foregroundColor: AppTheme.primaryTealDark,
                         elevation: 0,
                         side: const BorderSide(
@@ -641,7 +679,7 @@ class _ArticleDetailModal extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(14),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFF0FDFA),
+                        color: const Color(0xFFFFF5F7),
                         borderRadius: BorderRadius.circular(14),
                         border: Border.all(
                           color: const Color(0xFF99F6E4),
@@ -755,7 +793,7 @@ class _ArticleDetailModal extends ConsumerWidget {
                                 const SizedBox(height: 2),
                                 Text(
                                   'PreNest Guides are purely educational and derived from official public health guidance '
-                                  '(${article.sourceLabel}). PreNest does not diagnose conditions, prescribe medications, '
+                                  '(${article.source}). PreNest does not diagnose conditions, prescribe medications, '
                                   'or provide medical dosing. Always consult your obstetrician, pediatrician, or qualified doctor '
                                   'for individualized medical care.',
                                   style: const TextStyle(

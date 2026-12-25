@@ -31,6 +31,11 @@ final languageProvider = NotifierProvider<LanguageNotifier, AppLanguage>(
 class AppStrings {
   static const Map<String, Map<AppLanguage, String>> _localizedValues = {
     // Bottom Navigation Bar
+    'Journey': {
+      AppLanguage.en: 'Journey',
+      AppLanguage.hi: 'यात्रा',
+      AppLanguage.kn: 'ಪಯಣ',
+    },
     'Timeline': {
       AppLanguage.en: 'Timeline',
       AppLanguage.hi: 'टाइमलाइन',
@@ -41,6 +46,16 @@ class AppStrings {
       AppLanguage.hi: 'रिकॉर्ड्स',
       AppLanguage.kn: 'ದಾಖಲೆಗಳು',
     },
+    'Scan': {
+      AppLanguage.en: 'Scan',
+      AppLanguage.hi: 'स्कैन',
+      AppLanguage.kn: 'ಸ್ಕ್ಯಾನ್',
+    },
+    'Reports': {
+      AppLanguage.en: 'Reports',
+      AppLanguage.hi: 'रिपोर्ट',
+      AppLanguage.kn: 'ವರದಿಗಳು',
+    },
     'Verify': {
       AppLanguage.en: 'Verify',
       AppLanguage.hi: 'सत्यापित करें',
@@ -50,6 +65,36 @@ class AppStrings {
       AppLanguage.en: 'Trends',
       AppLanguage.hi: 'ट्रेंड्स',
       AppLanguage.kn: 'ಟ್ರೆಂಡ್‌ಗಳು',
+    },
+    'Trend Analysis': {
+      AppLanguage.en: 'Trend Analysis',
+      AppLanguage.hi: 'रुझान विश्लेषण',
+      AppLanguage.kn: 'ಟ್ರೆಂಡ್ ವಿಶ್ಲೇಷಣೆ',
+    },
+    'Today': {
+      AppLanguage.en: 'Today',
+      AppLanguage.hi: 'आज',
+      AppLanguage.kn: 'ಇಂದು',
+    },
+    'Care': {
+      AppLanguage.en: 'Care',
+      AppLanguage.hi: 'देखभाल',
+      AppLanguage.kn: 'ಆರೈಕೆ',
+    },
+    'Together': {
+      AppLanguage.en: 'Together',
+      AppLanguage.hi: 'साथ',
+      AppLanguage.kn: 'ಒಟ್ಟಿಗೆ',
+    },
+    'Learn': {
+      AppLanguage.en: 'Learn',
+      AppLanguage.hi: 'सीखें',
+      AppLanguage.kn: 'ಕಲಿಯಿರಿ',
+    },
+    'Vault': {
+      AppLanguage.en: 'Vault',
+      AppLanguage.hi: 'तिजोरी',
+      AppLanguage.kn: 'ವಾಲ್ಟ್',
     },
     'Doctor Summary': {
       AppLanguage.en: 'Doctor Summary',

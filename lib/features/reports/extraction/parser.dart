@@ -18,8 +18,12 @@ class OcrLineItem {
 /// Layout-aware parser that transforms OCR blocks and text into standardized ExtractedFields.
 class ReportParser {
   final LabNormaliser normaliser;
+  final bool restrictToDictionary;
 
-  const ReportParser({this.normaliser = const LabNormaliser()});
+  const ReportParser({
+    this.normaliser = const LabNormaliser(),
+    this.restrictToDictionary = false,
+  });
 
   /// Parse RecognizedText directly from Google ML Kit Text Recognition.
   List<ExtractedField> parseRecognizedText(RecognizedText recognizedText) {
@@ -57,9 +61,9 @@ class ReportParser {
     if (lineItems.isEmpty) return const [];
 
     // 1. Detect report date from line items
-    final reportDate = _extractReportDate(
-      lineItems.map((e) => e.text).toList(),
-    );
+    final lines = lineItems.map((e) => e.text).toList();
+    final reportDate = _extractReportDate(lines);
+    final metadata = _extractPregnancyMetadata(lines);
 
     // 2. Group items into horizontal rows using Y coordinate proximity
     final groupedRows = _groupLinesIntoRows(lineItems);
@@ -77,6 +81,7 @@ class ReportParser {
       final parsed = _parseCandidateRow(
         rowText,
         reportDate: reportDate,
+        metadata: metadata,
         rowBbox: row.bbox,
         averageOcrConfidence: row.averageConfidence,
         idIndex: ++fieldCounter,
@@ -105,10 +110,12 @@ class ReportParser {
     if (rawLines.isEmpty) return const [];
 
     final reportDate = fallbackDate ?? _extractReportDate(rawLines);
+    final metadata = _extractPregnancyMetadata(rawLines);
+    final candidateLines = _combineColumnarTestRows(rawLines);
     final extractedFields = <ExtractedField>[];
     int fieldCounter = 0;
 
-    for (final line in rawLines) {
+    for (final line in candidateLines) {
       if (_isHeaderOrNoiseRow(line)) {
         continue;
       }
@@ -116,6 +123,7 @@ class ReportParser {
       final parsed = _parseCandidateRow(
         line,
         reportDate: reportDate,
+        metadata: metadata,
         rowBbox: fallbackBbox,
         averageOcrConfidence: 0.85,
         idIndex: ++fieldCounter,
@@ -169,10 +177,51 @@ class ReportParser {
     return clusters;
   }
 
+  List<String> _combineColumnarTestRows(List<String> lines) {
+    final rows = <String>[];
+    var index = 0;
+    while (index < lines.length) {
+      final label = lines[index];
+      final match = normaliser.matchTest(label);
+      if (match.score >= 0.9 &&
+          index + 1 < lines.length &&
+          RegExp(r'^\d+(?:\.\d+)?$').hasMatch(lines[index + 1])) {
+        final cells = <String>[label, lines[index + 1]];
+        var consumed = 2;
+        if (index + 2 < lines.length && _looksLikeUnit(lines[index + 2])) {
+          cells.add(lines[index + 2]);
+          consumed++;
+          if (index + 3 < lines.length &&
+              RegExp(
+                r'^(?:(?:\d+(?:\.\d+)?\s*(?:-|–|—|to)\s*\d+(?:\.\d+)?)|(?:<|>|<=|>=)\s*\d+(?:\.\d+)?)$',
+              ).hasMatch(lines[index + 3])) {
+            cells.add(lines[index + 3]);
+            consumed++;
+          }
+        }
+        rows.add(cells.join(' '));
+        index += consumed;
+      } else {
+        rows.add(label);
+        index++;
+      }
+    }
+    return rows;
+  }
+
+  bool _looksLikeUnit(String text) =>
+      text.contains('/') ||
+      text.contains('%') ||
+      text.contains('µ') ||
+      text.contains('μ') ||
+      text.contains('×') ||
+      RegExp(r'^(?:mL|ml|g/d[lL]|gm/dl)$', caseSensitive: false).hasMatch(text);
+
   /// Check whether a line is a known report header, footer, or column title.
   bool _isHeaderOrNoiseRow(String text) {
     final lower = text.toLowerCase().trim();
     if (lower.isEmpty) return true;
+    if (_parseDateFromText(text) != null) return true;
 
     const noiseKeywords = [
       'apex clinical',
@@ -190,6 +239,17 @@ class ReportParser {
       'dr.',
       'page of',
       'report date',
+      'collection date',
+      'clinical context',
+      'weeks +',
+      'gestational age',
+      'patient id',
+      'accession id',
+      'requesting unit',
+      'report status',
+      'important demonstration notice',
+      'not a real medical report',
+      'synthetic demo',
       'authorized',
       'clinical pathology',
     ];
@@ -208,42 +268,73 @@ class ReportParser {
     return false;
   }
 
-  /// Extracts report date from lines or returns today's date if not found.
-  DateTime _extractReportDate(List<String> lines) {
-    final dateRegex1 = RegExp(
-      r'\b(\d{1,2})[-/.]([A-Za-z]{3,9}|\d{1,2})[-/.](20\d{2}|\d{2})\b',
-    );
-    final dateRegex2 = RegExp(r'\b([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(20\d{2})\b');
+  DateTime? _extractReportDate(List<String> lines) {
+    final labels = ['report date', 'date of report', 'collection date'];
+    for (final label in labels) {
+      for (var index = 0; index < lines.length; index++) {
+        final lower = lines[index].toLowerCase();
+        final labelIndex = lower.indexOf(label);
+        if (labelIndex < 0) continue;
 
-    for (final line in lines) {
-      final match1 = dateRegex1.firstMatch(line);
-      if (match1 != null) {
-        final day = int.tryParse(match1.group(1) ?? '') ?? 1;
-        final monthStr = match1.group(2) ?? '';
-        final yearRaw = int.tryParse(match1.group(3) ?? '') ?? 2026;
-        final year = yearRaw < 100 ? 2000 + yearRaw : yearRaw;
-        final month = _parseMonth(monthStr);
-        return DateTime(year, month, day);
-      }
-
-      final match2 = dateRegex2.firstMatch(line);
-      if (match2 != null) {
-        final monthStr = match2.group(1) ?? '';
-        final day = int.tryParse(match2.group(2) ?? '') ?? 1;
-        final year = int.tryParse(match2.group(3) ?? '') ?? 2026;
-        final month = _parseMonth(monthStr);
-        return DateTime(year, month, day);
+        final sameLine = lines[index].substring(labelIndex + label.length);
+        final date = _parseDateFromText(sameLine);
+        if (date != null) return date;
+        if (RegExp(r'\d').hasMatch(sameLine)) return null;
+        if (index + 1 < lines.length) {
+          return _parseDateFromText(lines[index + 1]);
+        }
+        return null;
       }
     }
 
-    return DateTime.now();
+    final dates = lines.map(_parseDateFromText).whereType<DateTime>().toSet();
+    return dates.length == 1 ? dates.single : null;
   }
 
-  static int _parseMonth(String monthStr) {
-    final num = int.tryParse(monthStr);
-    if (num != null && num >= 1 && num <= 12) return num;
+  DateTime? _parseDateFromText(String text) {
+    final iso = RegExp(r'\b(20\d{2})-(\d{2})-(\d{2})\b').firstMatch(text);
+    if (iso != null) {
+      return _validDate(
+        int.parse(iso.group(1)!),
+        int.parse(iso.group(2)!),
+        int.parse(iso.group(3)!),
+      );
+    }
 
-    final lower = monthStr.toLowerCase();
+    final dayFirst = RegExp(
+      r'\b(\d{1,2})[-/.]([A-Za-z]{3,9}|\d{1,2})[-/.](20\d{2}|\d{2})\b',
+    ).firstMatch(text);
+    if (dayFirst != null) {
+      final month = _parseMonth(dayFirst.group(2)!);
+      final yearValue = int.parse(dayFirst.group(3)!);
+      final year = yearValue < 100 ? 2000 + yearValue : yearValue;
+      return _validDate(year, month, int.parse(dayFirst.group(1)!));
+    }
+
+    final monthFirst = RegExp(r'\b([A-Za-z]{3,9})\s+(\d{1,2}),?\s+(20\d{2})\b')
+        .firstMatch(text);
+    if (monthFirst != null) {
+      return _validDate(
+        int.parse(monthFirst.group(3)!),
+        _parseMonth(monthFirst.group(1)!),
+        int.parse(monthFirst.group(2)!),
+      );
+    }
+    return null;
+  }
+
+  DateTime? _validDate(int year, int month, int day) {
+    if (month < 1 || month > 12 || day < 1 || day > 31) return null;
+    final date = DateTime.utc(year, month, day);
+    if (date.year != year || date.month != month || date.day != day) {
+      return null;
+    }
+    return date;
+  }
+
+  int _parseMonth(String monthStr) {
+    final number = int.tryParse(monthStr);
+    if (number != null) return number;
     const months = [
       'jan',
       'feb',
@@ -258,18 +349,47 @@ class ReportParser {
       'nov',
       'dec',
     ];
-    for (int i = 0; i < months.length; i++) {
-      if (lower.startsWith(months[i])) {
-        return i + 1;
-      }
+    final monthIndex = months.indexWhere(
+      (month) => monthStr.toLowerCase().startsWith(month),
+    );
+    return monthIndex + 1;
+  }
+
+  ({String? stage, int? trimester, int? pregnancyWeek})
+  _extractPregnancyMetadata(List<String> lines) {
+    final text = lines.join(' ').toLowerCase();
+    final trimesterMatch = RegExp(
+      r'\b(first|1st|second|2nd|third|3rd)\s+trimester\b|\btrimester\s*(1|2|3|i{1,3})\b',
+    ).firstMatch(text);
+    int? trimester;
+    if (trimesterMatch != null) {
+      final ordinal = trimesterMatch.group(1)?.toLowerCase();
+      final numeric = trimesterMatch.group(2)?.toLowerCase();
+      trimester = switch (ordinal ?? numeric) {
+        'first' || '1st' || '1' || 'i' => 1,
+        'second' || '2nd' || '2' || 'ii' => 2,
+        'third' || '3rd' || '3' || 'iii' => 3,
+        _ => null,
+      };
     }
-    return 11;
+    final weekMatch = RegExp(r'\b(\d{1,2})\s*(?:weeks?|wks?)\b')
+        .firstMatch(text);
+    final parsedWeek = int.tryParse(weekMatch?.group(1) ?? '');
+    final pregnancyWeek =
+        parsedWeek != null && parsedWeek >= 1 && parsedWeek <= 42
+        ? parsedWeek
+        : null;
+    final stage = trimester != null || pregnancyWeek != null
+        ? 'pregnancy'
+        : null;
+    return (stage: stage, trimester: trimester, pregnancyWeek: pregnancyWeek);
   }
 
   /// Parses a single candidate row line into an ExtractedField.
   ExtractedField? _parseCandidateRow(
     String rowText, {
-    required DateTime reportDate,
+    required DateTime? reportDate,
+    required ({String? stage, int? trimester, int? pregnancyWeek}) metadata,
     required Rect? rowBbox,
     required double averageOcrConfidence,
     required int idIndex,
@@ -298,56 +418,11 @@ class ReportParser {
       remaining = remaining.replaceRange(ineqMatch.start, ineqMatch.end, ' ');
     }
 
-    // 2. Extract standard units
-    String? extractedUnit;
-    const knownUnits = [
-      'g/dL',
-      'g/dl',
-      'gm/dl',
-      'mg/dL',
-      'mg/dl',
-      'mIU/L',
-      'miu/l',
-      'uIU/mL',
-      'uiu/ml',
-      'µIU/mL',
-      'ng/mL',
-      'ng/ml',
-      'pg/mL',
-      'mmol/L',
-      'mmol/l',
-      'µmol/L',
-      'x10^3/uL',
-      '10^3/uL',
-      '10^3/µL',
-      'cells/mcL',
-      'lakh/cumm',
-      '/cumm',
-      'mm/hr',
-      'mmHg',
-      'mm hg',
-      'U/L',
-      'IU/L',
-      'pmol/L',
-      'nmol/L',
-      'ng/dL',
-      'k/uL',
-      '%',
-      'kg',
-      'lbs',
-    ];
-
-    for (final u in knownUnits) {
-      final unitRegex = RegExp(
-        r'\b' + RegExp.escape(u) + r'\b',
-        caseSensitive: false,
-      );
-      final uMatch = unitRegex.firstMatch(remaining);
-      if (uMatch != null) {
-        extractedUnit = u;
-        remaining = remaining.replaceRange(uMatch.start, uMatch.end, ' ');
-        break;
-      }
+    // Remove units before selecting numeric values so multipliers are not read as results.
+    final unitMatch = _extractUnitMatch(remaining);
+    final extractedUnit = unitMatch?.canonical;
+    if (unitMatch != null) {
+      remaining = remaining.replaceRange(unitMatch.start, unitMatch.end, ' ');
     }
 
     // 3. Extract observed numeric value
@@ -382,14 +457,23 @@ class ReportParser {
     // 5. Match with LabNormaliser
     final match = normaliser.matchTest(testNameRaw);
 
-    // If similarity is extremely poor and no value was found, reject noise
-    if (match.score < 0.35 && extractedValue == null) {
+    if (extractedValue == null) {
+      return null;
+    }
+
+    // Drop uncatalogued rows when restricted to the active mode dictionary.
+    if (restrictToDictionary && match.definition == null) {
+      return null;
+    }
+
+    // Unknown numeric rows need an explicit measurement unit to exclude metadata.
+    if (match.definition == null && extractedUnit == null) {
       return null;
     }
 
     // Use standardized values from dictionary if available
     final canonicalName = match.canonicalName;
-    final unit = extractedUnit ?? match.definition?.standardUnits.first;
+    final unit = extractedUnit;
     final finalPrintedRange = printedRange ?? match.definition?.typicalRange;
 
     // 6. Calculate transparent confidence score
@@ -408,11 +492,57 @@ class ReportParser {
       value: extractedValue,
       unit: unit,
       date: reportDate,
+      stage: metadata.stage,
+      trimester: metadata.trimester,
+      pregnancyWeek: metadata.pregnancyWeek,
       printedRange: finalPrintedRange,
       confidence: confResult.score,
-      status: confResult.status,
+      status: reportDate == null
+          ? ExtractionStatus.needsReview
+          : confResult.status,
       bbox: rowBbox,
     );
+  }
+
+  ({String canonical, int start, int end})? _extractUnitMatch(String text) {
+    final cbcUnit = RegExp(
+      r'(?<![\d.])(?:×|x|\uFFFD)?\s*10\s*(?:\^\s*3|³|3|\uFFFD)?\s*/\s*(?:µ|μ|u|mc|\uFFFD)?l?\b',
+      caseSensitive: false,
+    ).firstMatch(text);
+    if (cbcUnit != null) {
+      return (canonical: '×10³/µL', start: cbcUnit.start, end: cbcUnit.end);
+    }
+
+    final units = <(String, String)>[
+      (r'\bmillion\s*(?:/|per)\s*mL\b', 'million/mL'),
+      (r'\b(?:gm|g)\s*/\s*dl\b', 'g/dL'),
+      (r'\bmg\s*/\s*dl\b', 'mg/dL'),
+      (r'\bmIU\s*/\s*mL\b', 'mIU/mL'),
+      (r'\bmIU\s*/\s*L\b', 'mIU/L'),
+      (r'\b(?:u|µ|μ)IU\s*/\s*mL\b', 'uIU/mL'),
+      (r'\bng\s*/\s*dl\b', 'ng/dL'),
+      (r'\bng\s*/\s*mL\b', 'ng/mL'),
+      (r'\bpg\s*/\s*mL\b', 'pg/mL'),
+      (r'\bmmol\s*/\s*L\b', 'mmol/L'),
+      (r'\bµmol\s*/\s*L\b', 'µmol/L'),
+      (r'\b(?:cells\s*/\s*mcL|lakh\s*/\s*cumm|k\s*/\s*uL)\b', 'cells/mcL'),
+      (r'\bmm\s*/\s*hr\b', 'mm/hr'),
+      (r'\bmm\s*hg\b', 'mmHg'),
+      (r'\b(?:u|iu)\s*/\s*l\b', 'U/L'),
+      (r'\bpmol\s*/\s*L\b', 'pmol/L'),
+      (r'\bnmol\s*/\s*L\b', 'nmol/L'),
+      (r'\bmL\b', 'mL'),
+      (r'\bkg\b', 'kg'),
+      (r'\blbs\b', 'lbs'),
+      (r'%', '%'),
+    ];
+    for (final (pattern, canonical) in units) {
+      final match = RegExp(pattern, caseSensitive: false).firstMatch(text);
+      if (match != null) {
+        return (canonical: canonical, start: match.start, end: match.end);
+      }
+    }
+    return null;
   }
 }
 

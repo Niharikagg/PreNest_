@@ -6,6 +6,7 @@ class _TimelineHeroCard extends ConsumerStatefulWidget {
     required this.activeName,
     required this.otherName,
     required this.mode,
+    required this.cycle,
     required this.modeState,
     required this.entry,
     required this.postpartum,
@@ -21,6 +22,7 @@ class _TimelineHeroCard extends ConsumerStatefulWidget {
   final String activeName;
   final String otherName;
   final PreNestMode mode;
+  final CycleTrackerState cycle;
   final ModeSelectionState modeState;
   final EntryState entry;
   final PostpartumState postpartum;
@@ -44,6 +46,7 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
     final activeName = widget.activeName;
     final otherName = widget.otherName;
     final mode = widget.mode;
+    final cycle = widget.cycle;
     final modeState = widget.modeState;
     final entry = widget.entry;
     final postpartum = widget.postpartum;
@@ -56,21 +59,21 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
     final paired = entry.isPaired;
 
     return Card(
-      elevation: 3,
+      elevation: 0,
       clipBehavior: Clip.antiAlias,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: BorderSide(color: accent.withValues(alpha: 0.3), width: 1.2),
+        borderRadius: BorderRadius.circular(22),
+        side: const BorderSide(color: AppTheme.borderLight),
       ),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
-              accent.withValues(alpha: 0.18),
-              accent.withValues(alpha: 0.04),
+              accent.withValues(alpha: 0.14),
+              const Color(0xFFFFF1F4),
               Colors.white,
             ],
           ),
@@ -110,18 +113,23 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                     ],
                   ),
                 ),
-                IconButton(
-                  tooltip: 'Switch partner',
-                  visualDensity: VisualDensity.compact,
-                  onPressed: () =>
-                      ref.read(coupleProvider.notifier).togglePartner(),
-                  icon: const Icon(Icons.switch_account_outlined),
-                ),
+                if (mode != PreNestMode.periodTracker)
+                  IconButton(
+                    tooltip: 'Switch partner',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: () =>
+                        ref.read(coupleProvider.notifier).togglePartner(),
+                    icon: const Icon(Icons.switch_account_outlined),
+                  ),
               ],
             ),
             const SizedBox(height: 6),
             Text(
-              TimelineScreen._getGestationalMilestoneTitle(mode, postpartum),
+              TimelineScreen._getGestationalMilestoneTitle(
+                mode,
+                cycle,
+                postpartum,
+              ),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               style: TextStyle(
@@ -134,6 +142,7 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
               TimelineScreen._getGestationalMilestoneSubtitle(
                 mode,
                 modeState,
+                cycle,
                 postpartum,
               ),
               maxLines: 1,
@@ -144,112 +153,126 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
               ),
             ),
             const SizedBox(height: 6),
-            TimelineScreen._getGestationalBadge(mode, accent, postpartum),
-            Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.9),
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: accent.withValues(alpha: 0.2)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Icon(
-                    Icons.lightbulb_outline_rounded,
-                    size: 16,
-                    color: accent,
-                  ),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      TimelineScreen._getPartnerSupportCue(mode),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(fontSize: 11.5, height: 1.3),
-                    ),
-                  ),
-                ],
-              ),
+            TimelineScreen._getGestationalBadge(
+              mode,
+              accent,
+              cycle: cycle,
+              postpartumState: postpartum,
             ),
-            const SizedBox(height: 8),
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-              decoration: BoxDecoration(
-                color: paired ? const Color(0xFFF0FDF4) : Colors.grey.shade50,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: paired
-                      ? const Color(0xFFBBF7D0)
-                      : Colors.grey.shade300,
+            if (mode == PreNestMode.periodTracker) ...[
+              const SizedBox(height: 10),
+              _CyclePhaseAdviceCard(cycle: cycle, accent: accent),
+            ] else ...[
+              Container(
+                margin: const EdgeInsets.only(top: 8),
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.9),
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: accent.withValues(alpha: 0.2)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Icon(
+                      Icons.lightbulb_outline_rounded,
+                      size: 16,
+                      color: accent,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        TimelineScreen._getPartnerSupportCue(mode),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                        style: const TextStyle(fontSize: 11.5, height: 1.3),
+                      ),
+                    ),
+                  ],
                 ),
               ),
-              child: Row(
-                children: [
-                  Icon(
-                    paired ? Icons.favorite_rounded : Icons.person_outline,
-                    size: 15,
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 10,
+                  vertical: 7,
+                ),
+                decoration: BoxDecoration(
+                  color: paired ? const Color(0xFFF0FDF4) : Colors.grey.shade50,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(
                     color: paired
-                        ? const Color(0xFF16A34A)
-                        : Colors.grey.shade600,
+                        ? const Color(0xFFBBF7D0)
+                        : Colors.grey.shade300,
                   ),
-                  const SizedBox(width: 7),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      paired ? Icons.favorite_rounded : Icons.person_outline,
+                      size: 15,
+                      color: paired
+                          ? const Color(0xFF16A34A)
+                          : Colors.grey.shade600,
+                    ),
+                    const SizedBox(width: 7),
+                    Expanded(
+                      child: Text(
+                        paired ? 'Paired with $otherName • Sync Active' : 'Individual Mode • Tap to connect partner anytime',
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                        style: TextStyle(
+                          fontSize: 11,
+                          color: paired
+                              ? const Color(0xFF15803D)
+                              : Colors.grey.shade700,
+                        ),
+                      ),
+                    ),
+                    if (!paired)
+                      TextButton(
+                        onPressed: () => context.push('/onboarding'),
+                        child: const Text('Pair'),
+                      ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 8),
+              Row(
+                children: [
                   Expanded(
                     child: Text(
-                      paired
-                          ? 'Paired with $otherName • Sync Active'
-                          : 'Individual Mode • Tap to connect partner anytime',
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                        fontSize: 11,
-                        color: paired
-                            ? const Color(0xFF15803D)
-                            : Colors.grey.shade700,
+                      AppStrings.t('Stage Checklist Progress', language),
+                      style: const TextStyle(
+                        fontSize: 12,
+                        fontWeight: FontWeight.w600,
                       ),
                     ),
                   ),
-                  if (!paired)
-                    TextButton(
-                      onPressed: () => context.push('/onboarding'),
-                      child: const Text('Pair'),
+                  Text(
+                    '$doneCount / $totalCount',
+                    style: TextStyle(
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.bold,
+                      color: accent,
                     ),
+                  ),
                 ],
               ),
-            ),
-            const SizedBox(height: 8),
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    AppStrings.t('Stage Checklist Progress', language),
-                    style: const TextStyle(
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
+              const SizedBox(height: 5),
+              ClipRRect(
+                borderRadius: BorderRadius.circular(6),
+                child: LinearProgressIndicator(
+                  value: progress,
+                  minHeight: 6,
+                  backgroundColor: theme.colorScheme.outlineVariant,
+                  valueColor: AlwaysStoppedAnimation<Color>(accent),
                 ),
-                Text(
-                  '$doneCount / $totalCount',
-                  style: TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.bold,
-                    color: accent,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 5),
-            ClipRRect(
-              borderRadius: BorderRadius.circular(6),
-              child: LinearProgressIndicator(
-                value: progress,
-                minHeight: 6,
-                backgroundColor: theme.colorScheme.outlineVariant,
-                valueColor: AlwaysStoppedAnimation<Color>(accent),
               ),
-            ),
+            ],
             InkWell(
               onTap: () => setState(() => _heroExpanded = !_heroExpanded),
               child: Row(
@@ -279,7 +302,7 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                   ? Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        if (paired)
+                        if (paired && mode != PreNestMode.periodTracker)
                           Text(
                             'Partner code: ${entry.partnerCode ?? "PN2026"}',
                             style: const TextStyle(
@@ -326,6 +349,71 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
             ),
           ],
         ),
+      ),
+    );
+  }
+}
+
+class _CyclePhaseAdviceCard extends StatelessWidget {
+  const _CyclePhaseAdviceCard({required this.cycle, required this.accent});
+
+  final CycleTrackerState cycle;
+  final Color accent;
+
+  @override
+  Widget build(BuildContext context) {
+    final (phase, advice) = switch (cycle.currentCyclePhase) {
+      'Menstrual phase' => (
+        'Menstrual',
+        'Rest if you’re tired, use heat for cramps, and eat iron-rich foods.',
+      ),
+      'Follicular phase' => (
+        'Follicular',
+        'If your energy picks up, use it for focused work or more challenging workouts.',
+      ),
+      'Around ovulation' => (
+        'Ovulation',
+        'Keep up your usual routine and stay hydrated. If avoiding pregnancy, use contraception throughout the cycle.',
+      ),
+      _ => (
+        'Luteal',
+        'If you feel more tired or irritable, allow extra sleep and try regular meals and gentle movement.',
+      ),
+    };
+
+    return Container(
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: Colors.white.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: accent.withValues(alpha: 0.2)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.tips_and_updates_outlined, size: 18, color: accent),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '$phase phase • Cycle day ${cycle.currentCycleDay}',
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  advice,
+                  style: const TextStyle(fontSize: 12, height: 1.35),
+                ),
+              ],
+            ),
+          ),
+        ],
       ),
     );
   }

@@ -26,6 +26,31 @@ class TtsService {
     }
   }
 
+  Future<void> speakAndWait(
+    String text,
+    AppLanguage lang, {
+    double speechRate = 0.42,
+  }) async {
+    try {
+      await _flutterTts.stop();
+      await _flutterTts.setLanguage(lang.ttsLocale);
+      await _flutterTts.setSpeechRate(speechRate);
+      await _flutterTts.setVolume(0.78);
+      await _flutterTts.awaitSpeakCompletion(true);
+      await _flutterTts.speak(text);
+    } catch (e) {
+      debugPrint('TtsService speak warning/error: $e');
+    } finally {
+      try {
+        await _flutterTts.awaitSpeakCompletion(false);
+        await _flutterTts.setSpeechRate(0.48);
+        await _flutterTts.setVolume(1);
+      } catch (e) {
+        debugPrint('TtsService reset warning/error: $e');
+      }
+    }
+  }
+
   /// Stops any currently playing speech audio safely.
   Future<void> stop() async {
     try {

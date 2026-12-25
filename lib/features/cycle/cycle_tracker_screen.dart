@@ -48,19 +48,65 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
     return '${months[dt.month - 1]} ${dt.day}, ${dt.year}';
   }
 
-  Future<void> _pickLastPeriodDate(
+  Future<void> _pickLastPeriodDates(
     BuildContext context,
-    DateTime initialDate,
+    CycleTrackerState state,
   ) async {
-    final picked = await showDatePicker(
-      context: context,
-      initialDate: initialDate,
-      firstDate: DateTime.now().subtract(const Duration(days: 120)),
-      lastDate: DateTime.now(),
-      helpText: 'Select Last Period Start Date',
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    var earliestDate = today.subtract(const Duration(days: 120));
+    final periods = state.loggedPeriods;
+    if (periods.length > 1) {
+      final previousStart = periods[1].startDate;
+      final afterPreviousStart = DateTime(
+        previousStart.year,
+        previousStart.month,
+        previousStart.day,
+      ).add(const Duration(days: 1));
+      if (afterPreviousStart.isAfter(earliestDate)) {
+        earliestDate = afterPreviousStart;
+      }
+    }
+    final lastPeriodStart = DateTime(
+      state.lastPeriodStartDate.year,
+      state.lastPeriodStartDate.month,
+      state.lastPeriodStartDate.day,
     );
-    if (picked != null) {
-      ref.read(cycleTrackerProvider.notifier).setLastPeriodStartDate(picked);
+    final initialStart = lastPeriodStart.isBefore(earliestDate)
+        ? earliestDate
+        : lastPeriodStart.isAfter(today)
+        ? today
+        : lastPeriodStart;
+    final startDate = await showDatePicker(
+      context: context,
+      initialDate: initialStart,
+      firstDate: earliestDate,
+      lastDate: today,
+      helpText: 'Select the first day of full bleeding',
+    );
+    if (startDate == null || !context.mounted) return;
+
+    final currentEnd = state.lastPeriodEndDate;
+    final normalizedEnd = currentEnd == null
+        ? null
+        : DateTime(currentEnd.year, currentEnd.month, currentEnd.day);
+    final initialEnd =
+        normalizedEnd != null &&
+            !normalizedEnd.isBefore(startDate) &&
+            !normalizedEnd.isAfter(today)
+        ? normalizedEnd
+        : startDate;
+    final endDate = await showDatePicker(
+      context: context,
+      initialDate: initialEnd,
+      firstDate: startDate,
+      lastDate: today,
+      helpText: 'Select the last day of full bleeding',
+    );
+    if (endDate != null && mounted) {
+      ref
+          .read(cycleTrackerProvider.notifier)
+          .setLastPeriodDates(startDate: startDate, endDate: endDate);
     }
   }
 
@@ -112,7 +158,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE4E6),
+                        color: const Color(0xFFFFF0F4),
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
@@ -172,6 +218,11 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                         'Last Period Start',
                         _formatDate(state.lastPeriodStartDate),
                       ),
+                      if (state.lastPeriodEndDate != null)
+                        _buildSummaryRow(
+                          'Last Period End',
+                          _formatDate(state.lastPeriodEndDate!),
+                        ),
                       _buildSummaryRow(
                         'Current Cycle Day',
                         'Day ${state.currentCycleDay}',
@@ -233,7 +284,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE4E6),
+                              color: const Color(0xFFFFF0F4),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -316,7 +367,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFF0FDFA),
+                    color: const Color(0xFFFFF5F7),
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: const Color(0xFF99F6E4)),
                   ),
@@ -346,7 +397,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFCCFBF1),
+                              color: const Color(0xFFFFE9EF),
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -525,7 +576,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
       case 'Acne':
         return const Color(0xFFD97706);
       case 'Mood shifts':
-        return const Color(0xFF0F766E);
+        return const Color(0xFFE83E62);
       case 'Pelvic discomfort':
         return const Color(0xFFBE123C);
       case 'Hair thinning':
@@ -538,7 +589,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
   Color _getSymptomContainer(String symptom) {
     switch (symptom) {
       case 'Cramps':
-        return const Color(0xFFFFE4E6);
+        return const Color(0xFFFFF0F4);
       case 'Bloating':
         return const Color(0xFFE0F2FE);
       case 'Fatigue':
@@ -546,13 +597,13 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
       case 'Acne':
         return const Color(0xFFFEF3C7);
       case 'Mood shifts':
-        return const Color(0xFFCCFBF1);
+        return const Color(0xFFFFE9EF);
       case 'Pelvic discomfort':
         return const Color(0xFFFFF1F2);
       case 'Hair thinning':
         return const Color(0xFFECFDF5);
       default:
-        return const Color(0xFFFFE4E6);
+        return const Color(0xFFFFF0F4);
     }
   }
 
@@ -583,7 +634,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
             boxShadow: isSelected
                 ? [
                     BoxShadow(
-                      color: accent.withOpacity(0.12),
+                      color: accent.withValues(alpha: 0.12),
                       blurRadius: 6,
                       offset: const Offset(0, 2),
                     ),
@@ -626,7 +677,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDF2F4).withOpacity(0.5),
+        color: const Color(0xFFFDF2F4).withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
         border: Border.all(color: const Color(0xFFFECDD3)),
       ),
@@ -657,7 +708,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFE4E6),
+                  color: const Color(0xFFFFF0F4),
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -699,7 +750,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                       color: isToday
                           ? AppTheme.warmRose
                           : (isPast
-                                ? const Color(0xFFFFE4E6)
+                                ? const Color(0xFFFFF0F4)
                                 : const Color(0xFFF1F5F9)),
                       border: Border.all(
                         color: isToday
@@ -712,7 +763,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                       boxShadow: isToday
                           ? [
                               BoxShadow(
-                                color: AppTheme.warmRose.withOpacity(0.3),
+                                color: AppTheme.warmRose.withValues(alpha: 0.3),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -820,7 +871,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                   elevation: 0,
                   color: state.irregularCycleMode
                       ? const Color(0xFFFFF1F2)
-                      : const Color(0xFFF0FDFA),
+                      : const Color(0xFFFFF5F7),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                     side: BorderSide(
@@ -841,8 +892,8 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: state.irregularCycleMode
-                                    ? const Color(0xFFFFE4E6)
-                                    : const Color(0xFFCCFBF1),
+                                    ? const Color(0xFFFFF0F4)
+                                    : const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
@@ -889,7 +940,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             ),
                             Switch(
                               value: state.irregularCycleMode,
-                              activeColor: AppTheme.warmRose,
+                              activeThumbColor: AppTheme.warmRose,
                               onChanged: (val) {
                                 notifier.setIrregularCycleMode(val);
                               },
@@ -900,7 +951,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: Colors.white.withOpacity(0.85),
+                            color: Colors.white.withValues(alpha: 0.85),
                             borderRadius: BorderRadius.circular(12),
                           ),
                           child: Row(
@@ -951,7 +1002,9 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.warmRose.withOpacity(0.04),
+                                color: AppTheme.warmRose.withValues(
+                                  alpha: 0.04,
+                                ),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -967,7 +1020,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFE4E6),
+                                      color: const Color(0xFFFFF0F4),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Icon(
@@ -982,7 +1035,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFE4E6),
+                                      color: const Color(0xFFFFF0F4),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -1034,7 +1087,9 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: AppTheme.primaryTeal.withOpacity(0.04),
+                                color: AppTheme.primaryTeal.withValues(
+                                  alpha: 0.04,
+                                ),
                                 blurRadius: 6,
                                 offset: const Offset(0, 2),
                               ),
@@ -1050,7 +1105,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFCCFBF1),
+                                      color: const Color(0xFFFFE9EF),
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Icon(
@@ -1065,7 +1120,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFCCFBF1),
+                                      color: const Color(0xFFFFE9EF),
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -1141,13 +1196,11 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               ),
                               icon: const Icon(Icons.edit_calendar, size: 16),
                               label: const Text(
-                                'Log Period Start',
+                                'Log Period Dates',
                                 style: TextStyle(fontSize: 11.5),
                               ),
-                              onPressed: () => _pickLastPeriodDate(
-                                context,
-                                state.lastPeriodStartDate,
-                              ),
+                              onPressed: () =>
+                                  _pickLastPeriodDates(context, state),
                             ),
                           ],
                         ),
@@ -1268,7 +1321,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             return ChoiceChip(
                               label: Text(flow),
                               selected: isSelected,
-                              selectedColor: const Color(0xFFFFE4E6),
+                              selectedColor: const Color(0xFFFFF0F4),
                               backgroundColor: AppTheme.scaffoldBg,
                               labelStyle: TextStyle(
                                 fontSize: 12,
@@ -1448,7 +1501,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCCFBF1),
+                                color: const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(

@@ -150,7 +150,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                   // Header Overview Banner
                   Card(
                     elevation: 0,
-                    color: const Color(0xFFF0FDFA),
+                    color: const Color(0xFFFFF5F7),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: const BorderSide(color: Color(0xFF99F6E4)),
@@ -162,7 +162,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFCCFBF1),
+                              color: const Color(0xFFFFE9EF),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -198,7 +198,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                                   child: LinearProgressIndicator(
                                     value: progress,
                                     minHeight: 6,
-                                    backgroundColor: const Color(0xFFCCFBF1),
+                                    backgroundColor: const Color(0xFFFFE9EF),
                                     valueColor:
                                         const AlwaysStoppedAnimation<Color>(
                                           AppTheme.primaryTeal,
@@ -472,7 +472,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                           style: TextStyle(
                             fontSize: 12,
                             color: isChecked
-                                ? const Color(0xFF15803D).withOpacity(0.8)
+                                ? const Color(0xFF15803D).withValues(alpha: 0.8)
                                 : AppTheme.textMuted,
                           ),
                         ),

@@ -1,3 +1,4 @@
+import 'dart:convert';
 import 'dart:io';
 
 import 'package:flutter_test/flutter_test.dart';
@@ -19,41 +20,66 @@ void main() {
     }
   });
 
-  test(
-    'creates, lists, updates, deletes, and persists reminders locally',
-    () async {
-      final later = Reminder(
-        id: 'later',
-        title: 'Later reminder',
-        scheduledAt: DateTime(2026, 3),
-      );
-      await service.create(later);
-      await service.create(
-        Reminder(
-          id: 'earlier',
-          title: 'Earlier reminder',
-          scheduledAt: DateTime(2026, 1),
-        ),
-      );
+  test('keeps new reminders within the current session', () async {
+    final later = Reminder(
+      id: 'later',
+      title: 'Later reminder',
+      scheduledAt: DateTime(2026, 3),
+    );
+    await service.create(later);
+    await service.create(
+      Reminder(
+        id: 'earlier',
+        title: 'Earlier reminder',
+        scheduledAt: DateTime(2026, 1),
+      ),
+    );
 
-      final listed = await LocalReminderService(
+    final nextSession = LocalReminderService(
+      directoryProvider: () async => directory,
+    );
+    expect(await nextSession.list(), isEmpty);
+
+    final updated = Reminder(
+      id: 'later',
+      title: 'Updated reminder',
+      scheduledAt: later.scheduledAt,
+      note: 'Updated note',
+    );
+    await service.update(updated);
+    expect((await service.list()).last.title, 'Updated reminder');
+
+    await service.delete('earlier');
+    expect((await service.list()).map((item) => item.id), ['later']);
+  });
+
+  test('preserves reminders saved before session-only mode', () async {
+    final savedReminder = Reminder(
+      id: 'saved',
+      title: 'Saved reminder',
+      scheduledAt: DateTime(2026, 1),
+    );
+    final storage = File(
+      '${directory.path}${Platform.pathSeparator}prenest_reminders.json',
+    );
+    await storage.writeAsString(jsonEncode([savedReminder.toJson()]));
+
+    await service.create(
+      Reminder(
+        id: 'new',
+        title: 'New reminder',
+        scheduledAt: DateTime(2026, 2),
+      ),
+    );
+
+    expect((await service.list()).map((item) => item.id), ['saved', 'new']);
+    expect(
+      (await LocalReminderService(
         directoryProvider: () async => directory,
-      ).list();
-      expect(listed.map((item) => item.id), ['earlier', 'later']);
-
-      final updated = Reminder(
-        id: 'later',
-        title: 'Updated reminder',
-        scheduledAt: later.scheduledAt,
-        note: 'Updated note',
-      );
-      await service.update(updated);
-      expect((await service.list()).last.title, 'Updated reminder');
-
-      await service.delete('earlier');
-      expect((await service.list()).map((item) => item.id), ['later']);
-    },
-  );
+      ).list()).map((item) => item.id),
+      ['saved'],
+    );
+  });
 
   test('rejects duplicate IDs and updates of missing reminders', () async {
     final reminder = Reminder(

@@ -49,6 +49,7 @@ class LabDictionary {
         'hb',
         'hemoglobin',
         'haemoglobin',
+        'haemoglobin estimation',
         'hgb',
         'blood hemoglobin',
         'hemoglobin (hb)',
@@ -176,6 +177,7 @@ class LabDictionary {
         'total platelets',
       ],
       standardUnits: [
+        '×10³/µL',
         '10^3/uL',
         'x10^3/uL',
         '10^3/µL',
@@ -241,10 +243,19 @@ class LabDictionary {
         'wbc count',
         'white blood cells',
         'tlc',
+        'total wbc count',
         'total leukocyte count',
         'total white blood count',
       ],
-      standardUnits: ['10^3/uL', '/cumm', 'cells/mcL', 'x10^9/L'],
+      standardUnits: [
+        '×10³/µL',
+        '10^3/uL',
+        'x10^3/uL',
+        '10^3/µL',
+        '/cumm',
+        'cells/mcL',
+        'x10^9/L',
+      ],
       typicalRange: '4.0 - 11.0',
       plausibleMin: 1.0,
       plausibleMax: 50.0,
@@ -387,15 +398,48 @@ class LabDictionary {
       plausibleMax: 500.0,
     ),
 
-    // 24. Semen Analysis Motility
+    // Semen analysis parameters
+    LabTestDefinition(
+      canonicalName: 'Semen Volume',
+      aliases: ['semen volume', 'volume of semen', 'ejaculate volume'],
+      standardUnits: ['mL'],
+      typicalRange: '',
+      plausibleMin: 0.0,
+      plausibleMax: 20.0,
+    ),
+    LabTestDefinition(
+      canonicalName: 'Sperm Concentration',
+      aliases: [
+        'sperm concentration',
+        'sperm count concentration',
+        'spermatozoa concentration',
+      ],
+      standardUnits: ['million/mL'],
+      typicalRange: '',
+      plausibleMin: 0.0,
+      plausibleMax: 1000.0,
+    ),
+    LabTestDefinition(
+      canonicalName: 'Progressive Motility',
+      aliases: ['progressive motility', 'progressive sperm motility'],
+      standardUnits: ['%'],
+      typicalRange: '',
+      plausibleMin: 0.0,
+      plausibleMax: 100.0,
+    ),
+    LabTestDefinition(
+      canonicalName: 'Total Motility',
+      aliases: ['total motility', 'total sperm motility'],
+      standardUnits: ['%'],
+      typicalRange: '',
+      plausibleMin: 0.0,
+      plausibleMax: 100.0,
+    ),
+
+    // Legacy aggregate marker; ambiguous "motility" alone is not mapped here.
     LabTestDefinition(
       canonicalName: 'Semen Analysis Motility',
-      aliases: [
-        'semen analysis motility',
-        'semen motility',
-        'sperm motility',
-        'motility',
-      ],
+      aliases: ['semen analysis motility', 'semen motility'],
       standardUnits: ['%'],
       typicalRange: '40 - 100',
       plausibleMin: 0.0,
@@ -412,11 +456,109 @@ class LabDictionary {
         's. testosterone',
       ],
       standardUnits: ['ng/dL', 'ng/dl', 'nmol/L'],
-      typicalRange: '300 - 1000',
-      plausibleMin: 10.0,
+      typicalRange: '8 - 48',
+      plausibleMin: 1.0,
       plausibleMax: 2000.0,
     ),
+
+    // 26. Fasting Insulin
+    LabTestDefinition(
+      canonicalName: 'Fasting Insulin',
+      aliases: [
+        'fasting insulin',
+        'f-insulin',
+        'insulin fasting',
+        'serum insulin fasting',
+        's. insulin fasting',
+        'insulin (fasting)',
+        'insulin',
+      ],
+      standardUnits: [
+        'µIU/mL',
+        'uIU/mL',
+        'uiu/ml',
+        'mIU/L',
+        'miu/l',
+        'mU/L',
+        'pmol/L',
+      ],
+      typicalRange: '2.6 - 24.9',
+      plausibleMin: 0.5,
+      plausibleMax: 200.0,
+    ),
+
+    // 27. LH (Luteinizing Hormone)
+    LabTestDefinition(
+      canonicalName: 'LH',
+      aliases: [
+        'lh',
+        'luteinizing hormone',
+        'luteinising hormone',
+        's. lh',
+        'serum lh',
+        'lh (luteinizing hormone)',
+        'lh (luteinising hormone)',
+      ],
+      standardUnits: ['mIU/mL', 'miu/ml', 'IU/L', 'iu/l', 'U/L', 'u/l'],
+      typicalRange: '2.0 - 12.0',
+      plausibleMin: 0.1,
+      plausibleMax: 150.0,
+    ),
+
+    // 28. FSH (Follicle-Stimulating Hormone)
+    LabTestDefinition(
+      canonicalName: 'FSH',
+      aliases: [
+        'fsh',
+        'follicle stimulating hormone',
+        'follicle-stimulating hormone',
+        's. fsh',
+        'serum fsh',
+        'fsh (follicle stimulating hormone)',
+        'fsh (follicle-stimulating hormone)',
+      ],
+      standardUnits: ['mIU/mL', 'miu/ml', 'IU/L', 'iu/l', 'U/L', 'u/l'],
+      typicalRange: '3.5 - 12.5',
+      plausibleMin: 0.1,
+      plausibleMax: 150.0,
+    ),
+
+    // 29. Prolactin
+    LabTestDefinition(
+      canonicalName: 'Prolactin',
+      aliases: [
+        'prolactin',
+        'prl',
+        'serum prolactin',
+        's. prolactin',
+        'serum prl',
+        'prolactin (prl)',
+      ],
+      standardUnits: ['ng/mL', 'ng/ml', 'mIU/L', 'miu/l', 'µg/L', 'ug/l'],
+      typicalRange: '4.8 - 23.3',
+      plausibleMin: 0.1,
+      plausibleMax: 300.0,
+    ),
   ];
+
+  /// The 10 lab tests allowed in `PreNestMode.periodTracker` mode.
+  static const Set<String> periodTrackerCanonicalNames = {
+    'Hemoglobin',
+    'Fasting Blood Sugar',
+    'HbA1c',
+    'Fasting Insulin',
+    'TSH',
+    'LH',
+    'FSH',
+    'Prolactin',
+    'AMH',
+    'Serum Testosterone',
+  };
+
+  /// Dictionary definitions restricted to [periodTrackerCanonicalNames].
+  static List<LabTestDefinition> get periodTrackerDefinitions => definitions
+      .where((def) => periodTrackerCanonicalNames.contains(def.canonicalName))
+      .toList(growable: false);
 }
 
 /// Normalisation match result for a test name.
@@ -452,6 +594,9 @@ class LabNormaliser {
   final List<LabTestDefinition> dictionary;
 
   const LabNormaliser({this.dictionary = LabDictionary.definitions});
+
+  factory LabNormaliser.forPeriodMode() =>
+      LabNormaliser(dictionary: LabDictionary.periodTrackerDefinitions);
 
   /// Normalize string by lowercasing and stripping special punctuation.
   static String cleanString(String input) {
@@ -518,6 +663,18 @@ class LabNormaliser {
   /// Match a raw OCR test name to canonical lab dictionary.
   NormalisationMatch matchTest(String rawTestName) {
     if (rawTestName.trim().isEmpty) {
+      return const NormalisationMatch(
+        definition: null,
+        canonicalName: null,
+        score: 0.0,
+      );
+    }
+
+    final normalizedInput = cleanString(rawTestName);
+    if (normalizedInput.contains('motility') &&
+        !normalizedInput.contains('progressive') &&
+        !normalizedInput.contains('total') &&
+        !normalizedInput.contains('semen analysis')) {
       return const NormalisationMatch(
         definition: null,
         canonicalName: null,

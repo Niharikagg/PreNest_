@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/theme.dart';
 import '../profile/profile_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
@@ -54,7 +55,12 @@ class _MedicineRemindersScreenState
     final progress = totalCount > 0 ? (takenCount / totalCount) : 0.0;
 
     return Scaffold(
+      backgroundColor: const Color(0xFFFFF8FA),
       appBar: AppBar(
+        backgroundColor: const Color(0xFFFFF8FA),
+        elevation: 0,
+        foregroundColor: AppTheme.textDark,
+        surfaceTintColor: Colors.transparent,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -162,13 +168,17 @@ class _MedicineRemindersScreenState
                         children: [
                           Row(
                             children: [
-                              CircleAvatar(
-                                radius: 16,
-                                backgroundColor: const Color(0xFFCCFBF1),
+                              Container(
+                                width: 42,
+                                height: 42,
+                                decoration: BoxDecoration(
+                                  color: const Color(0xFFFFE9EF),
+                                  borderRadius: BorderRadius.circular(12),
+                                ),
                                 child: const Icon(
                                   Icons.medication_rounded,
-                                  size: 18,
-                                  color: Color(0xFF0F766E),
+                                  size: 20,
+                                  color: Color(0xFFE83E62),
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -210,7 +220,7 @@ class _MedicineRemindersScreenState
                                 color:
                                     takenCount == totalCount && totalCount > 0
                                     ? const Color(0xFF15803D)
-                                    : const Color(0xFF0F766E),
+                                    : const Color(0xFFE83E62),
                               ),
                             ),
                           ),
@@ -227,7 +237,7 @@ class _MedicineRemindersScreenState
                           valueColor: AlwaysStoppedAnimation<Color>(
                             progress == 1.0
                                 ? const Color(0xFF059669)
-                                : const Color(0xFF0F766E),
+                                : const Color(0xFFE83E62),
                           ),
                         ),
                       ),
@@ -466,7 +476,7 @@ class _MedicineRemindersScreenState
                           const Icon(
                             Icons.access_time_rounded,
                             size: 14,
-                            color: Color(0xFF0F766E),
+                            color: Color(0xFFE83E62),
                           ),
                           const SizedBox(width: 4),
                           Text(
@@ -474,7 +484,7 @@ class _MedicineRemindersScreenState
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFF0F766E),
+                              color: Color(0xFFE83E62),
                             ),
                           ),
                         ],
@@ -681,7 +691,7 @@ class _MedicineRemindersScreenState
                     ),
                     const SizedBox(height: 14),
                     DropdownButtonFormField<PregnancyStage?>(
-                      value: selectedStage,
+                      initialValue: selectedStage,
                       decoration: const InputDecoration(
                         labelText: 'Applicable Stage',
                       ),
@@ -729,7 +739,7 @@ class _MedicineRemindersScreenState
                         ),
                       ),
                       value: isShared,
-                      activeColor: const Color(0xFF0F766E),
+                      activeThumbColor: const Color(0xFFE83E62),
                       onChanged: (val) {
                         setModalState(() {
                           isShared = val;

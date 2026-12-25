@@ -1,0 +1,145 @@
+import 'package:flutter/material.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:prenest/app/router.dart';
+import 'package:prenest/core/contracts/database_service.dart';
+import 'package:prenest/core/di.dart';
+import 'package:prenest/core/models/medical_report.dart';
+import 'package:prenest/core/models/verified_result.dart';
+import 'package:prenest/features/guides/guides_screen.dart';
+import 'package:prenest/features/records/records_screen.dart';
+import 'package:prenest/features/records/reports_screen.dart';
+import 'package:prenest/features/reports/capture/scan_screen.dart';
+import 'package:prenest/features/timeline/timeline_screen.dart';
+import 'package:prenest/features/trends/trends_screen.dart';
+
+void main() {
+  testWidgets('Five-tab shell preserves legacy routes', (tester) async {
+    tester.view.physicalSize = const Size(360, 640);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    appRouter.go('/vault-home');
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseServiceProvider.overrideWithValue(_EmptyDatabaseService()),
+        ],
+        child: MaterialApp.router(routerConfig: appRouter),
+      ),
+    );
+    await tester.pumpAndSettle();
+    expect(find.byType(NavigationBar), findsOneWidget);
+    expect(find.text('Vault'), findsWidgets);
+    expect(find.text('Scan'), findsOneWidget);
+    expect(find.text('Reports'), findsOneWidget);
+    expect(find.text('Trend Analysis'), findsOneWidget);
+    expect(
+      tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+      4,
+    );
+    expect(appRouter.namedLocation('today'), '/today');
+    expect(appRouter.namedLocation('care'), '/care');
+    expect(appRouter.namedLocation('together'), '/together');
+    expect(appRouter.namedLocation('learn'), '/learn');
+    expect(appRouter.namedLocation('vaultHome'), '/vault-home');
+    expect(appRouter.namedLocation('scan'), '/scan');
+    expect(appRouter.namedLocation('reports'), '/reports');
+    expect(appRouter.namedLocation('records'), '/records');
+    expect(appRouter.namedLocation('verify'), '/verify');
+    expect(appRouter.namedLocation('trends'), '/trends');
+    expect(tester.takeException(), isNull);
+
+    const tabRoutes = ['/today', '/care', '/together', '/learn', '/vault-home'];
+    for (var index = 0; index < tabRoutes.length; index++) {
+      appRouter.go(tabRoutes[index]);
+      await tester.pumpAndSettle();
+      expect(
+        tester.widget<NavigationBar>(find.byType(NavigationBar)).selectedIndex,
+        index,
+      );
+      expect(find.byTooltip('AI Advisor'), findsOneWidget);
+      expect(
+        tester.takeException(),
+        isNull,
+        reason: 'Route ${tabRoutes[index]}',
+      );
+    }
+
+    appRouter.go('/learn');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Period & PCOS'));
+    await tester.pumpAndSettle();
+    expect(find.byType(GuidesScreen), findsOneWidget);
+    expect(find.text('Period & PCOS'), findsOneWidget);
+    expect(find.text('PCOS & Healthy Habits'), findsOneWidget);
+    expect(find.text('Pregnancy Danger Signs'), findsNothing);
+    expect(find.text('Articles & Guides Library'), findsNothing);
+    expect(find.byType(ChoiceChip), findsNothing);
+    expect(find.text('WHO • MoHFW • NHM • ACOG • ASRM'), findsNothing);
+
+    tester.view.physicalSize = const Size(800, 600);
+    appRouter.go('/today');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Journey'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TimelineScreen), findsOneWidget);
+    expect(find.text('Articles & Guides Library'), findsNothing);
+    expect(find.byTooltip('AI Advisor'), findsOneWidget);
+
+    appRouter.go('/vault-home');
+    await tester.pumpAndSettle();
+
+    await tester.tap(find.text('Scan'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ScanScreen), findsOneWidget);
+    expect(find.text('Scan with Camera'), findsOneWidget);
+    expect(find.text('Choose from Gallery'), findsOneWidget);
+    expect(find.text('Take a Photo'), findsNothing);
+    expect(find.text('Historical reports'), findsNothing);
+
+    appRouter.go('/vault-home');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Reports'));
+    await tester.pumpAndSettle();
+    expect(find.byType(ReportsScreen), findsOneWidget);
+
+    appRouter.go('/vault-home');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Trend Analysis'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TrendsScreen), findsOneWidget);
+
+    appRouter.go('/records');
+    await tester.pumpAndSettle();
+    expect(find.byType(RecordsScreen), findsOneWidget);
+    expect(find.byType(NavigationBar), findsOneWidget);
+  });
+}
+
+class _EmptyDatabaseService implements DatabaseService {
+  @override
+  Future<void> initialize() async {}
+
+  @override
+  Future<void> saveReport(MedicalReport report) async {}
+
+  @override
+  Future<void> seedReportsOnce(
+    String seedKey,
+    List<MedicalReport> reports,
+  ) async {}
+
+  @override
+  Future<List<MedicalReport>> getReportsByPerson(String personId) async => [];
+
+  @override
+  Future<List<MedicalReport>> getAllReports() async => [];
+
+  @override
+  Future<List<VerifiedResult>> getAllVerifiedResults() async => [];
+
+  @override
+  Future<void> close() async {}
+}

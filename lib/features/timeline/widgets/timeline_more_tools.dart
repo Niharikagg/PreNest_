@@ -12,13 +12,36 @@ class _TimelineMoreTools extends StatelessWidget {
       elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(20),
         side: const BorderSide(color: AppTheme.borderLight),
       ),
       child: ExpansionTile(
-        tilePadding: const EdgeInsets.symmetric(horizontal: 12),
-        childrenPadding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
-        title: Text(title, style: _timelineHeadingStyle(Theme.of(context))),
+        tilePadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
+        childrenPadding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
+        leading: Container(
+          width: 42,
+          height: 42,
+          decoration: BoxDecoration(
+            color: AppTheme.primaryTealLight,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: const Icon(
+            Icons.grid_view_rounded,
+            color: AppTheme.primaryTeal,
+          ),
+        ),
+        title: Text(
+          title,
+          style: const TextStyle(
+            fontSize: 14.5,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textDark,
+          ),
+        ),
+        subtitle: Text(
+          '${shortcuts.length} quick-access tools',
+          style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
+        ),
         children: [
           LayoutBuilder(
             builder: (context, constraints) {
@@ -35,16 +58,24 @@ class _TimelineMoreTools extends StatelessWidget {
                       child: Container(
                         padding: const EdgeInsets.all(10),
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          borderRadius: BorderRadius.circular(12),
+                          color: AppTheme.scaffoldBg,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(color: AppTheme.borderLight),
                         ),
                         child: Row(
                           children: [
-                            Icon(
-                              shortcut.icon,
-                              size: 18,
-                              color: shortcut.accentColor,
+                            Container(
+                              width: 32,
+                              height: 32,
+                              decoration: BoxDecoration(
+                                color: shortcut.containerColor,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Icon(
+                                shortcut.icon,
+                                size: 16,
+                                color: shortcut.accentColor,
+                              ),
                             ),
                             const SizedBox(width: 8),
                             Expanded(
@@ -88,3 +119,4 @@ class _TimelineMoreTools extends StatelessWidget {
     );
   }
 }
+

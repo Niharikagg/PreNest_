@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme.dart';
 import 'entry_state.dart';
 
 class EntryChoiceScreen extends ConsumerStatefulWidget {
@@ -13,8 +14,7 @@ class EntryChoiceScreen extends ConsumerStatefulWidget {
 
 class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
     with SingleTickerProviderStateMixin {
-  static const _backgroundColor = Color(0xFFB23C59);
-  static const _light = Color(0xFFF7D6DC);
+  static const _backgroundColor = AppTheme.scaffoldBg;
 
   late final AnimationController _swayController;
   late final Animation<double> _sway;
@@ -52,8 +52,9 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFF222222),
+      backgroundColor: const Color(0xFFFFF3F6),
       body: SafeArea(
+        bottom: false,
         child: LayoutBuilder(
           builder: (context, constraints) {
             final appWidth = constraints.maxWidth.clamp(0.0, 450.0);
@@ -77,13 +78,13 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                           animation: _sway,
                           child: IgnorePointer(
                             child: Opacity(
-                              opacity: 0.62,
+                              opacity: 0.45,
                               child: Image.asset(
                                 'lib/features/onboarding/'
                                 'Kağıt_Mürekkep_Baskı_Toner_Boya__boya__sıçrama__'
                                 'Yaprak__Metin_png-removebg-preview.png',
                                 fit: BoxFit.contain,
-                                color: const Color(0xFF6D1D32),
+                                color: const Color(0xFFFFD6E0),
                                 colorBlendMode: BlendMode.srcIn,
                                 excludeFromSemantics: true,
                               ),
@@ -98,18 +99,18 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                       ),
                       Positioned(
                         left: -18,
-                        bottom: -12,
+                        bottom: -32,
                         width: 155,
                         child: AnimatedBuilder(
                           animation: _sway,
                           child: IgnorePointer(
                             child: Opacity(
-                              opacity: 0.82,
+                              opacity: 0.55,
                               child: Image.asset(
                                 'lib/features/onboarding/'
                                 'Aesthetic_green_leaf_wallpaper-removebg-preview.png',
                                 fit: BoxFit.contain,
-                                color: const Color(0xFFE07A94),
+                                color: const Color(0xFFFF9EB5),
                                 colorBlendMode: BlendMode.srcIn,
                                 excludeFromSemantics: true,
                               ),
@@ -123,78 +124,83 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                         ),
                       ),
                       Positioned.fill(
-                        child: SingleChildScrollView(
-                          child: ConstrainedBox(
-                            constraints: BoxConstraints(
-                              minHeight: constraints.maxHeight,
-                            ),
-                            child: Padding(
-                              padding: EdgeInsets.fromLTRB(
-                                compact ? 25 : 31,
-                                20,
-                                compact ? 25 : 31,
-                                24,
+                        child: SafeArea(
+                          child: SingleChildScrollView(
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight,
                               ),
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  const Center(child: _PrenestLogo()),
-                                  const SizedBox(height: 2),
-                                  Text(
-                                    'Welcome to PreNest',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: _light,
-                                      fontSize: compact ? 25 : 28,
-                                      height: 1.2,
-                                      fontWeight: FontWeight.w700,
-                                      letterSpacing: -0.7,
+                              child: Padding(
+                                padding: EdgeInsets.fromLTRB(
+                                  compact ? 25 : 31,
+                                  20,
+                                  compact ? 25 : 31,
+                                  24,
+                                ),
+                                child: Column(
+                                  crossAxisAlignment:
+                                      CrossAxisAlignment.stretch,
+                                  children: [
+                                    const Center(child: _PrenestLogo()),
+                                    const SizedBox(height: 2),
+                                    Text(
+                                      'Welcome to PreNest',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: AppTheme.textDark,
+                                        fontSize: compact ? 25 : 28,
+                                        height: 1.2,
+                                        fontWeight: FontWeight.w700,
+                                        letterSpacing: -0.7,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: compact ? 14 : 17),
-                                  Text(
-                                    'Your warm, clinical companion for cycle health, '
-                                    'fertility, pregnancy milestones, and postpartum '
-                                    'recovery.',
-                                    textAlign: TextAlign.center,
-                                    style: TextStyle(
-                                      color: _light,
-                                      fontSize: compact ? 14 : 15.5,
-                                      height: 1.55,
+                                    SizedBox(height: compact ? 14 : 17),
+                                    Text(
+                                      'Your warm, clinical companion for cycle health, '
+                                      'fertility, pregnancy milestones, and postpartum '
+                                      'recovery.',
+                                      textAlign: TextAlign.center,
+                                      style: TextStyle(
+                                        color: AppTheme.textMuted,
+                                        fontSize: compact ? 14 : 15.5,
+                                        height: 1.55,
+                                      ),
                                     ),
-                                  ),
-                                  SizedBox(height: compact ? 24 : 29),
-                                  _ChoiceCard(
-                                    badge: 'Her Setup',
-                                    symbolAlignment: Alignment.centerRight,
-                                    symbolOffset: 3.5,
-                                    symbolColor: const Color(0xFFE07A94),
-                                    description:
-                                        'Set up your personal journey, select '
-                                        'your active health stage, and track '
-                                        'key dates.',
-                                    onTap: () {
-                                      ref
-                                          .read(entryProvider.notifier)
-                                          .selectForMyself();
-                                      context.go('/onboarding/mode');
-                                    },
-                                  ),
-                                  SizedBox(height: compact ? 18 : 22),
-                                  _ChoiceCard(
-                                    badge: 'His Setup',
-                                    symbolAlignment: Alignment.centerLeft,
-                                    symbolOffset: -3.5,
-                                    symbolColor: _light,
-                                    description:
-                                        'Connect to your partner’s profile '
-                                        'with their 6-character code and join '
-                                        'the shared care circle.',
-                                    onTap: () {
-                                      context.go('/onboarding/partner-intake');
-                                    },
-                                  ),
-                                ],
+                                    SizedBox(height: compact ? 24 : 29),
+                                    _ChoiceCard(
+                                      badge: 'Her Setup',
+                                      symbolAlignment: Alignment.centerRight,
+                                      symbolOffset: 3.5,
+                                      symbolColor: const Color(0xFFE07A94),
+                                      description:
+                                          'Set up your personal journey, select '
+                                          'your active health stage, and track '
+                                          'key dates.',
+                                      onTap: () {
+                                        ref
+                                            .read(entryProvider.notifier)
+                                            .selectForMyself();
+                                        context.go('/onboarding/mode');
+                                      },
+                                    ),
+                                    SizedBox(height: compact ? 18 : 22),
+                                    _ChoiceCard(
+                                      badge: 'His Setup',
+                                      symbolAlignment: Alignment.centerLeft,
+                                      symbolOffset: -3.5,
+                                      symbolColor: AppTheme.primaryTealDark,
+                                      description:
+                                          'Connect to your partner’s profile '
+                                          'with their 6-character code and join '
+                                          'the shared care circle.',
+                                      onTap: () {
+                                        context.go(
+                                          '/onboarding/partner-intake',
+                                        );
+                                      },
+                                    ),
+                                  ],
+                                ),
                               ),
                             ),
                           ),
@@ -248,10 +254,13 @@ class _ChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Material(
-      color: const Color(0xBFF7D6DC),
-      borderRadius: BorderRadius.circular(22),
+      color: AppTheme.cardBg,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(24),
+        side: const BorderSide(color: AppTheme.borderLight),
+      ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(22),
+        borderRadius: BorderRadius.circular(24),
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 136),
@@ -262,7 +271,7 @@ class _ChoiceCard extends StatelessWidget {
                 width: 55,
                 height: 55,
                 decoration: const BoxDecoration(
-                  color: Color(0xFF4B0F1E),
+                  color: AppTheme.primaryTealLight,
                   shape: BoxShape.circle,
                 ),
                 child: ClipOval(
@@ -300,15 +309,15 @@ class _ChoiceCard extends StatelessWidget {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE07A94),
+                        color: AppTheme.primaryTeal,
                         borderRadius: BorderRadius.circular(20),
                       ),
                       child: Text(
                         badge,
                         style: const TextStyle(
-                          color: Color(0xFF6D1D32),
+                          color: Colors.white,
                           fontSize: 12,
-                          fontStyle: FontStyle.italic,
+                          fontWeight: FontWeight.w600,
                           height: 1,
                         ),
                       ),
@@ -316,7 +325,7 @@ class _ChoiceCard extends StatelessWidget {
                     Text(
                       description,
                       style: const TextStyle(
-                        color: Color(0xFF6D1D32),
+                        color: AppTheme.textDark,
                         fontSize: 13.5,
                         height: 1.48,
                       ),
@@ -328,7 +337,7 @@ class _ChoiceCard extends StatelessWidget {
               const Icon(
                 Icons.arrow_forward_ios_rounded,
                 size: 18,
-                color: Color(0xFF6D1D32),
+                color: AppTheme.primaryTeal,
               ),
             ],
           ),

@@ -1,40 +1,38 @@
 import 'package:flutter/material.dart';
 
-/// PreNest App Theme & Design Tokens
-/// Focused on a warm, calming healthcare aesthetic with soft teal primary,
-/// warm rose accents, clean off-white background, and crisp rounded cards.
+/// Shared color, typography, and component tokens for the PreNest interface.
 class AppTheme {
   AppTheme._();
 
-  // Core Palette
-  static const Color primaryTeal = Color(0xFF0F766E); // Soft teal primary
-  static const Color primaryTealLight = Color(
-    0xFFCCFBF1,
-  ); // Soft teal container
-  static const Color primaryTealDark = Color(0xFF115E59);
+  // Flo-inspired soft, calm & cozy palette (whites, blush pinks, coral-reds)
+  static const Color primaryTeal = Color(0xFFFF5C7C); // Flo coral-pink primary
+  static const Color primaryTealLight = Color(0xFFFFE9EF); // Soft blush pill
+  static const Color primaryTealDark = Color(0xFFC43255); // Deep berry rose
 
-  static const Color warmRose = Color(0xFFE11D48); // Warm rose/coral secondary
-  static const Color warmRoseLight = Color(
-    0xFFFFE4E6,
-  ); // Muted rose accent container
-  static const Color warmRoseDark = Color(0xFFBE123C);
+  static const Color warmRose = Color(0xFFE56B84); // Soft cozy rose
+  static const Color warmRoseLight = Color(0xFFFFF1F4); // Petal blush
+  static const Color warmRoseDark = Color(0xFF8B3148); // Deep plum rose
 
-  static const Color scaffoldBg = Color(0xFFF8FAFC); // Clean off-white
-  static const Color cardBg = Color(0xFFFFFFFF); // Crisp white
-  static const Color borderLight = Color(
-    0xFFE2E8F0,
-  ); // Subtle 1px border (slate-200)
-  static const Color textDark = Color(0xFF0F172A); // Slate-900
-  static const Color textMuted = Color(0xFF64748B); // Slate-500
-  static const Color surfaceMuted = Color(0xFFF1F5F9); // Slate-100
+  static const Color scaffoldBg = Color(0xFFFFF8FA); // Warm blush-white canvas
+  static const Color cardBg = Color(0xFFFFFFFF); // Pure soft white cards
+  static const Color borderLight = Color(0xFFF5DCE3); // Whisper-soft blush border
+  static const Color textDark = Color(0xFF2E1F27); // Warm deep plum-charcoal
+  static const Color textMuted = Color(0xFF7D6670); // Soft mauve-grey
+  static const Color surfaceMuted = Color(0xFFFFF0F4); // Soft petal surface
+
+  // Semantic Flo aliases
+  static const Color floPink = primaryTeal;
+  static const Color floBlush = primaryTealLight;
+  static const Color floBerry = primaryTealDark;
+  static const Color floRed = Color(0xFFE83E62);
 
   // Status Colors
-  static const Color successGreen = Color(0xFF059669);
+  static const Color successGreen = Color(0xFF10B981);
   static const Color successGreenLight = Color(0xFFECFDF5);
-  static const Color warningAmber = Color(0xFFD97706);
-  static const Color warningAmberLight = Color(0xFFFFFBEB);
-  static const Color errorRed = Color(0xFFDC2626);
-  static const Color errorRedLight = Color(0xFFFEF2F2);
+  static const Color warningAmber = Color(0xFFE0822D);
+  static const Color warningAmberLight = Color(0xFFFFF7ED);
+  static const Color errorRed = Color(0xFFE11D48);
+  static const Color errorRedLight = Color(0xFFFFF1F2);
 
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme(
@@ -47,18 +45,18 @@ class AppTheme {
       onSecondary: Colors.white,
       secondaryContainer: warmRoseLight,
       onSecondaryContainer: warmRoseDark,
-      tertiary: const Color(0xFF0284C7),
+      tertiary: const Color(0xFFF28CA3),
       onTertiary: Colors.white,
-      tertiaryContainer: const Color(0xFFE0F2FE),
-      onTertiaryContainer: const Color(0xFF0369A1),
+      tertiaryContainer: const Color(0xFFFFEDF1),
+      onTertiaryContainer: const Color(0xFF9E334E),
       error: errorRed,
       onError: Colors.white,
       errorContainer: errorRedLight,
-      onErrorContainer: const Color(0xFF991B1B),
+      onErrorContainer: const Color(0xFF9F1239),
       surface: cardBg,
       onSurface: textDark,
       onSurfaceVariant: textMuted,
-      outline: const Color(0xFFCBD5E1),
+      outline: const Color(0xFFE8C6D0),
       outlineVariant: borderLight,
       surfaceContainerHighest: surfaceMuted,
       surfaceContainerLow: scaffoldBg,
@@ -68,8 +66,7 @@ class AppTheme {
       useMaterial3: true,
       colorScheme: colorScheme,
       scaffoldBackgroundColor: scaffoldBg,
-      fontFamily: null, // Default system font with optimal legibility
-      // Typography
+      fontFamily: null,
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
           fontSize: 24,
@@ -128,45 +125,42 @@ class AppTheme {
         ),
       ),
 
-      // AppBar Theme
       appBarTheme: const AppBarTheme(
         backgroundColor: scaffoldBg,
         foregroundColor: textDark,
         elevation: 0,
-        scrolledUnderElevation: 1,
+        scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
         centerTitle: false,
         titleTextStyle: TextStyle(
           color: textDark,
-          fontSize: 18,
-          fontWeight: FontWeight.bold,
-          letterSpacing: -0.2,
+          fontSize: 19,
+          fontWeight: FontWeight.w700,
+          letterSpacing: -0.3,
         ),
         iconTheme: IconThemeData(color: textDark, size: 22),
       ),
 
-      // Card Theme
       cardTheme: CardThemeData(
         color: cardBg,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: borderLight, width: 1),
         ),
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
       ),
 
-      // Navigation Bar
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardBg,
-        elevation: 2,
-        shadowColor: Colors.black.withOpacity(0.06),
+        elevation: 0,
+        shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
         indicatorColor: primaryTealLight,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: primaryTeal, size: 24);
+            return const IconThemeData(color: floRed, size: 24);
           }
           return const IconThemeData(color: textMuted, size: 24);
         }),
@@ -175,7 +169,7 @@ class AppTheme {
             return const TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w700,
-              color: primaryTeal,
+              color: floRed,
             );
           }
           return const TextStyle(
@@ -186,15 +180,14 @@ class AppTheme {
         }),
       ),
 
-      // Button Themes
       filledButtonTheme: FilledButtonThemeData(
         style: FilledButton.styleFrom(
           backgroundColor: primaryTeal,
           foregroundColor: Colors.white,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(28),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
           elevation: 0,
         ),
@@ -204,64 +197,87 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryTeal,
           foregroundColor: Colors.white,
-          elevation: 0.5,
+          elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(28),
           ),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
+        ),
+      ),
+
+      outlinedButtonTheme: OutlinedButtonThemeData(
+        style: OutlinedButton.styleFrom(
+          foregroundColor: primaryTealDark,
+          side: const BorderSide(color: Color(0xFFF2C6D2), width: 1.2),
+          shape: RoundedRectangleBorder(
+            borderRadius: BorderRadius.circular(28),
+          ),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
       ),
 
       floatingActionButtonTheme: FloatingActionButtonThemeData(
         backgroundColor: primaryTeal,
         foregroundColor: Colors.white,
-        elevation: 2,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        elevation: 3,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
       ),
 
-      // Input Decoration Theme
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: cardBg,
+        fillColor: const Color(0xFFFFFAFB),
         contentPadding: const EdgeInsets.symmetric(
-          horizontal: 14,
-          vertical: 12,
+          horizontal: 16,
+          vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: borderLight, width: 1),
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: borderLight, width: 1),
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: primaryTeal, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(12),
+          borderRadius: BorderRadius.circular(16),
           borderSide: const BorderSide(color: errorRed, width: 1),
         ),
         labelStyle: const TextStyle(color: textMuted, fontSize: 13),
         hintStyle: const TextStyle(color: textMuted, fontSize: 13),
       ),
 
-      // Segmented Button Theme
       segmentedButtonTheme: SegmentedButtonThemeData(
         style: SegmentedButton.styleFrom(
           selectedBackgroundColor: primaryTealLight,
           selectedForegroundColor: primaryTealDark,
           foregroundColor: textMuted,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(24),
           ),
           side: const BorderSide(color: borderLight, width: 1),
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
 
-      // Divider Theme
+      chipTheme: ChipThemeData(
+        backgroundColor: surfaceMuted,
+        selectedColor: primaryTealLight,
+        side: const BorderSide(color: borderLight, width: 1),
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(20),
+        ),
+        labelStyle: const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: textDark,
+        ),
+      ),
+
       dividerTheme: const DividerThemeData(
         color: borderLight,
         thickness: 1,

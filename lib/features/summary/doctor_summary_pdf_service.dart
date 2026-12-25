@@ -303,7 +303,9 @@ class DoctorSummaryPdfService {
                 _buildTableCell(lab.dateStr),
                 _buildTableCell(lab.referenceRange),
                 _buildTableCell(
-                  lab.statusLabel,
+                  lab.isSyntheticDemo
+                      ? '${lab.statusLabel} · SYNTHETIC DEMO'
+                      : lab.statusLabel,
                   textColor: lab.isFlagged ? _amberDark : _tealPrimary,
                 ),
               ],
@@ -647,7 +649,7 @@ class DoctorSummaryPdfService {
     buffer.writeln('1. MEASURED LAB & VITALS FACTS:');
     for (final lab in data.measuredLabs) {
       buffer.writeln(
-        '  • ${lab.testName}: ${lab.valueWithUnit} (Printed Ref: ${lab.referenceRange}) [${lab.dateStr}] — ${lab.statusLabel}',
+        '  • ${lab.testName}: ${lab.valueWithUnit} (Printed Ref: ${lab.referenceRange}) [${lab.dateStr}] — ${lab.statusLabel}${lab.isSyntheticDemo ? ' · SYNTHETIC DEMO' : ''}',
       );
     }
     for (final vital in data.measuredVitals) {

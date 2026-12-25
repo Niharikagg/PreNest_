@@ -1,5 +1,6 @@
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:google_mlkit_document_scanner/google_mlkit_document_scanner.dart';
 
@@ -15,13 +16,21 @@ class DocumentScannerService {
   final ReportScanStorage storage;
   final CaptureQualityCheckService qualityChecker;
 
-  Future<DocumentScanResult?> scanDocument() async {
+  Future<DocumentScanResult?> scanDocument({
+    bool isGalleryImport = false,
+  }) async {
+    if (kIsWeb || !Platform.isAndroid) {
+      throw const DocumentScannerException(
+        'The ML Kit document scanner is only available on Android devices with Google Play services. Please use camera capture or gallery import instead.',
+      );
+    }
+
     final scanner = DocumentScanner(
       options: DocumentScannerOptions(
         documentFormats: const {DocumentFormat.jpeg, DocumentFormat.pdf},
         pageLimit: 1,
         mode: ScannerMode.full,
-        isGalleryImport: true,
+        isGalleryImport: isGalleryImport,
       ),
     );
 
@@ -32,7 +41,7 @@ class DocumentScannerService {
           .map(File.new)
           .toList(growable: false);
       final pdfPath = result.pdf?.uri;
-      if (imageFiles.isEmpty) {
+      if (imageFiles.isEmpty && (pdfPath == null || pdfPath.isEmpty)) {
         return DocumentScanResult(
           images: const <File>[],
           pdfFile: null,
@@ -41,8 +50,10 @@ class DocumentScannerService {
         );
       }
 
-      final qualityResult = await qualityChecker.check(imageFiles.first);
-      if (!qualityResult.isAcceptable) {
+      final qualityResult = imageFiles.isEmpty
+          ? null
+          : await qualityChecker.check(imageFiles.first);
+      if (qualityResult != null && !qualityResult.isAcceptable) {
         return DocumentScanResult(
           images: const <File>[],
           pdfFile: null,
@@ -64,21 +75,34 @@ class DocumentScannerService {
             : result.pdf?.pageCount,
         qualityResult: qualityResult,
       );
-    } on PlatformException catch (error) {
+    } on PlatformException catch (error, stackTrace) {
+      debugPrint(
+        '[DocumentScannerService] PlatformException(${error.code}): ${error.message}\n$stackTrace',
+      );
       if (error.code == 'DocumentScanner' &&
           error.message == 'Operation cancelled') {
         return null;
       }
       throw DocumentScannerException(
-        error.message ?? 'Document scanner failed (${error.code}).',
+        error.message ??
+            'Document scanner failed (${error.code}). Ensure Google Play services is up to date, or use camera/gallery instead.',
       );
-    } on MissingPluginException {
+    } on MissingPluginException catch (error, stackTrace) {
+      debugPrint(
+        '[DocumentScannerService] MissingPluginException: $error\n$stackTrace',
+      );
       throw const DocumentScannerException(
-        'Document scanner is unavailable on this platform.',
+        'Document scanner is unavailable on this platform. Use camera/gallery instead.',
       );
-    } on ReportScanStorageException catch (error) {
+    } on ReportScanStorageException catch (error, stackTrace) {
+      debugPrint(
+        '[DocumentScannerService] Storage error: ${error.message}\n$stackTrace',
+      );
       throw DocumentScannerException(error.message);
-    } on TypeError {
+    } on TypeError catch (error, stackTrace) {
+      debugPrint(
+        '[DocumentScannerService] Unexpected result type: $error\n$stackTrace',
+      );
       throw const DocumentScannerException(
         'Document scanner returned an unexpected result.',
       );

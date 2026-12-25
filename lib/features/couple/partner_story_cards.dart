@@ -44,9 +44,9 @@ class _StoryCardData {
 /// Renders ~165×190px rounded story cards with role badge pills (`You`, `Both`, `Her`)
 /// in distinct soft pastel containers, dynamically adapting to the active [PregnancyStage].
 class PartnerStoryCards extends ConsumerWidget {
-  static const _dark = Color(0xFF6D1D32);
-  static const _deep = Color(0xFF8E2B44);
-  static const _light = Color(0xFFF7D6DC);
+  static const _dark = Color(0xFFFF5C7C);
+  static const _deep = Color(0xFF52736D);
+  static const _light = Color(0xFFFFF0F4);
   static const _border = Color(0xFFE7A8B6);
 
   final PregnancyStage? stage;
@@ -113,14 +113,14 @@ class PartnerStoryCards extends ConsumerWidget {
           (
             icon: Icons.coffee_rounded,
             color: Color(0xFFE11D48),
-            bg: Color(0xFFFFE4E6),
+            bg: Color(0xFFFFF0F4),
             title: 'Comfort & Hydration',
             desc: 'Offer a warm caffeine-free herbal tea or soothing warm pack if she feels lower abdominal pressure.',
           ),
           (
             icon: Icons.restaurant_rounded,
-            color: Color(0xFF0F766E),
-            bg: Color(0xFFCCFBF1),
+            color: Color(0xFFE83E62),
+            bg: Color(0xFFFFE9EF),
             title: 'Take Initiative on Meals',
             desc: 'Handle evening dinner prep and kitchen cleanup without waiting for her to ask.',
           ),
@@ -138,8 +138,8 @@ class PartnerStoryCards extends ConsumerWidget {
         cues = const [
           (
             icon: Icons.fitness_center_rounded,
-            color: Color(0xFF0F766E),
-            bg: Color(0xFFCCFBF1),
+            color: Color(0xFFE83E62),
+            bg: Color(0xFFFFE9EF),
             title: 'Consistent Paternal Habits',
             desc: 'Stay true to your own sleep, hydration, and nutrition habits—paternal sperm health is 50% of the fertility journey.',
           ),
@@ -153,7 +153,7 @@ class PartnerStoryCards extends ConsumerWidget {
           (
             icon: Icons.checklist_rounded,
             color: Color(0xFFE11D48),
-            bg: Color(0xFFFFE4E6),
+            bg: Color(0xFFFFF0F4),
             title: 'Preconception Question Check',
             desc: 'Review doctor questions and shared preconception checklists together ahead of your next consultation.',
           ),
@@ -171,8 +171,8 @@ class PartnerStoryCards extends ConsumerWidget {
           ),
           (
             icon: Icons.local_drink_rounded,
-            color: Color(0xFF0F766E),
-            bg: Color(0xFFCCFBF1),
+            color: Color(0xFFE83E62),
+            bg: Color(0xFFFFE9EF),
             title: 'Hydration & Nutrient Refill',
             desc: 'Keep her water bottle filled and offer a protein-rich or iron-nourishing snack without being asked.',
           ),
@@ -197,15 +197,15 @@ class PartnerStoryCards extends ConsumerWidget {
           ),
           (
             icon: Icons.set_meal_rounded,
-            color: Color(0xFF0F766E),
-            bg: Color(0xFFCCFBF1),
+            color: Color(0xFFE83E62),
+            bg: Color(0xFFFFE9EF),
             title: 'Hydration & Warm Meals',
             desc: 'Bring her tall glasses of water and nourishing warm meals while she nurses or rests in bed.',
           ),
           (
             icon: Icons.shield_outlined,
             color: Color(0xFFE11D48),
-            bg: Color(0xFFFFE4E6),
+            bg: Color(0xFFFFF0F4),
             title: 'Gatekeep Visitor Energy',
             desc: 'Manage family phone calls and visitor boundaries kindly so her postnatal recovery space stays restful.',
           ),
@@ -314,7 +314,7 @@ class PartnerStoryCards extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE4E6),
+                              color: const Color(0xFFFFF0F4),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -342,7 +342,7 @@ class PartnerStoryCards extends ConsumerWidget {
                                     const Icon(
                                       Icons.shield_outlined,
                                       size: 13,
-                                      color: Color(0xFF0F766E),
+                                      color: Color(0xFFE83E62),
                                     ),
                                     const SizedBox(width: 4),
                                     Text(
@@ -383,7 +383,7 @@ class PartnerStoryCards extends ConsumerWidget {
                                 Icon(
                                   _getStageIcon(stage),
                                   size: 16,
-                                  color: const Color(0xFF0F766E),
+                                  color: const Color(0xFFE83E62),
                                 ),
                                 const SizedBox(width: 6),
                                 Expanded(
@@ -481,7 +481,7 @@ class PartnerStoryCards extends ConsumerWidget {
                         width: double.infinity,
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFF0F766E),
+                            backgroundColor: const Color(0xFFE83E62),
                             foregroundColor: Colors.white,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
@@ -525,11 +525,11 @@ class PartnerStoryCards extends ConsumerWidget {
     BuildContext context,
     PregnancyStage stage,
   ) {
-    const badgeBg = Color(0xFFCCFBF1);
-    const badgeTextCol = Color(0xFF0F766E);
+    const badgeBg = Color(0xFFFFE9EF);
+    const badgeTextCol = Color(0xFFE83E62);
     const badgeBorder = Color(0xFF99F6E4);
-    const accentColor = Color(0xFF0F766E);
-    const iconBg = Color(0xFFCCFBF1);
+    const accentColor = Color(0xFFE83E62);
+    const iconBg = Color(0xFFFFE9EF);
 
     switch (stage) {
       case PregnancyStage.trying:
@@ -670,11 +670,11 @@ class PartnerStoryCards extends ConsumerWidget {
     required String herName,
     required SmartPartnerHint? activeHint,
   }) {
-    const badgeBg = Color(0xFFFFE4E6);
+    const badgeBg = Color(0xFFFFF0F4);
     const badgeTextCol = Color(0xFFBE123C);
     const badgeBorder = Color(0xFFFECDD3);
     const accentColor = Color(0xFFE11D48);
-    const iconBg = Color(0xFFFFE4E6);
+    const iconBg = Color(0xFFFFF0F4);
 
     final String title = "$herName's Snapshot";
     final String subtitle;

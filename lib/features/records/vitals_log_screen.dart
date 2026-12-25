@@ -799,7 +799,7 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
                   Card(
                     elevation: 0,
                     color: theme.colorScheme.surfaceContainerHighest
-                        .withOpacity(0.4),
+                        .withValues(alpha: 0.4),
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: BorderSide(color: theme.colorScheme.outlineVariant),
@@ -867,8 +867,8 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
                                             vertical: 2,
                                           ),
                                           decoration: BoxDecoration(
-                                            color: statusColor.withOpacity(
-                                              0.12,
+                                            color: statusColor.withValues(
+                                              alpha: 0.12,
                                             ),
                                             borderRadius: BorderRadius.circular(
                                               6,
@@ -887,10 +887,9 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
                                     ),
                                     const SizedBox(height: 4),
                                     Text(
-                                      'Weight: ${entry.weightKg.toStringAsFixed(1)} kg' +
-                                          (entry.note != null
+                                      'Weight: ${entry.weightKg.toStringAsFixed(1)} kg${entry.note != null
                                               ? ' • ${entry.note}'
-                                              : ''),
+                                              : ''}',
                                       style: TextStyle(
                                         fontSize: 13,
                                         color:
@@ -905,7 +904,7 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
                                         color: theme
                                             .colorScheme
                                             .onSurfaceVariant
-                                            .withOpacity(0.8),
+                                            .withValues(alpha: 0.8),
                                       ),
                                     ),
                                   ],

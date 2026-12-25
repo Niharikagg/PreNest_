@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -5,15 +7,13 @@ import 'package:go_router/go_router.dart';
 import '../../app/theme.dart';
 import '../../core/l10n/app_l10n.dart';
 import '../../core/l10n/tts_service.dart';
-import '../couple/couple_hints_provider.dart';
+import '../cycle/cycle_tracker_provider.dart';
 import '../couple/partner_story_cards.dart';
 import '../insights/mood_state_insight_card.dart';
 import '../onboarding/entry_state.dart';
 import '../onboarding/mode_selection_state.dart';
 import '../postpartum/postpartum_provider.dart';
 import '../profile/profile_provider.dart';
-import '../reminders/medicine_reminders_provider.dart';
-import '../security/vault_lock_provider.dart';
 import '../stage/checklist_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
@@ -21,8 +21,6 @@ import '../stage/stage_provider.dart';
 part 'widgets/timeline_calendar.dart';
 part 'widgets/timeline_hero_card.dart';
 part 'widgets/timeline_checklist_card.dart';
-part 'widgets/timeline_medicine_card.dart';
-part 'widgets/timeline_quizzes_card.dart';
 part 'widgets/timeline_explore_section.dart';
 part 'widgets/timeline_more_tools.dart';
 
@@ -54,13 +52,13 @@ class TimelineScreen extends ConsumerStatefulWidget {
   static Color _getStageAccentColor(PregnancyStage stage) {
     switch (stage) {
       case PregnancyStage.plan:
-        return const Color(0xFF6D1D32);
+        return AppTheme.primaryTeal;
       case PregnancyStage.trying:
-        return const Color(0xFFB23C59);
+        return AppTheme.floRed;
       case PregnancyStage.pregnancy:
-        return const Color(0xFF8E2B44);
+        return AppTheme.warmRose;
       case PregnancyStage.postpartum:
-        return const Color(0xFF4B0F1E);
+        return AppTheme.primaryTealDark;
     }
   }
 
@@ -75,64 +73,64 @@ class TimelineScreen extends ConsumerStatefulWidget {
             title: AppStrings.t('Cycle & PCOS Hub', lang),
             subtitle: 'Irregular mode & symptoms',
             icon: Icons.water_drop_rounded,
-            accentColor: const Color(0xFFE11D48),
-            containerColor: const Color(0xFFFFE4E6),
+            accentColor: const Color(0xFFE83E62),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/cycle',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Symptom Checker', lang),
             subtitle: 'Discomforts & red flags',
             icon: Icons.health_and_safety_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFFF5C7C),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/symptom-checker',
           ),
           ModeShortcutItem(
             title: AppStrings.t('PCOS Self-Check', lang),
             subtitle: 'Rule-based check',
             icon: Icons.checklist_rtl_rounded,
-            accentColor: const Color(0xFFE11D48),
-            containerColor: const Color(0xFFFFE4E6),
+            accentColor: const Color(0xFFE83E62),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/pcos-self-check',
           ),
           ModeShortcutItem(
             title: AppStrings.t('PCOS Lab Panel', lang),
             subtitle: '10 clinical markers',
             icon: Icons.biotech_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFC43255),
+            containerColor: const Color(0xFFFFECF1),
             route: '/pcos-lab-panel',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Vitals Log', lang),
             subtitle: 'Flow, BBT & vitals',
             icon: Icons.monitor_heart,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFE56B84),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/vitals',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Trends', lang),
             subtitle: 'Cycle & hormone trends',
             icon: Icons.insights_rounded,
-            accentColor: const Color(0xFF0284C7),
-            containerColor: const Color(0xFFE0F2FE),
+            accentColor: const Color(0xFFD95B72),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/trends',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Doctor Summary', lang),
             subtitle: 'One-page PDF & talking points',
             icon: Icons.picture_as_pdf_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFC43255),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/doctor-summary',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Danger Signs', lang),
             subtitle: AppStrings.t('Critical triage & 108 dispatch', lang),
             icon: Icons.warning_amber_rounded,
-            accentColor: const Color(0xFFDC2626),
-            containerColor: const Color(0xFFFEE2E2),
+            accentColor: const Color(0xFFE11D48),
+            containerColor: const Color(0xFFFFE4E8),
             route: '/danger-signs',
           ),
         ];
@@ -143,48 +141,48 @@ class TimelineScreen extends ConsumerStatefulWidget {
             title: AppStrings.t('Planning Hub', lang),
             subtitle: 'Readiness, habits & tests',
             icon: Icons.spa_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFFF5C7C),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/planning',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Symptom Checker', lang),
             subtitle: 'Preconception comfort & signs',
             icon: Icons.health_and_safety_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFE56B84),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/symptom-checker',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Vitals Log', lang),
             subtitle: 'Preconception health',
             icon: Icons.monitor_heart,
-            accentColor: const Color(0xFFE11D48),
-            containerColor: const Color(0xFFFFE4E6),
+            accentColor: const Color(0xFFE83E62),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/vitals',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Records', lang),
             subtitle: 'Preconception labs & tests',
             icon: Icons.folder_shared_rounded,
-            accentColor: const Color(0xFF0284C7),
-            containerColor: const Color(0xFFE0F2FE),
+            accentColor: const Color(0xFFD95B72),
+            containerColor: const Color(0xFFFFECF1),
             route: '/records',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Doctor Summary', lang),
             subtitle: 'One-page PDF & talking points',
             icon: Icons.picture_as_pdf_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFC43255),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/doctor-summary',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Danger Signs', lang),
             subtitle: AppStrings.t('Critical triage & 108 dispatch', lang),
             icon: Icons.warning_amber_rounded,
-            accentColor: const Color(0xFFDC2626),
-            containerColor: const Color(0xFFFEE2E2),
+            accentColor: const Color(0xFFE11D48),
+            containerColor: const Color(0xFFFFE4E8),
             route: '/danger-signs',
           ),
         ];
@@ -195,64 +193,64 @@ class TimelineScreen extends ConsumerStatefulWidget {
             title: AppStrings.t('ANC Planner', lang),
             subtitle: '4+ visits & IFA/calcium',
             icon: Icons.event_note_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFFF5C7C),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/anc-planner',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Symptom Checker', lang),
             subtitle: 'Trimester comfort & red flags',
             icon: Icons.health_and_safety_rounded,
-            accentColor: const Color(0xFF0284C7),
-            containerColor: const Color(0xFFE0F2FE),
+            accentColor: const Color(0xFFE56B84),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/symptom-checker',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Contraction Timer', lang),
             subtitle: '5-1-1 labor tracking',
             icon: Icons.timer_outlined,
-            accentColor: const Color(0xFFE11D48),
-            containerColor: const Color(0xFFFFE4E6),
+            accentColor: const Color(0xFFE83E62),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/contraction-timer',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Kick Counter', lang),
             subtitle: '10 kicks in 2h timer',
             icon: Icons.touch_app_rounded,
-            accentColor: const Color(0xFF0284C7),
-            containerColor: const Color(0xFFE0F2FE),
+            accentColor: const Color(0xFFD95B72),
+            containerColor: const Color(0xFFFFECF1),
             route: '/kick-counter',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Birth Plan', lang),
             subtitle: 'Facility, bag & JSY/PMMVY',
             icon: Icons.assignment_turned_in_rounded,
-            accentColor: const Color(0xFF7C3AED),
-            containerColor: const Color(0xFFF3E8FF),
+            accentColor: const Color(0xFFC43255),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/birth-plan',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Doctor Summary', lang),
             subtitle: 'One-page PDF & talking points',
             icon: Icons.picture_as_pdf_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFFF5C7C),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/doctor-summary',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Danger Signs', lang),
             subtitle: AppStrings.t('Critical triage & 108 dispatch', lang),
             icon: Icons.warning_amber_rounded,
-            accentColor: const Color(0xFFDC2626),
-            containerColor: const Color(0xFFFEE2E2),
+            accentColor: const Color(0xFFE11D48),
+            containerColor: const Color(0xFFFFE4E8),
             route: '/danger-signs',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Vitals Log', lang),
             subtitle: AppStrings.t('Track BP & weight metrics', lang),
             icon: Icons.monitor_heart,
-            accentColor: const Color(0xFF0D9488),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFE56B84),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/vitals',
           ),
         ];
@@ -263,56 +261,48 @@ class TimelineScreen extends ConsumerStatefulWidget {
             title: AppStrings.t('Postpartum Care', lang),
             subtitle: 'EPDS, Recovery & UIP',
             icon: Icons.favorite_rounded,
-            accentColor: const Color(0xFFD97706),
-            containerColor: const Color(0xFFFEF3C7),
+            accentColor: const Color(0xFFE83E62),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/postpartum',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Symptom Checker', lang),
             subtitle: 'Recovery discomforts & red flags',
             icon: Icons.health_and_safety_rounded,
-            accentColor: const Color(0xFFD97706),
-            containerColor: const Color(0xFFFEF3C7),
+            accentColor: const Color(0xFFFF5C7C),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/symptom-checker',
-          ),
-          const ModeShortcutItem(
-            title: 'Articles & Guides',
-            subtitle: 'Evidence-based library',
-            icon: Icons.menu_book_rounded,
-            accentColor: Color(0xFF0F766E),
-            containerColor: Color(0xFFCCFBF1),
-            route: '/guides',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Doctor Summary', lang),
             subtitle: 'One-page PDF & talking points',
             icon: Icons.picture_as_pdf_rounded,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFC43255),
+            containerColor: const Color(0xFFFFE9EF),
             route: '/doctor-summary',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Danger Signs', lang),
             subtitle: 'Postnatal red-flag signs',
             icon: Icons.warning_amber_rounded,
-            accentColor: const Color(0xFFDC2626),
-            containerColor: const Color(0xFFFEE2E2),
+            accentColor: const Color(0xFFE11D48),
+            containerColor: const Color(0xFFFFE4E8),
             route: '/danger-signs',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Vitals Log', lang),
             subtitle: 'Maternal recovery vitals',
             icon: Icons.monitor_heart,
-            accentColor: const Color(0xFF0F766E),
-            containerColor: const Color(0xFFCCFBF1),
+            accentColor: const Color(0xFFE56B84),
+            containerColor: const Color(0xFFFFF0F4),
             route: '/vitals',
           ),
           ModeShortcutItem(
             title: AppStrings.t('Records', lang),
             subtitle: 'Newborn UIP vaccines & card',
             icon: Icons.vaccines_rounded,
-            accentColor: const Color(0xFF0284C7),
-            containerColor: const Color(0xFFE0F2FE),
+            accentColor: const Color(0xFFD95B72),
+            containerColor: const Color(0xFFFFECF1),
             route: '/records',
           ),
         ];
@@ -334,11 +324,12 @@ class TimelineScreen extends ConsumerStatefulWidget {
 
   static String _getGestationalMilestoneTitle(
     PreNestMode mode,
+    CycleTrackerState cycle,
     PostpartumState postpartumState,
   ) {
     switch (mode) {
       case PreNestMode.periodTracker:
-        return 'Cycle Day 12';
+        return 'Cycle Day ${cycle.currentCycleDay}';
       case PreNestMode.planningPregnancy:
         return 'Preconception Prep';
       case PreNestMode.pregnant:
@@ -351,13 +342,14 @@ class TimelineScreen extends ConsumerStatefulWidget {
   static String _getGestationalMilestoneSubtitle(
     PreNestMode mode,
     ModeSelectionState modeState,
+    CycleTrackerState cycle,
     PostpartumState postpartumState,
   ) {
     switch (mode) {
       case PreNestMode.periodTracker:
         return modeState.irregularCycleMode
-            ? 'Cycle Day 12 • Irregular Mode On'
-            : 'Cycle Day 12 • Follicular Phase (~16 days left)';
+            ? 'Cycle Day ${cycle.currentCycleDay} • Irregular Mode On'
+            : 'Cycle Day ${cycle.currentCycleDay} • ${cycle.currentCyclePhase}';
       case PreNestMode.planningPregnancy:
         return 'Fertility Readiness & Micronutrient Baselines';
       case PreNestMode.pregnant:
@@ -369,15 +361,17 @@ class TimelineScreen extends ConsumerStatefulWidget {
 
   static Widget _getGestationalBadge(
     PreNestMode mode,
-    Color stageColor, [
+    Color stageColor, {
+    required CycleTrackerState cycle,
     PostpartumState? postpartumState,
-  ]) {
+  }) {
     String emoji;
     String text;
     switch (mode) {
       case PreNestMode.periodTracker:
         emoji = '🌸';
-        text = 'Cycle Day 12 • Follicular Window';
+        text =
+            'Cycle Day ${cycle.currentCycleDay} • ${cycle.currentCyclePhase}';
         break;
       case PreNestMode.planningPregnancy:
         emoji = '🌱';
@@ -426,7 +420,12 @@ class TimelineScreen extends ConsumerStatefulWidget {
 }
 
 class _TimelineScreenState extends ConsumerState<TimelineScreen> {
-  static const _gap = SizedBox(height: 16);
+  bool _calendarExpanded = false;
+  DateTime _displayedCalendarMonth = DateTime(
+    DateTime.now().year,
+    DateTime.now().month,
+  );
+  DateTime? _selectedCalendarDate;
 
   @override
   Widget build(BuildContext context) {
@@ -435,11 +434,9 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
     final language = ref.watch(languageProvider);
     final entry = ref.watch(entryProvider);
     final modeState = ref.watch(modeSelectionProvider);
-    final lock = ref.watch(privacySyncProvider);
+    final cycle = ref.watch(cycleTrackerProvider);
     final checklist = ref.watch(filteredChecklistProvider);
     final completed = ref.watch(completedChecklistProvider);
-    final reminders = ref.watch(medicineRemindersProvider);
-    final hints = ref.watch(coupleHintsProvider);
     final postpartum = ref.watch(postpartumProvider);
     final partner = couple.activePartner;
     final other = couple.otherPartner;
@@ -455,143 +452,169 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
     final items = checklist.asData?.value ?? const <StageChecklistItem>[];
     final doneCount = items.where((item) => completed.contains(item.id)).length;
     final progress = items.isEmpty ? 0.0 : doneCount / items.length;
-    final visibleReminders = reminders.where((reminder) {
-      if (!lock.shareMedicineReminders &&
-          reminder.partnerOwnerId != partner.id &&
-          reminder.partnerOwnerId != 'all') {
-        return false;
-      }
-      return (reminder.isSharedWithPartner ||
-              reminder.partnerOwnerId == 'all' ||
-              reminder.partnerOwnerId == partner.id) &&
-          (reminder.stageScope == null || reminder.stageScope == stage);
-    }).toList();
-    final takenCount = visibleReminders
-        .where((reminder) => reminder.takenToday)
-        .length;
-    final activeHint =
-        (lock.shareQuizPartnerHints ||
-            hints.activeSmartHint?.fromPartnerId == partner.id)
-        ? hints.activeSmartHint
-        : null;
-    final pendingCheckups = hints.checkupReminders
-        .where(
-          (checkup) =>
-              !checkup.isCompleted &&
-              (checkup.stage == null || checkup.stage == stage),
-        )
-        .length;
     final theme = Theme.of(context);
+    final focusedPeriodCalendar =
+        _calendarExpanded &&
+        modeState.selectedMode == PreNestMode.periodTracker;
+    final calendar = _TimelineCalendar(
+      accent: accent,
+      cycle: modeState.selectedMode == PreNestMode.periodTracker ? cycle : null,
+      expanded: _calendarExpanded,
+      displayedMonth: _displayedCalendarMonth,
+      selectedDate: _selectedCalendarDate,
+      onExpandedChanged: (expanded) {
+        setState(() => _calendarExpanded = expanded);
+      },
+      onMonthChanged: (month) {
+        setState(() {
+          _displayedCalendarMonth = DateTime(month.year, month.month);
+          _selectedCalendarDate = null;
+        });
+      },
+      onDateSelected: (date) {
+        setState(() => _selectedCalendarDate = date);
+      },
+      onPeriodStatusChanged: modeState.selectedMode == PreNestMode.periodTracker
+          ? (date, isPeriod) => ref
+                .read(cycleTrackerProvider.notifier)
+                .setPeriodStatus(date, isPeriod: isPeriod)
+          : null,
+    );
 
-    return Scaffold(
-      backgroundColor: const Color(0xFFFFF9FA),
-      body: Center(
-        child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.fromLTRB(
-              16,
-              16,
-              16,
-              kBottomNavigationBarHeight + 56,
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.stretch,
-              children: [
-                _buildHeader(stage, language, accent),
-                _gap,
-                _TimelineCalendar(accent: accent),
-                _gap,
-                _TimelineHeroCard(
-                  partner: partner,
-                  activeName: activeName,
-                  otherName: otherName,
-                  mode: mode,
-                  modeState: modeState,
-                  entry: entry,
-                  postpartum: postpartum,
-                  language: language,
-                  accent: accent,
-                  doneCount: doneCount,
-                  totalCount: items.length,
-                  progress: progress,
-                  theme: theme,
-                ),
-                _gap,
-                _TimelineChecklistCard(
-                  checklist: checklist,
-                  completed: completed,
-                  doneCount: doneCount,
-                  totalCount: items.length,
-                  stage: stage,
-                  language: language,
-                  accent: accent,
-                  theme: theme,
-                ),
-                _gap,
-                _TimelineMedicineCard(
-                  activeName: activeName,
-                  otherName: otherName,
-                  language: language,
-                  takenCount: takenCount,
-                  totalCount: visibleReminders.length,
-                ),
-                _gap,
-                const PartnerSupportInsightCard(),
-                _gap,
-                const ClinicalStageInsightCard(),
-                _gap,
-                const DoctorVisitQuestionsCard(),
-                _gap,
-                _TimelineQuizzesCard(
-                  language: language,
-                  partnerName: otherName,
-                  activePartnerId: partner.id,
-                  pendingCount: pendingCheckups,
-                  activeHint: activeHint,
-                ),
-                _gap,
-                Text('Explore', style: _timelineHeadingStyle(theme)),
-                const SizedBox(height: 12),
-                _TimelineExploreSection(language: language),
-                const SizedBox(height: 12),
-                _TimelineMoreTools(
-                  title: 'More ${_modeLabel(stage, language)} tools',
-                  shortcuts: TimelineScreen._getShortcutsForMode(
-                    mode,
-                    language,
-                  ),
-                ),
-                if (isPartner) ...[
-                  _gap,
-                  PartnerStoryCards(stage: stage, showHeader: true),
-                ],
-              ],
+    return PopScope(
+      canPop: !focusedPeriodCalendar,
+      onPopInvokedWithResult: (didPop, result) {
+        if (!didPop && focusedPeriodCalendar) {
+          setState(() => _calendarExpanded = false);
+        }
+      },
+      child: Scaffold(
+        backgroundColor: AppTheme.scaffoldBg,
+        body: Center(
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 640),
+            child: SingleChildScrollView(
+              padding: const EdgeInsets.fromLTRB(
+                16,
+                16,
+                16,
+                kBottomNavigationBarHeight + 56,
+              ),
+              child: focusedPeriodCalendar
+                  ? Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        Align(
+                          alignment: Alignment.centerLeft,
+                          child: TextButton.icon(
+                            onPressed: () =>
+                                setState(() => _calendarExpanded = false),
+                            icon: const Icon(Icons.arrow_back_rounded),
+                            label: const Text('Back to timeline'),
+                          ),
+                        ),
+                        calendar,
+                      ],
+                    )
+                  : Column(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        _buildHeader(mode, language, accent),
+                        const SizedBox(height: 14),
+                        _sectionHeader(
+                          title: 'Daily Journey',
+                          subtitle: 'Calendar schedule & milestone status',
+                        ),
+                        const SizedBox(height: 8),
+                        calendar,
+                        const SizedBox(height: 12),
+                        _TimelineHeroCard(
+                          partner: partner,
+                          activeName: activeName,
+                          otherName: otherName,
+                          mode: mode,
+                          cycle: cycle,
+                          modeState: modeState,
+                          entry: entry,
+                          postpartum: postpartum,
+                          language: language,
+                          accent: accent,
+                          doneCount: doneCount,
+                          totalCount: items.length,
+                          progress: progress,
+                          theme: theme,
+                        ),
+                        const SizedBox(height: 16),
+                        if (mode != PreNestMode.periodTracker) ...[
+                          _sectionHeader(
+                            title: 'Stage Checklist',
+                            subtitle:
+                                'Guided care tasks for your current journey',
+                          ),
+                          const SizedBox(height: 8),
+                          _TimelineChecklistCard(
+                            checklist: checklist,
+                            completed: completed,
+                            doneCount: doneCount,
+                            totalCount: items.length,
+                            stage: stage,
+                            language: language,
+                            accent: accent,
+                            theme: theme,
+                          ),
+                        ],
+                        const SizedBox(height: 16),
+                        _sectionHeader(
+                          title: 'Clinical Guidance',
+                          subtitle: 'Stage-informed clinical guidance & source attribution',
+                        ),
+                        const SizedBox(height: 8),
+                        const ClinicalStageInsightCard(),
+                        const SizedBox(height: 16),
+                        _sectionHeader(
+                          title: 'Explore & Tools',
+                          subtitle:
+                              'Privacy lock & mode-specific health utilities',
+                        ),
+                        const SizedBox(height: 8),
+                        _TimelineExploreSection(language: language),
+                        const SizedBox(height: 12),
+                        _TimelineMoreTools(
+                          title: 'More ${_modeLabel(mode, language)} tools',
+                          shortcuts: TimelineScreen._getShortcutsForMode(
+                            mode,
+                            language,
+                          ),
+                        ),
+                        if (isPartner && mode != PreNestMode.periodTracker) ...[
+                          const SizedBox(height: 16),
+                          PartnerStoryCards(stage: stage, showHeader: true),
+                        ],
+                      ],
+                    ),
             ),
           ),
         ),
-      ),
-      floatingActionButton: FloatingActionButton(
-        mini: true,
-        backgroundColor: AppTheme.primaryTeal,
-        foregroundColor: Colors.white,
-        tooltip: AppStrings.t('AI Advisor', language),
-        onPressed: () => context.push('/advisor'),
-        child: const Icon(Icons.support_agent_rounded),
+        floatingActionButton: focusedPeriodCalendar
+            ? null
+            : FloatingActionButton(
+                mini: true,
+                backgroundColor: AppTheme.primaryTeal,
+                foregroundColor: Colors.white,
+                tooltip: AppStrings.t('AI Advisor', language),
+                onPressed: () => context.push('/advisor'),
+                child: const Icon(Icons.support_agent_rounded),
+              ),
       ),
     );
   }
 
-  Widget _buildHeader(
-    PregnancyStage stage,
-    AppLanguage language,
-    Color accent,
-  ) {
+  Widget _buildHeader(PreNestMode mode, AppLanguage language, Color accent) {
     return Row(
       children: [
         Expanded(
           child: Text(
-            AppStrings.t('Timeline', language),
+            AppStrings.t('Journey', language),
             style: Theme.of(context).textTheme.titleLarge?.copyWith(
               fontWeight: FontWeight.bold,
               color: AppTheme.textDark,
@@ -603,11 +626,11 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
           borderRadius: BorderRadius.circular(20),
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
-            onTap: () => _showModes(stage, language),
+            onTap: () => _showModes(mode, language),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
               child: Text(
-                '${_modeLabel(stage, language)} ▾',
+                '${_modeLabel(mode, language)} ▾',
                 style: TextStyle(
                   fontSize: 12,
                   fontWeight: FontWeight.w700,
@@ -621,22 +644,22 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
     );
   }
 
-  String _modeLabel(PregnancyStage stage, AppLanguage language) {
-    switch (stage) {
-      case PregnancyStage.trying:
-        return AppStrings.t('Trying', language);
-      case PregnancyStage.plan:
+  String _modeLabel(PreNestMode mode, AppLanguage language) {
+    switch (mode) {
+      case PreNestMode.periodTracker:
+        return AppStrings.t('Period Tracker', language);
+      case PreNestMode.planningPregnancy:
         return AppStrings.t('Planning', language);
-      case PregnancyStage.pregnancy:
+      case PreNestMode.pregnant:
         return AppStrings.t('Pregnancy', language);
-      case PregnancyStage.postpartum:
+      case PreNestMode.postpartum:
         return AppStrings.t('Postpartum', language);
     }
   }
 
-  void _showModes(PregnancyStage selected, AppLanguage language) {
+  void _showModes(PreNestMode selected, AppLanguage language) {
     const modes = [
-      (PregnancyStage.trying, 'Trying', Icons.water_drop_rounded),
+      (PregnancyStage.trying, 'Period Tracker', Icons.water_drop_rounded),
       (PregnancyStage.plan, 'Planning', Icons.spa_rounded),
       (PregnancyStage.pregnancy, 'Pregnancy', Icons.child_care_rounded),
       (PregnancyStage.postpartum, 'Postpartum', Icons.family_restroom_rounded),
@@ -667,10 +690,12 @@ class _TimelineScreenState extends ConsumerState<TimelineScreen> {
                   return ListTile(
                     leading: Icon(
                       option.$3,
-                      color: selected == stage ? accent : AppTheme.textMuted,
+                      color: selected == PreNestMode.fromStage(stage)
+                          ? accent
+                          : AppTheme.textMuted,
                     ),
                     title: Text(AppStrings.t(option.$2, language)),
-                    trailing: selected == stage
+                    trailing: selected == PreNestMode.fromStage(stage)
                         ? Icon(Icons.check_rounded, color: accent)
                         : null,
                     onTap: () {
@@ -702,10 +727,10 @@ Widget _timelineFlatCard({required Widget child}) => Card(
   elevation: 0,
   color: Colors.white,
   shape: RoundedRectangleBorder(
-    borderRadius: BorderRadius.circular(16),
+    borderRadius: BorderRadius.circular(20),
     side: const BorderSide(color: AppTheme.borderLight),
   ),
-  child: Padding(padding: const EdgeInsets.all(12), child: child),
+  child: Padding(padding: const EdgeInsets.all(14), child: child),
 );
 
 TextStyle? _timelineHeadingStyle(ThemeData theme) =>
@@ -715,27 +740,26 @@ TextStyle? _timelineHeadingStyle(ThemeData theme) =>
       color: AppTheme.textDark,
     );
 
-class _SourceChip extends StatelessWidget {
-  const _SourceChip(this.label);
-
-  final String label;
-
-  @override
-  Widget build(BuildContext context) => Container(
-    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
-    decoration: BoxDecoration(
-      color: const Color(0xFFDCFCE7),
-      borderRadius: BorderRadius.circular(6),
-    ),
-    child: Text(
-      label,
-      maxLines: 1,
-      overflow: TextOverflow.ellipsis,
-      style: const TextStyle(
-        fontSize: 9.5,
-        fontWeight: FontWeight.bold,
-        color: Color(0xFF15803D),
-      ),
+Widget _sectionHeader({required String title, required String subtitle}) {
+  return Padding(
+    padding: const EdgeInsets.only(top: 6, bottom: 2),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Text(
+          title,
+          style: const TextStyle(
+            fontSize: 15,
+            fontWeight: FontWeight.bold,
+            color: AppTheme.textDark,
+          ),
+        ),
+        const SizedBox(height: 2),
+        Text(
+          subtitle,
+          style: const TextStyle(fontSize: 11.5, color: AppTheme.textMuted),
+        ),
+      ],
     ),
   );
 }

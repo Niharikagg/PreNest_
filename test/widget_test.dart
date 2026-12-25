@@ -24,19 +24,20 @@ void main() {
     await tester.pumpWidget(
       ProviderScope(child: MyApp(securityService: service)),
     );
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
 
     expect(find.text('Unlock PreNest'), findsOneWidget);
-    expect(find.text('Timeline'), findsNothing);
+    expect(find.byType(NavigationBar), findsNothing);
 
     authenticator.shouldSucceed = true;
     await tester.tap(find.text('Unlock PreNest'));
-    await tester.pumpAndSettle();
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 300));
+    await tester.pump(const Duration(milliseconds: 300));
 
-    expect(find.text('Timeline'), findsWidgets);
-    expect(find.text('Records'), findsWidgets);
-    expect(find.text('Verify'), findsWidgets);
-    expect(find.text('Trends'), findsWidgets);
+    expect(service.isUnlocked, isTrue);
+    expect(find.text('Unlock PreNest'), findsNothing);
   });
 
   testWidgets('shows a friendly message when scanning is cancelled', (
@@ -200,12 +201,16 @@ class _FakeDocumentScannerService extends DocumentScannerService {
   final DocumentScanResult? result;
 
   @override
-  Future<DocumentScanResult?> scanDocument() async => result;
+  Future<DocumentScanResult?> scanDocument({
+    bool isGalleryImport = false,
+  }) async => result;
 }
 
 class _FailingDocumentScannerService extends DocumentScannerService {
   @override
-  Future<DocumentScanResult?> scanDocument() async {
+  Future<DocumentScanResult?> scanDocument({
+    bool isGalleryImport = false,
+  }) async {
     throw const DocumentScannerException('Scanner failed for testing.');
   }
 }

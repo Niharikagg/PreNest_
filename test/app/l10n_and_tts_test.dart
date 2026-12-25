@@ -19,6 +19,10 @@ void main() {
     });
 
     test('AppStrings translations for bottom nav tabs', () {
+      expect(AppStrings.t('Journey', AppLanguage.en), 'Journey');
+      expect(AppStrings.t('Journey', AppLanguage.hi), 'यात्रा');
+      expect(AppStrings.t('Journey', AppLanguage.kn), 'ಪಯಣ');
+
       expect(AppStrings.t('Timeline', AppLanguage.en), 'Timeline');
       expect(AppStrings.t('Timeline', AppLanguage.hi), 'टाइमलाइन');
       expect(AppStrings.t('Timeline', AppLanguage.kn), 'ಟೈಮ್‌ಲೈನ್‌');

@@ -26,7 +26,6 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
     final sharingFilter = ref.watch(vaultSharingFilterProvider);
     final couple = ref.watch(coupleProvider);
     final activeStage = ref.watch(stageProvider);
-    final theme = Theme.of(context);
 
     // Apply filtering
     final filteredItems = vaultItems.where((item) {
@@ -373,13 +372,13 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
 
     switch (item.category) {
       case VaultCategory.ultrasoundScan:
-        badgeColor = const Color(0xFF0F766E);
-        badgeBg = const Color(0xFFCCFBF1);
+        badgeColor = const Color(0xFFE83E62);
+        badgeBg = const Color(0xFFFFE9EF);
         categoryIcon = Icons.sensors_rounded;
         break;
       case VaultCategory.milestonePhoto:
         badgeColor = const Color(0xFFE11D48);
-        badgeBg = const Color(0xFFFFE4E6);
+        badgeBg = const Color(0xFFFFF0F4);
         categoryIcon = Icons.photo_camera_back_rounded;
         break;
       case VaultCategory.videoClip:
@@ -403,7 +402,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(16),
-        onTap: () => _handleItemTap(context, item),
+        onTap: () => _handleItemTap(item),
         child: Padding(
           padding: const EdgeInsets.all(14.0),
           child: Row(
@@ -416,7 +415,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
                 decoration: BoxDecoration(
                   color: badgeBg,
                   borderRadius: BorderRadius.circular(14),
-                  border: Border.all(color: badgeColor.withOpacity(0.3)),
+                  border: Border.all(color: badgeColor.withValues(alpha: 0.3)),
                 ),
                 child: Center(
                   child: Icon(
@@ -506,7 +505,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
                         fontSize: 12,
                         color: isLockedLocked
                             ? const Color(0xFF94A3B8)
-                            : AppTheme.textDark.withOpacity(0.8),
+                            : AppTheme.textDark.withValues(alpha: 0.8),
                         fontStyle: isLockedLocked
                             ? FontStyle.italic
                             : FontStyle.normal,
@@ -616,10 +615,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
     );
   }
 
-  Future<void> _handleItemTap(
-    BuildContext context,
-    VaultMediaItem item,
-  ) async {
+  Future<void> _handleItemTap(VaultMediaItem item) async {
     if (item.isLocked) {
       final security = ref.read(appSecurityServiceProvider);
       final unlocked = await security.authenticate(
@@ -627,12 +623,11 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
       );
       if (!unlocked || !mounted) return;
     }
-    if (mounted) {
-      _showItemDetailSheet(context, item);
-    }
+    if (!mounted) return;
+    _showItemDetailSheet(item);
   }
 
-  void _showItemDetailSheet(BuildContext context, VaultMediaItem currentItem) {
+  void _showItemDetailSheet(VaultMediaItem currentItem) {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
@@ -945,7 +940,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
 
                     // Category Selector
                     DropdownButtonFormField<VaultCategory>(
-                      value: selectedCategory,
+                      initialValue: selectedCategory,
                       decoration: const InputDecoration(labelText: 'Category'),
                       items: VaultCategory.values.map((cat) {
                         return DropdownMenuItem(
@@ -963,7 +958,7 @@ class _MediaVaultScreenState extends ConsumerState<MediaVaultScreen> {
 
                     // Stage Selector
                     DropdownButtonFormField<PregnancyStage>(
-                      value: selectedStage,
+                      initialValue: selectedStage,
                       decoration: const InputDecoration(
                         labelText: 'Stage Scope',
                       ),

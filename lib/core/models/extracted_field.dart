@@ -12,6 +12,9 @@ class ExtractedField {
   final double? value;
   final String? unit;
   final DateTime? date;
+  final String? stage;
+  final int? trimester;
+  final int? pregnancyWeek;
   final String? printedRange;
   final double confidence;
   final ExtractionStatus status;
@@ -24,6 +27,9 @@ class ExtractedField {
     required this.value,
     required this.unit,
     required this.date,
+    this.stage,
+    this.trimester,
+    this.pregnancyWeek,
     required this.printedRange,
     required this.confidence,
     required this.status,

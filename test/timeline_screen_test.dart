@@ -20,23 +20,27 @@ void main() {
       await tester.pump(const Duration(milliseconds: 250));
       await tester.pumpAndSettle();
 
-      expect(find.text('Timeline'), findsOneWidget);
+      expect(find.text('Journey'), findsOneWidget);
       expect(tester.takeException(), isNull);
 
-      await tester.tap(find.text('Planning ▾'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      await tester.tap(find.text('Trying'));
-      await tester.pump();
-      await tester.pump(const Duration(milliseconds: 300));
-      expect(find.text('Trying ▾'), findsOneWidget);
-
+      await tester.ensureVisible(find.byTooltip('Switch partner'));
       await tester.tap(find.byTooltip('Switch partner'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));
       expect(find.text('For You, Both & Her'), findsOneWidget);
+
+      await tester.ensureVisible(find.text('Planning ▾'));
+      await tester.tap(find.text('Planning ▾'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      await tester.tap(find.text('Period Tracker'));
+      await tester.pump();
+      await tester.pump(const Duration(milliseconds: 300));
+      expect(find.text('Period Tracker ▾'), findsOneWidget);
+
       expect(tester.takeException(), isNull);
 
+      await tester.ensureVisible(find.text('Expand'));
       await tester.tap(find.text('Expand'));
       await tester.pump();
       await tester.pump(const Duration(milliseconds: 300));

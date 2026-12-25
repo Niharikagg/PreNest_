@@ -87,7 +87,6 @@ class AncPlannerScreen extends ConsumerWidget {
     final state = ref.watch(ancPlannerProvider);
     final notifier = ref.read(ancPlannerProvider.notifier);
     final currentLang = ref.watch(languageProvider);
-    final theme = Theme.of(context);
 
     // Group visits by trimester
     final t1Visits = state.visits.where((v) => v.trimester == 1).toList();
@@ -128,7 +127,7 @@ class AncPlannerScreen extends ConsumerWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                     side: const BorderSide(
-                      color: Color(0xFF0F766E),
+                      color: Color(0xFFE83E62),
                       width: 1.2,
                     ),
                   ),
@@ -142,7 +141,7 @@ class AncPlannerScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCCFBF1),
+                                color: const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -390,7 +389,7 @@ class AncPlannerScreen extends ConsumerWidget {
                 // 2. Schedule Progress & Guidance Banner
                 Card(
                   elevation: 0,
-                  color: const Color(0xFFF0FDFA),
+                  color: const Color(0xFFFFF5F7),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: const BorderSide(color: Color(0xFF99F6E4), width: 1),
@@ -406,7 +405,7 @@ class AncPlannerScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCCFBF1),
+                                color: const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -491,7 +490,7 @@ class AncPlannerScreen extends ConsumerWidget {
                           child: LinearProgressIndicator(
                             value: state.progressFraction,
                             minHeight: 7,
-                            backgroundColor: const Color(0xFFCCFBF1),
+                            backgroundColor: const Color(0xFFFFE9EF),
                             valueColor: const AlwaysStoppedAnimation<Color>(
                               AppTheme.primaryTeal,
                             ),
@@ -508,8 +507,8 @@ class AncPlannerScreen extends ConsumerWidget {
                   title: 'Trimester 1 (Weeks 1–13)',
                   subtitle: 'Early Registration & Baseline Organogenesis',
                   badge: 'Weeks 8–12',
-                  accentColor: const Color(0xFF0F766E),
-                  containerColor: const Color(0xFFCCFBF1),
+                  accentColor: const Color(0xFFE83E62),
+                  containerColor: const Color(0xFFFFE9EF),
                 ),
                 const SizedBox(height: 10),
                 ...t1Visits.map(
@@ -517,7 +516,7 @@ class AncPlannerScreen extends ConsumerWidget {
                     context: context,
                     ref: ref,
                     visit: visit,
-                    accentColor: const Color(0xFF0F766E),
+                    accentColor: const Color(0xFFE83E62),
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -682,7 +681,7 @@ class AncPlannerScreen extends ConsumerWidget {
                   decoration: BoxDecoration(
                     color: visit.isCompleted
                         ? const Color(0xFFDCFCE7)
-                        : accentColor.withOpacity(0.12),
+                        : accentColor.withValues(alpha: 0.12),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(

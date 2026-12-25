@@ -49,9 +49,13 @@ class SymptomCheckerScreen extends ConsumerWidget {
     final redFlagItems = state.redFlags;
 
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBg,
+      backgroundColor: const Color(0xFFFFF8FA),
       appBar: AppBar(
         title: Text(AppStrings.t('Symptom Checker', currentLang)),
+        backgroundColor: const Color(0xFFFFF8FA),
+        elevation: 0,
+        foregroundColor: AppTheme.textDark,
+        surfaceTintColor: Colors.transparent,
         actions: [
           if (selected != null)
             IconButton(
@@ -73,10 +77,10 @@ class SymptomCheckerScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(12),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFEF2F2),
-                    borderRadius: BorderRadius.circular(14),
+                    color: const Color(0xFFFFF1F2),
+                    borderRadius: BorderRadius.circular(16),
                     border: Border.all(
-                      color: const Color(0xFFFECACA),
+                      color: const Color(0xFFFECDD3),
                       width: 1,
                     ),
                   ),
@@ -85,7 +89,7 @@ class SymptomCheckerScreen extends ConsumerWidget {
                     children: [
                       const Icon(
                         Icons.shield_outlined,
-                        color: AppTheme.errorRed,
+                        color: Color(0xFFBE123C),
                         size: 18,
                       ),
                       const SizedBox(width: 10),
@@ -345,7 +349,7 @@ class SymptomCheckerScreen extends ConsumerWidget {
                         ),
                         decoration: BoxDecoration(
                           color: isSelected
-                              ? const Color(0xFFFFE4E6)
+                              ? const Color(0xFFFFF0F4)
                               : const Color(0xFFFFF1F2),
                           borderRadius: BorderRadius.circular(14),
                           border: Border.all(
@@ -613,7 +617,7 @@ class SymptomCheckerScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDFA),
+                  color: const Color(0xFFFFF5F7),
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFF99F6E4)),
                 ),
@@ -662,7 +666,7 @@ class SymptomCheckerScreen extends ConsumerWidget {
                             item.whenToConsultDoctor,
                             style: const TextStyle(
                               fontSize: 11.5,
-                              color: Color(0xFF0F766E),
+                              color: Color(0xFFE83E62),
                               height: 1.35,
                             ),
                           ),

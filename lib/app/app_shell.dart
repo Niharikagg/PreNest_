@@ -10,21 +10,6 @@ class AppShell extends ConsumerWidget {
 
   const AppShell({super.key, required this.navigationShell});
 
-  String _getTabTitle(int index, AppLanguage lang) {
-    switch (index) {
-      case 0:
-        return AppStrings.t('Timeline', lang);
-      case 1:
-        return AppStrings.t('Records', lang);
-      case 2:
-        return AppStrings.t('Verify', lang);
-      case 3:
-        return AppStrings.t('Trends', lang);
-      default:
-        return 'PreNest';
-    }
-  }
-
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final couple = ref.watch(coupleProvider);
@@ -32,95 +17,36 @@ class AppShell extends ConsumerWidget {
     final activePartner = couple.activePartner;
     final currentIndex = navigationShell.currentIndex;
     final theme = Theme.of(context);
-    final activeName = activePartner.name.trim();
-    final otherName = couple.otherPartner.name.trim();
-    final coupleDisplayName = activePartner.role.toLowerCase() == 'him'
-        ? '$activeName & ${otherName.isNotEmpty ? otherName : 'Her'}'
-        : (otherName.isNotEmpty ? '$activeName & $otherName' : activeName);
+    final activeName = activePartner.name.trim().isEmpty
+        ? activePartner.role
+        : activePartner.name.trim();
+    final otherName = couple.otherPartner.name.trim().isEmpty
+        ? couple.otherPartner.role
+        : couple.otherPartner.name.trim();
 
     return Scaffold(
       appBar: AppBar(
-        backgroundColor: const Color(0xFFB23C59),
-        foregroundColor: const Color(0xFFF7D6DC),
-        titleTextStyle: const TextStyle(
-          color: Color(0xFFF7D6DC),
-          fontSize: 18,
-          fontWeight: FontWeight.w800,
-          letterSpacing: -0.3,
-        ),
-        title: Row(
+        title: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          mainAxisSize: MainAxisSize.min,
           children: [
-            Container(
-              padding: const EdgeInsets.all(7),
-              decoration: BoxDecoration(
-                color: const Color(0xFF4B0F1E).withValues(alpha: 0.55),
-                borderRadius: BorderRadius.circular(10),
-              ),
-              child: Icon(
-                Icons.favorite_rounded,
-                size: 18,
-                color: const Color(0xFFF7D6DC),
+            Text(
+              'PreNest',
+              style: theme.textTheme.titleLarge?.copyWith(
+                fontWeight: FontWeight.w700,
+                letterSpacing: -0.4,
               ),
             ),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Row(
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      const Text(
-                        'PreNest',
-                        style: TextStyle(
-                          fontWeight: FontWeight.w800,
-                          fontSize: 18,
-                          letterSpacing: -0.3,
-                        ),
-                      ),
-                      if (currentIndex != 0) ...[
-                        const SizedBox(width: 8),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 7,
-                            vertical: 2,
-                          ),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF7D6DC)
-                                .withValues(alpha: 0.2),
-                            borderRadius: BorderRadius.circular(6),
-                          ),
-                          child: Text(
-                            _getTabTitle(currentIndex, currentLang),
-                            style: const TextStyle(
-                              fontSize: 11,
-                              fontWeight: FontWeight.w600,
-                              color: Color(0xFFF7D6DC),
-                            ),
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                  Text(
-                    coupleDisplayName.isNotEmpty
-                        ? coupleDisplayName
-                        : 'Your Calm Care Circle',
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: const Color(0xFFF7D6DC).withValues(alpha: 0.9),
-                      fontSize: 11,
-                    ),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                  ),
-                ],
-              ),
+            Text(
+              '$activeName & $otherName',
+              style: theme.textTheme.bodySmall,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),
+        titleSpacing: 20,
         actions: [
-          // Live Language Selector Menu
           Padding(
             padding: const EdgeInsets.only(right: 12.0),
             child: PopupMenuButton<AppLanguage>(
@@ -161,59 +87,56 @@ class AppShell extends ConsumerWidget {
         ],
       ),
       body: navigationShell,
+      floatingActionButton: FloatingActionButton(
+        mini: true,
+        backgroundColor: theme.colorScheme.primary,
+        foregroundColor: Colors.white,
+        tooltip: AppStrings.t('AI Advisor', currentLang),
+        onPressed: () => context.push('/advisor'),
+        child: const Icon(Icons.support_agent_rounded),
+      ),
       bottomNavigationBar: Container(
         decoration: BoxDecoration(
-          color: const Color(0xFFFFF9FA),
+          color: theme.colorScheme.surface,
           border: Border(
-            top: BorderSide(
-              color: const Color(0xFF8E2B44).withValues(alpha: 0.18),
-              width: 1,
-            ),
+            top: BorderSide(color: theme.colorScheme.outlineVariant, width: 1),
           ),
         ),
-        child: Theme(
-          data: theme.copyWith(
-            colorScheme: theme.colorScheme.copyWith(
-              primary: const Color(0xFF6D1D32),
-              onPrimary: Colors.white,
-              primaryContainer: const Color(0xFFF7D6DC),
-              onPrimaryContainer: const Color(0xFF6D1D32),
-            ),
+        child: NavigationBar(
+          selectedIndex: currentIndex,
+          onDestinationSelected: (index) {
+            navigationShell.goBranch(
+              index,
+              initialLocation: index == currentIndex,
+            );
+          },
+          destinations: [
+          NavigationDestination(
+            icon: const Icon(Icons.today_outlined),
+            selectedIcon: const Icon(Icons.today),
+            label: AppStrings.t('Today', currentLang),
           ),
-          child: NavigationBar(
-            selectedIndex: currentIndex,
-            elevation: 0,
-            backgroundColor: const Color(0xFFFFF9FA),
-            indicatorColor: const Color(0xFFF7D6DC),
-            onDestinationSelected: (index) {
-              navigationShell.goBranch(
-                index,
-                initialLocation: index == currentIndex,
-              );
-            },
-            destinations: [
-              NavigationDestination(
-                icon: const Icon(Icons.timeline_outlined),
-                selectedIcon: const Icon(Icons.timeline),
-                label: AppStrings.t('Timeline', currentLang),
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.description_outlined),
-                selectedIcon: const Icon(Icons.description),
-                label: AppStrings.t('Records', currentLang),
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.fact_check_outlined),
-                selectedIcon: const Icon(Icons.fact_check),
-                label: AppStrings.t('Verify', currentLang),
-              ),
-              NavigationDestination(
-                icon: const Icon(Icons.trending_up_outlined),
-                selectedIcon: const Icon(Icons.trending_up),
-                label: AppStrings.t('Trends', currentLang),
-              ),
-            ],
+          NavigationDestination(
+            icon: const Icon(Icons.health_and_safety_outlined),
+            selectedIcon: const Icon(Icons.health_and_safety),
+            label: AppStrings.t('Care', currentLang),
           ),
+          NavigationDestination(
+            icon: const Icon(Icons.people_outline),
+            selectedIcon: const Icon(Icons.people),
+            label: AppStrings.t('Together', currentLang),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.menu_book_outlined),
+            selectedIcon: const Icon(Icons.menu_book),
+            label: AppStrings.t('Learn', currentLang),
+          ),
+          NavigationDestination(
+            icon: const Icon(Icons.folder_open_outlined),
+            selectedIcon: const Icon(Icons.folder_open),
+            label: AppStrings.t('Vault', currentLang),
+          ),
+        ],
         ),
       ),
     );

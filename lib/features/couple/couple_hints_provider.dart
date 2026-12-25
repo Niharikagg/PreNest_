@@ -337,7 +337,7 @@ class CoupleHintsNotifier extends Notifier<CoupleHintsState> {
           stage: PregnancyStage.postpartum,
         ),
       ],
-      quizAnswers: const {},
+      quizAnswers: {},
     );
   }
 

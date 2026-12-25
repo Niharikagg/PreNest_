@@ -73,35 +73,35 @@ class _PartnerSupportInsightCardState
       elevation: 0,
       color: Colors.white,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(20),
-        side: const BorderSide(color: AppTheme.borderLight, width: 1.1),
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppTheme.borderLight),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Row(
               children: [
                 Container(
-                  padding: const EdgeInsets.all(7),
+                  width: 42,
+                  height: 42,
                   decoration: BoxDecoration(
                     color: isPartner
                         ? const Color(0xFFFEF3C7)
                         : AppTheme.primaryTealLight,
-                    borderRadius: BorderRadius.circular(10),
+                    borderRadius: BorderRadius.circular(12),
                   ),
                   child: Icon(
                     isPartner
                         ? Icons.favorite_rounded
                         : Icons.psychology_outlined,
-                    size: 18,
                     color: isPartner
                         ? const Color(0xFFD97706)
                         : AppTheme.primaryTeal,
                   ),
                 ),
-                const SizedBox(width: 10),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -151,7 +151,7 @@ class _PartnerSupportInsightCardState
               decoration: BoxDecoration(
                 color: isPartner
                     ? const Color(0xFFFFFBEB)
-                    : const Color(0xFFF0FDFA),
+                    : const Color(0xFFFFF5F7),
                 borderRadius: BorderRadius.circular(12),
                 border: Border.all(
                   color: isPartner
@@ -168,7 +168,7 @@ class _PartnerSupportInsightCardState
                     size: 16,
                     color: isPartner
                         ? const Color(0xFFD97706)
-                        : const Color(0xFF0F766E),
+                        : const Color(0xFFE83E62),
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -183,7 +183,7 @@ class _PartnerSupportInsightCardState
                         fontWeight: FontWeight.w600,
                         color: isPartner
                             ? const Color(0xFF92400E)
-                            : const Color(0xFF115E59),
+                            : const Color(0xFFC43255),
                       ),
                     ),
                   ),
@@ -247,7 +247,7 @@ class _PartnerSupportInsightCardState
                                           : AppTheme.textDark,
                                     ),
                                     selectedColor: AppTheme.primaryTealLight,
-                                    backgroundColor: const Color(0xFFF8FAFC),
+                                    backgroundColor: const Color(0xFFFFF8FA),
                                     side: BorderSide(
                                       color: isSelected
                                           ? AppTheme.primaryTeal
@@ -306,70 +306,111 @@ class _ClinicalStageInsightCardState
   Widget build(BuildContext context) {
     final insight = ref.watch(moodStateInsightProvider);
 
-    return _insightDetailBox(
-      title: 'Clinical Stage Insight',
-      trailing: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-        decoration: BoxDecoration(
-          color: const Color(0xFFDCFCE7),
-          borderRadius: BorderRadius.circular(6),
-        ),
-        child: const Text(
-          'Non-Diagnostic',
-          style: TextStyle(
-            fontSize: 9.5,
-            fontWeight: FontWeight.bold,
-            color: Color(0xFF15803D),
-          ),
-        ),
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppTheme.borderLight),
       ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          Text(
-            insight.professionalGuidance,
-            maxLines: _clinicalExpanded ? null : 2,
-            overflow: _clinicalExpanded
-                ? TextOverflow.visible
-                : TextOverflow.ellipsis,
-            style: const TextStyle(
-              fontSize: 12.5,
-              color: AppTheme.textDark,
-              height: 1.4,
-            ),
-          ),
-          TextButton(
-            onPressed: () =>
-                setState(() => _clinicalExpanded = !_clinicalExpanded),
-            style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              visualDensity: VisualDensity.compact,
-            ),
-            child: Text(_clinicalExpanded ? 'Read less' : 'Read more'),
-          ),
-          if (_clinicalExpanded)
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
             Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                const Icon(
-                  Icons.verified_rounded,
-                  size: 12,
-                  color: AppTheme.primaryTeal,
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: const Icon(
+                    Icons.verified_user_outlined,
+                    color: Color(0xFF15803D),
+                  ),
                 ),
-                const SizedBox(width: 4),
-                Expanded(
+                const SizedBox(width: 12),
+                const Expanded(
                   child: Text(
-                    'Source: ${insight.sourceAttribution}',
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      fontWeight: FontWeight.w500,
-                      color: AppTheme.textMuted,
+                    'Clinical Stage Insight',
+                    style: TextStyle(
+                      fontSize: 14.5,
+                      fontWeight: FontWeight.bold,
+                      color: AppTheme.textDark,
+                    ),
+                  ),
+                ),
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 8,
+                    vertical: 3,
+                  ),
+                  decoration: BoxDecoration(
+                    color: const Color(0xFFDCFCE7),
+                    borderRadius: BorderRadius.circular(6),
+                  ),
+                  child: const Text(
+                    'Non-Diagnostic',
+                    style: TextStyle(
+                      fontSize: 9.5,
+                      fontWeight: FontWeight.bold,
+                      color: Color(0xFF15803D),
                     ),
                   ),
                 ),
               ],
             ),
-        ],
+            const SizedBox(height: 10),
+            Text(
+              insight.professionalGuidance,
+              maxLines: _clinicalExpanded ? null : 2,
+              overflow: _clinicalExpanded
+                  ? TextOverflow.visible
+                  : TextOverflow.ellipsis,
+              style: const TextStyle(
+                fontSize: 12.5,
+                color: AppTheme.textDark,
+                height: 1.4,
+              ),
+            ),
+            TextButton(
+              onPressed: () =>
+                  setState(() => _clinicalExpanded = !_clinicalExpanded),
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                visualDensity: VisualDensity.compact,
+              ),
+              child: Text(_clinicalExpanded ? 'Read less' : 'Read more'),
+            ),
+            if (_clinicalExpanded) ...[
+              const SizedBox(height: 4),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Icon(
+                    Icons.verified_rounded,
+                    size: 12,
+                    color: AppTheme.primaryTeal,
+                  ),
+                  const SizedBox(width: 4),
+                  Expanded(
+                    child: Text(
+                      'Source: ${insight.sourceAttribution}',
+                      style: const TextStyle(
+                        fontSize: 10.5,
+                        fontWeight: FontWeight.w500,
+                        color: AppTheme.textMuted,
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ),
       ),
     );
   }
@@ -393,50 +434,84 @@ class _DoctorVisitQuestionsCardState
     final countLabel =
         '${questions.length} ${questions.length == 1 ? 'question' : 'questions'}';
 
-    return Container(
-      decoration: BoxDecoration(
-        color: const Color(0xFFF8FAFC),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: AppTheme.borderLight),
+    return Card(
+      elevation: 0,
+      color: Colors.white,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: const BorderSide(color: AppTheme.borderLight),
       ),
       child: Column(
         children: [
           InkWell(
             onTap: () =>
                 setState(() => _questionsExpanded = !_questionsExpanded),
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(16),
             child: Padding(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
                 children: [
-                  const Icon(
-                    Icons.contact_support_outlined,
-                    size: 14,
-                    color: Color(0xFF0284C7),
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF3E8FF),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
+                    child: const Icon(
+                      Icons.contact_support_outlined,
+                      color: Color(0xFF7C3AED),
+                    ),
                   ),
-                  const SizedBox(width: 6),
+                  const SizedBox(width: 12),
                   const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Questions for Your Next Doctor Visit',
+                          style: TextStyle(
+                            fontSize: 14.5,
+                            fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Personalized discussion points for your doctor',
+                          style: TextStyle(
+                            fontSize: 12,
+                            color: AppTheme.textMuted,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 4,
+                    ),
+                    decoration: BoxDecoration(
+                      color: const Color(0xFFF1F5F9),
+                      borderRadius: BorderRadius.circular(12),
+                    ),
                     child: Text(
-                      'Questions for Your Next Doctor Visit',
-                      style: TextStyle(
-                        fontSize: 11.5,
+                      countLabel,
+                      style: const TextStyle(
+                        fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: AppTheme.textDark,
+                        color: Color(0xFF7C3AED),
                       ),
                     ),
                   ),
-                  Text(
-                    countLabel,
-                    style: const TextStyle(
-                      fontSize: 10.5,
-                      color: AppTheme.textMuted,
-                    ),
-                  ),
+                  const SizedBox(width: 4),
                   Icon(
                     _questionsExpanded
                         ? Icons.expand_less_rounded
                         : Icons.expand_more_rounded,
                     color: AppTheme.textMuted,
+                    size: 20,
                   ),
                 ],
               ),
@@ -447,41 +522,41 @@ class _DoctorVisitQuestionsCardState
             alignment: Alignment.topCenter,
             child: _questionsExpanded
                 ? Padding(
-                    padding: const EdgeInsets.fromLTRB(10, 0, 10, 10),
+                    padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
-                      children: questions
-                          .map(
-                            (question) => Padding(
-                              padding: const EdgeInsets.symmetric(
-                                vertical: 2.5,
-                              ),
-                              child: Row(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    '• ',
-                                    style: TextStyle(
-                                      fontSize: 13,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF0284C7),
+                      children: [
+                        const Divider(height: 1, color: AppTheme.borderLight),
+                        const SizedBox(height: 10),
+                        ...questions.map(
+                          (question) => Padding(
+                            padding: const EdgeInsets.symmetric(vertical: 4),
+                            child: Row(
+                              crossAxisAlignment: CrossAxisAlignment.start,
+                              children: [
+                                const Text(
+                                  '• ',
+                                  style: TextStyle(
+                                    fontSize: 14,
+                                    fontWeight: FontWeight.bold,
+                                    color: Color(0xFF7C3AED),
+                                  ),
+                                ),
+                                Expanded(
+                                  child: Text(
+                                    question,
+                                    style: const TextStyle(
+                                      fontSize: 12.5,
+                                      color: AppTheme.textDark,
+                                      height: 1.35,
                                     ),
                                   ),
-                                  Expanded(
-                                    child: Text(
-                                      question,
-                                      style: const TextStyle(
-                                        fontSize: 12,
-                                        color: AppTheme.textDark,
-                                        height: 1.3,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
+                                ),
+                              ],
                             ),
-                          )
-                          .toList(),
+                          ),
+                        ),
+                      ],
                     ),
                   )
                 : const SizedBox.shrink(),

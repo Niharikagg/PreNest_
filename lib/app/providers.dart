@@ -9,6 +9,7 @@ import '../core/security/flutter_secure_key_storage.dart';
 import '../core/security/local_auth_biometric_authenticator.dart';
 import '../features/reminders/local_reminder_service.dart';
 import '../features/reports/capture/document_scanner_service.dart';
+import '../features/records/report_document_storage.dart';
 import '../features/trends/default_trend_service.dart';
 import '../features/validity/default_validity_engine.dart';
 
@@ -44,7 +45,7 @@ final trendServiceProvider = Provider<TrendService>((ref) {
   return DefaultTrendService(validityEngine: validityEngine);
 });
 
-/// Provider for Pooja's persistent local reminder service.
+/// Provider for session-scoped local reminders.
 final localReminderServiceProvider = Provider<LocalReminderService>((ref) {
   return LocalReminderService();
 });
@@ -52,4 +53,8 @@ final localReminderServiceProvider = Provider<LocalReminderService>((ref) {
 /// Provider for Niharika's document scanner service.
 final documentScannerServiceProvider = Provider<DocumentScannerService>((ref) {
   return const DocumentScannerService();
+});
+
+final reportDocumentStorageProvider = Provider<ReportDocumentStorage>((ref) {
+  return const ReportDocumentStorage();
 });

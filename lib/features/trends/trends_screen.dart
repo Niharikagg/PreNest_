@@ -2,330 +2,483 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/providers.dart';
-import '../../core/models/trend_summary.dart';
-import '../../core/models/verified_result.dart';
+import '../../core/models/medical_report.dart';
+import '../onboarding/mode_selection_state.dart';
 import '../profile/profile_provider.dart';
 import '../records/records_provider.dart';
+import '../stage/stage_provider.dart';
+import 'trend_line_chart.dart';
+import 'trend_models.dart';
 
-class TrendsScreen extends ConsumerWidget {
+class TrendsScreen extends ConsumerStatefulWidget {
   const TrendsScreen({super.key});
 
   @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final activePartner = ref.watch(coupleProvider).activePartner;
-    final partnerRecords = ref.watch(activePartnerRecordsProvider);
-    final trendService = ref.read(trendServiceProvider);
+  ConsumerState<TrendsScreen> createState() => _TrendsScreenState();
+}
 
-    // Group records by standardized test name
-    final groupedRecords = <String, List<VerifiedResult>>{};
-    for (final record in partnerRecords) {
-      groupedRecords.putIfAbsent(record.testNameStd, () => []).add(record);
+class _TrendsScreenState extends ConsumerState<TrendsScreen> {
+  String? _activePersonId;
+  String? _selectedTestName;
+
+  @override
+  Widget build(BuildContext context) {
+    final couple = ref.watch(coupleProvider);
+    final partner = couple.activePartner;
+    if (_activePersonId != partner.id) {
+      _activePersonId = partner.id;
+      _selectedTestName = null;
     }
 
-    final testNames = groupedRecords.keys.toList()..sort();
-
+    final stage = ref.watch(stageProvider);
+    final activeMode = ref.watch(modeSelectionProvider).activeMode(stage);
+    final parameters = trendParametersFor(
+      partner,
+      periodMode: activeMode == PreNestMode.periodTracker,
+    );
+    final selectedParameter = parameters.firstWhere(
+      (parameter) => parameter.testName == _selectedTestName,
+      orElse: () => parameters.first,
+    );
+    final reports = ref.watch(reportsByPersonProvider(partner.id));
     final theme = Theme.of(context);
 
-    if (testNames.isEmpty) {
-      return Center(
+    return SafeArea(
+      child: Center(
         child: ConstrainedBox(
-          constraints: const BoxConstraints(maxWidth: 640),
-          child: Padding(
-            padding: const EdgeInsets.all(28.0),
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: [
-                Container(
-                  padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(
-                    color: const Color(0xFFE0F2FE),
-                    shape: BoxShape.circle,
-                    border: Border.all(
-                      color: const Color(0xFFBAE6FD),
-                      width: 1.5,
-                    ),
-                  ),
-                  child: const Icon(
-                    Icons.trending_up_rounded,
-                    size: 48,
-                    color: Color(0xFF0284C7),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                Text(
-                  'No lab reports yet — scan your first report to unlock safe trends',
-                  style: theme.textTheme.titleLarge?.copyWith(
-                    fontWeight: FontWeight.bold,
-                    color: const Color(0xFF0F172A),
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 8),
-                Text(
-                  'Once you verify clinical reports in PreNest, your longitudinal trajectories, safe reference ranges, and trimester flags will be visualized here.',
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: const Color(0xFF64748B),
-                    height: 1.45,
-                  ),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 24),
-                FilledButton.icon(
-                  onPressed: () => context.go('/verify'),
-                  icon: const Icon(Icons.document_scanner_rounded, size: 18),
-                  label: const Text('Scan & Verify Report'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFF0F766E),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-              ],
-            ),
-          ),
-        ),
-      );
-    }
-
-    return Center(
-      child: ConstrainedBox(
-        constraints: const BoxConstraints(maxWidth: 640),
-        child: ListView.builder(
-          padding: const EdgeInsets.all(16),
-          itemCount: testNames.length,
-          itemBuilder: (context, index) {
-            final testName = testNames[index];
-            final records = groupedRecords[testName]!;
-            final summary = trendService.summarize(records);
-            final unit = records.isNotEmpty ? records.first.unit : '';
-            final labelInfo = _getTrendLabelInfo(summary.labelKey);
-
-            return Card(
-              margin: const EdgeInsets.only(bottom: 12),
-              elevation: 0,
-              shape: RoundedRectangleBorder(
-                borderRadius: BorderRadius.circular(16),
-                side: BorderSide(
-                  color: theme.colorScheme.outlineVariant,
-                  width: 1,
+          constraints: const BoxConstraints(maxWidth: 760),
+          child: ListView(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 28),
+            children: [
+              Text(
+                'Trend Analysis',
+                style: theme.textTheme.headlineSmall?.copyWith(
+                  fontWeight: FontWeight.w800,
+                  color: const Color(0xFF2E1F27),
                 ),
               ),
-              color: Colors.white,
-              child: InkWell(
-                borderRadius: BorderRadius.circular(16),
-                onTap: () {
-                  context.push(
-                    '/records/detail/${Uri.encodeComponent(testName)}',
-                  );
+              const SizedBox(height: 4),
+              Text(
+                'Verified report readings for ${partner.name.trim().isEmpty ? partner.role : partner.name}',
+                key: const ValueKey('trend-profile-context'),
+                style: theme.textTheme.bodyMedium?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 16),
+              SegmentedButton<String>(
+                key: const ValueKey('trend-profile-selector'),
+                segments: [
+                  ButtonSegment(
+                    value: couple.primaryPartner.id,
+                    icon: const Icon(Icons.female_rounded),
+                    label: const Text('Her'),
+                  ),
+                  ButtonSegment(
+                    value: couple.secondaryPartner.id,
+                    icon: const Icon(Icons.male_rounded),
+                    label: const Text('Him'),
+                  ),
+                ],
+                selected: {partner.id},
+                onSelectionChanged: (selection) {
+                  if (selection.isNotEmpty) {
+                    ref
+                        .read(coupleProvider.notifier)
+                        .switchPartner(selection.first);
+                  }
                 },
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      // Header: Test Name & Trajectory badge
-                      Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        children: [
-                          Expanded(
-                            child: Text(
-                              testName,
-                              style: const TextStyle(
-                                fontWeight: FontWeight.bold,
-                                fontSize: 16,
-                              ),
-                            ),
-                          ),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 8,
-                              vertical: 3,
-                            ),
-                            decoration: BoxDecoration(
-                              color: labelInfo.color.withOpacity(0.12),
-                              borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: labelInfo.color.withOpacity(0.25),
-                              ),
-                            ),
-                            child: Row(
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  labelInfo.icon,
-                                  size: 14,
-                                  color: labelInfo.color,
-                                ),
-                                const SizedBox(width: 4),
-                                Text(
-                                  labelInfo.label,
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    fontWeight: FontWeight.bold,
-                                    color: labelInfo.color,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Current value and delta
-                      Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(
-                            summary.latestValue != null
-                                ? summary.latestValue.toString()
-                                : '--',
-                            style: TextStyle(
-                              fontSize: 24,
-                              fontWeight: FontWeight.bold,
-                              color: theme.colorScheme.primary,
-                            ),
-                          ),
-                          const SizedBox(width: 4),
-                          Text(
-                            unit,
-                            style: TextStyle(
-                              fontSize: 13,
-                              fontWeight: FontWeight.w600,
-                              color: theme.colorScheme.onSurfaceVariant,
-                            ),
-                          ),
-                          const Spacer(),
-                          if (summary.change != null && summary.count > 1) ...[
-                            Icon(
-                              summary.change! >= 0
-                                  ? Icons.arrow_upward
-                                  : Icons.arrow_downward,
-                              size: 14,
-                              color: summary.change! > 0
-                                  ? Colors.teal.shade700
-                                  : Colors.indigo.shade700,
-                            ),
-                            const SizedBox(width: 2),
-                            Text(
-                              '${summary.change! >= 0 ? "+" : ""}${summary.change} (${summary.changePercent! >= 0 ? "+" : ""}${summary.changePercent}%)',
-                              style: TextStyle(
-                                fontSize: 12,
-                                fontWeight: FontWeight.bold,
-                                color: summary.change! > 0
-                                    ? Colors.teal.shade700
-                                    : Colors.indigo.shade700,
-                              ),
-                            ),
-                          ] else ...[
-                            Text(
-                              '1 reading recorded',
-                              style: TextStyle(
-                                fontSize: 12,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                            ),
-                          ],
-                        ],
-                      ),
-                      const SizedBox(height: 12),
-
-                      // Range position bar
-                      ClipRRect(
-                        borderRadius: BorderRadius.circular(4),
-                        child: LinearProgressIndicator(
-                          value: summary.positionInRange ?? 0.5,
-                          minHeight: 6,
-                          backgroundColor: theme.colorScheme.outlineVariant,
-                          valueColor: AlwaysStoppedAnimation<Color>(
-                            _getPositionColor(summary.positionInRange ?? 0.5),
-                          ),
-                        ),
-                      ),
-                      const SizedBox(height: 10),
-
-                      // Bottom reason label
-                      Row(
-                        children: [
-                          Expanded(
-                            child: Text(
-                              summary.reason,
-                              style: TextStyle(
-                                fontSize: 11,
-                                color: theme.colorScheme.onSurfaceVariant,
-                              ),
-                              maxLines: 1,
-                              overflow: TextOverflow.ellipsis,
-                            ),
-                          ),
-                          Icon(
-                            Icons.chevron_right,
-                            size: 16,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                        ],
-                      ),
-                    ],
+              ),
+              const SizedBox(height: 16),
+              DropdownButtonFormField<String>(
+                key: ValueKey('trend-parameter-${partner.id}'),
+                initialValue: selectedParameter.testName,
+                isExpanded: true,
+                decoration: InputDecoration(
+                  labelText: 'Test parameter',
+                  filled: true,
+                  fillColor: Colors.white,
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.outlineVariant,
+                    ),
+                  ),
+                  enabledBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(14),
+                    borderSide: BorderSide(
+                      color: theme.colorScheme.outlineVariant,
+                    ),
+                  ),
+                  contentPadding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 12,
                   ),
                 ),
+                items: [
+                  for (final parameter in parameters)
+                    DropdownMenuItem(
+                      value: parameter.testName,
+                      child: Text(
+                        '${parameter.label} (${parameter.unit})',
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                ],
+                onChanged: (testName) {
+                  if (testName != null) {
+                    setState(() => _selectedTestName = testName);
+                  }
+                },
               ),
-            );
-          },
+              const SizedBox(height: 16),
+              reports.when(
+                loading: () => const _TrendLoadingState(),
+                error: (error, stackTrace) => _TrendErrorState(
+                  onRetry: () =>
+                      ref.invalidate(reportsByPersonProvider(partner.id)),
+                ),
+                data: (savedReports) => _buildTrend(
+                  context,
+                  reports: savedReports,
+                  personId: partner.id,
+                  parameter: selectedParameter,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
   }
 
-  static Color _getPositionColor(double pos) {
-    if (pos < 0.25) return Colors.blue.shade400;
-    if (pos > 0.8) return Colors.orange.shade600;
-    return Colors.teal.shade500;
-  }
+  Widget _buildTrend(
+    BuildContext context, {
+    required List<MedicalReport> reports,
+    required String personId,
+    required TrendParameter parameter,
+  }) {
+    final points = buildTrendPoints(
+      reports: reports,
+      personId: personId,
+      parameter: parameter,
+    );
+    final summary = summarizeTrend(points);
+    final theme = Theme.of(context);
 
-  static _TrendLabelData _getTrendLabelInfo(TrendLabelKey key) {
-    switch (key) {
-      case TrendLabelKey.firstResult:
-        return _TrendLabelData('Baseline', Icons.flag_outlined, Colors.blue);
-      case TrendLabelKey.changeTwo:
-        return _TrendLabelData(
-          '2-Point Shift',
-          Icons.compare_arrows,
-          Colors.purple,
-        );
-      case TrendLabelKey.movingUpSoFar:
-        return _TrendLabelData('Upward', Icons.trending_up, Colors.teal);
-      case TrendLabelKey.movingDownSoFar:
-        return _TrendLabelData('Downward', Icons.trending_down, Colors.indigo);
-      case TrendLabelKey.steady:
-        return _TrendLabelData('Steady', Icons.trending_flat, Colors.green);
-      case TrendLabelKey.notEnough:
-        return _TrendLabelData(
-          'Baseline Only',
-          Icons.fiber_manual_record,
-          Colors.grey,
-        );
-      case TrendLabelKey.cannotCompare:
-        return _TrendLabelData(
-          'Non-comparable',
-          Icons.warning_amber,
-          Colors.orange,
-        );
+    if (summary.count == 0) {
+      return _TrendEmptyState(
+        parameter: parameter,
+        profileName: ref.read(coupleProvider).activePartner.name,
+      );
     }
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        if (summary.containsSynthetic) ...[
+          const _SyntheticDataNotice(),
+          const SizedBox(height: 12),
+        ],
+        Container(
+          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          decoration: BoxDecoration(
+            color: Colors.white,
+            borderRadius: BorderRadius.circular(18),
+            border: Border.all(color: theme.colorScheme.outlineVariant),
+          ),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text(
+                parameter.label,
+                style: theme.textTheme.titleMedium?.copyWith(
+                  fontWeight: FontWeight.w700,
+                ),
+              ),
+              const SizedBox(height: 2),
+              Text(
+                parameter.referenceRange == null
+                    ? 'Measured in ${parameter.unit}'
+                    : 'Measured in ${parameter.unit} · Reference range: ${parameter.referenceRange}',
+                style: theme.textTheme.bodySmall?.copyWith(
+                  color: theme.colorScheme.onSurfaceVariant,
+                ),
+              ),
+              const SizedBox(height: 8),
+              TrendLineChart(
+                key: ValueKey('$personId:${parameter.testName}'),
+                points: points,
+                unit: parameter.unit,
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 16),
+        Text(
+          'At a glance',
+          style: theme.textTheme.titleMedium?.copyWith(
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+        const SizedBox(height: 10),
+        LayoutBuilder(
+          builder: (context, constraints) {
+            final itemWidth = (constraints.maxWidth - 10) / 2;
+            return Wrap(
+              spacing: 10,
+              runSpacing: 10,
+              children: [
+                SizedBox(
+                  width: itemWidth,
+                  child: _SummaryTile(
+                    label: 'Available readings',
+                    value: '${summary.count}',
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _SummaryTile(
+                    label: 'Earliest',
+                    value:
+                        '${_formatValue(summary.first!.value!)} ${parameter.unit}',
+                    detail: _formatDate(summary.first!.date),
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _SummaryTile(
+                    label: 'Latest',
+                    value:
+                        '${_formatValue(summary.latest!.value!)} ${parameter.unit}',
+                    detail: _formatDate(summary.latest!.date),
+                  ),
+                ),
+                SizedBox(
+                  width: itemWidth,
+                  child: _SummaryTile(
+                    label: 'Difference',
+                    value: summary.difference == null
+                        ? '—'
+                        : '${summary.difference! >= 0 ? '+' : ''}${_formatValue(summary.difference!)} ${parameter.unit}',
+                    detail: summary.difference == null
+                        ? 'One reading only'
+                        : 'Latest minus earliest',
+                  ),
+                ),
+              ],
+            );
+          },
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Descriptive readings only; this chart does not provide a medical interpretation.',
+          style: theme.textTheme.bodySmall?.copyWith(
+            color: theme.colorScheme.onSurfaceVariant,
+          ),
+          textAlign: TextAlign.center,
+        ),
+      ],
+    );
   }
 }
 
-class _TrendLabelData {
-  final String label;
-  final IconData icon;
-  final Color color;
+class _SyntheticDataNotice extends StatelessWidget {
+  const _SyntheticDataNotice();
 
-  _TrendLabelData(this.label, this.icon, this.color);
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('synthetic-trend-notice'),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF7ED),
+        borderRadius: BorderRadius.circular(12),
+        border: Border.all(color: const Color(0xFFFED7AA)),
+      ),
+      child: const Row(
+        children: [
+          Icon(Icons.science_outlined, size: 18, color: Color(0xFF9A3412)),
+          SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              'Includes synthetic demo readings; these are not genuine patient records.',
+              style: TextStyle(
+                color: Color(0xFF7C2D12),
+                fontSize: 12,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _SummaryTile extends StatelessWidget {
+  const _SummaryTile({required this.label, required this.value, this.detail});
+
+  final String label;
+  final String value;
+  final String? detail;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    return Container(
+      constraints: const BoxConstraints(minHeight: 82),
+      padding: const EdgeInsets.all(12),
+      decoration: BoxDecoration(
+        color: const Color(0xFFFFF8FA),
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(color: theme.colorScheme.outlineVariant),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Text(
+            label,
+            style: theme.textTheme.bodySmall?.copyWith(
+              color: theme.colorScheme.onSurfaceVariant,
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            value,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            style: theme.textTheme.titleSmall?.copyWith(
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          if (detail != null) ...[
+            const SizedBox(height: 2),
+            Text(
+              detail!,
+              style: theme.textTheme.labelSmall?.copyWith(
+                color: theme.colorScheme.onSurfaceVariant,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
+  }
+}
+
+class _TrendLoadingState extends StatelessWidget {
+  const _TrendLoadingState();
+
+  @override
+  Widget build(BuildContext context) => const Padding(
+    padding: EdgeInsets.all(48),
+    child: Center(
+      child: Column(
+        children: [
+          CircularProgressIndicator(),
+          SizedBox(height: 12),
+          Text('Loading verified report history…'),
+        ],
+      ),
+    ),
+  );
+}
+
+class _TrendEmptyState extends StatelessWidget {
+  const _TrendEmptyState({required this.parameter, required this.profileName});
+
+  final TrendParameter parameter;
+  final String profileName;
+
+  @override
+  Widget build(BuildContext context) {
+    final name = profileName.trim().isEmpty ? 'this profile' : profileName;
+    return Container(
+      key: const ValueKey('trend-empty-state'),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+      ),
+      child: Column(
+        children: [
+          const Icon(
+            Icons.show_chart_rounded,
+            size: 38,
+            color: Color(0xFF8A5668),
+          ),
+          const SizedBox(height: 12),
+          Text(
+            'No verified ${parameter.label} readings for $name yet.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.titleSmall
+                ?.copyWith(fontWeight: FontWeight.w700),
+          ),
+          const SizedBox(height: 6),
+          Text(
+            'Save a verified report containing this parameter to add it to the chart.',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodySmall,
+          ),
+          const SizedBox(height: 14),
+          OutlinedButton.icon(
+            onPressed: () => context.go('/verify'),
+            icon: const Icon(Icons.document_scanner_outlined, size: 18),
+            label: const Text('Scan and verify a report'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _TrendErrorState extends StatelessWidget {
+  const _TrendErrorState({required this.onRetry});
+
+  final VoidCallback onRetry;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      key: const ValueKey('trend-error-state'),
+      padding: const EdgeInsets.all(24),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: Theme.of(context).colorScheme.error),
+      ),
+      child: Column(
+        children: [
+          Icon(
+            Icons.error_outline_rounded,
+            size: 36,
+            color: Theme.of(context).colorScheme.error,
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Saved report history could not be loaded.',
+            textAlign: TextAlign.center,
+          ),
+          const SizedBox(height: 12),
+          OutlinedButton.icon(
+            onPressed: onRetry,
+            icon: const Icon(Icons.refresh),
+            label: const Text('Try again'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String _formatValue(double value) => value == value.roundToDouble()
+    ? value.toStringAsFixed(0)
+    : value.toStringAsFixed(1);
+
+String _formatDate(DateTime date) {
+  final day = date.day.toString().padLeft(2, '0');
+  final month = date.month.toString().padLeft(2, '0');
+  return '$day/$month/${date.year}';
 }

@@ -3,6 +3,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme.dart';
 import '../profile/profile_provider.dart';
 import 'entry_state.dart';
 
@@ -20,11 +21,11 @@ class PartnerOnboardingScreen extends ConsumerStatefulWidget {
 
 class _PartnerOnboardingScreenState
     extends ConsumerState<PartnerOnboardingScreen> {
-  static const _backgroundColor = Color(0xFFB23C59);
-  static const _wine = Color(0xFF4B0F1E);
-  static const _dark = Color(0xFF6D1D32);
-  static const _deep = Color(0xFF8E2B44);
-  static const _light = Color(0xFFF7D6DC);
+  static const _backgroundColor = AppTheme.scaffoldBg;
+  static const _wine = AppTheme.textDark;
+  static const _dark = AppTheme.primaryTeal;
+  static const _deep = AppTheme.warmRose;
+  static const _light = AppTheme.primaryTealLight;
 
   final TextEditingController _nameController = TextEditingController();
   final TextEditingController _codeController = TextEditingController();
@@ -72,8 +73,8 @@ class _PartnerOnboardingScreenState
       ),
     );
 
-    // 3. Route to /timeline (showing partner-focused dashboard view)
-    context.go('/timeline');
+    // 3. Route to Today in the main navigation.
+    context.go('/today');
   }
 
   @override
@@ -85,7 +86,7 @@ class _PartnerOnboardingScreenState
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          color: _light,
+          color: AppTheme.textDark,
           onPressed: () => context.go('/onboarding'),
         ),
         title: const Text(
@@ -93,7 +94,7 @@ class _PartnerOnboardingScreenState
           style: TextStyle(
             fontSize: 13,
             fontWeight: FontWeight.w700,
-            color: _light,
+            color: AppTheme.textMuted,
             letterSpacing: 1.8,
           ),
         ),
@@ -104,7 +105,7 @@ class _PartnerOnboardingScreenState
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_backgroundColor, _deep],
+            colors: [_backgroundColor, Color(0xFFFFEBF0)],
           ),
         ),
         child: Stack(
@@ -164,15 +165,15 @@ class _PartnerOnboardingScreenState
                             width: 68,
                             height: 68,
                             decoration: BoxDecoration(
-                              color: _wine.withValues(alpha: 0.3),
+                              color: AppTheme.primaryTealLight,
                               shape: BoxShape.circle,
                               border: Border.all(
-                                color: _light.withValues(alpha: 0.35),
+                                color: AppTheme.borderLight,
                               ),
                             ),
                             child: const Icon(
                               Icons.handshake_rounded,
-                              color: _light,
+                              color: _dark,
                               size: 34,
                             ),
                           ),
@@ -184,19 +185,19 @@ class _PartnerOnboardingScreenState
                           style: TextStyle(
                             fontSize: 27,
                             fontWeight: FontWeight.w800,
-                            color: _light,
+                            color: AppTheme.textDark,
                             letterSpacing: -0.5,
                           ),
                         ),
                         const SizedBox(height: 12),
-                        Text(
+                        const Text(
                           'Enter your name and the 6-character partner code '
                           'displayed on her PreNest home screen to link your '
                           'sessions.',
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 14,
-                            color: _light.withValues(alpha: 0.92),
+                            color: AppTheme.textMuted,
                             height: 1.55,
                           ),
                         ),
@@ -204,16 +205,16 @@ class _PartnerOnboardingScreenState
                         Container(
                           padding: const EdgeInsets.all(20),
                           decoration: BoxDecoration(
-                            color: const Color(0xE6F7D6DC),
+                            color: Colors.white,
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.4),
+                              color: AppTheme.borderLight,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: _wine.withValues(alpha: 0.16),
-                                blurRadius: 28,
-                                offset: const Offset(0, 12),
+                                color: _dark.withValues(alpha: 0.08),
+                                blurRadius: 24,
+                                offset: const Offset(0, 10),
                               ),
                             ],
                           ),
@@ -389,9 +390,9 @@ class _PartnerOnboardingScreenState
       errorText: errorText,
       prefixIcon: Icon(prefixIcon, color: _deep),
       filled: true,
-      fillColor: const Color(0xFFFFF9FA),
+      fillColor: AppTheme.scaffoldBg,
       contentPadding: const EdgeInsets.symmetric(horizontal: 15, vertical: 15),
-      enabledBorder: border(const Color(0xFFD99AA8)),
+      enabledBorder: border(AppTheme.borderLight),
       focusedBorder: border(_deep),
       errorBorder: border(Colors.red.shade700),
       focusedErrorBorder: border(Colors.red.shade700),

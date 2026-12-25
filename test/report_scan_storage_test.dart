@@ -15,7 +15,7 @@ void main() {
   }
 
   String reportsPath() =>
-      '${supportDirectory.path}${Platform.pathSeparator}reports';
+      '${supportDirectory.path}${Platform.pathSeparator}session_reports';
 
   Future<File> createSource(String name, List<int> bytes) async {
     final file = File('${sourceDirectory.path}${Platform.pathSeparator}$name');
@@ -40,7 +40,7 @@ void main() {
     }
   });
 
-  test('copies JPEG and PDF into persistent app support storage', () async {
+  test('copies JPEG and PDF into session app support storage', () async {
     final jpegSource = await createSource('scan.jpg', [1, 2, 3]);
     final pdfSource = await createSource('scan.pdf', [4, 5, 6]);
     final storage = createStorage();
@@ -57,7 +57,9 @@ void main() {
     expect(scan.pdfFile?.path, endsWith('original.pdf'));
     expect(
       scan.images.single.path,
-      contains('${Platform.pathSeparator}reports${Platform.pathSeparator}'),
+      contains(
+        '${Platform.pathSeparator}session_reports${Platform.pathSeparator}',
+      ),
     );
     expect(await scan.images.single.exists(), isTrue);
     expect(await scan.pdfFile!.exists(), isTrue);
@@ -128,5 +130,23 @@ void main() {
       ).exists(),
       isFalse,
     );
+  });
+
+  test('clears only session scans on the next launch', () async {
+    final sessionScans = Directory(reportsPath());
+    final savedScan = File(
+      '${sessionScans.path}${Platform.pathSeparator}scan.jpg',
+    );
+    final previousPersistentScans = Directory(
+      '${supportDirectory.path}${Platform.pathSeparator}reports',
+    );
+    await savedScan.parent.create(recursive: true);
+    await savedScan.writeAsBytes([1]);
+    await previousPersistentScans.create();
+
+    await createStorage().clearSessionScans();
+
+    expect(await sessionScans.exists(), isFalse);
+    expect(await previousPersistentScans.exists(), isTrue);
   });
 }

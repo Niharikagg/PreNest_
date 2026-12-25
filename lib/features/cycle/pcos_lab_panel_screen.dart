@@ -108,8 +108,8 @@ class PcosLabPanelScreen extends ConsumerWidget {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: marker.category == PcosLabCategory.metabolic
-                                ? const Color(0xFFCCFBF1)
-                                : const Color(0xFFFFE4E6),
+                                ? const Color(0xFFFFE9EF)
+                                : const Color(0xFFFFF0F4),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -377,8 +377,8 @@ class PcosLabPanelScreen extends ConsumerWidget {
         ? AppTheme.primaryTeal
         : AppTheme.warmRose;
     final containerColor = isMetabolic
-        ? const Color(0xFFCCFBF1)
-        : const Color(0xFFFFE4E6);
+        ? const Color(0xFFFFE9EF)
+        : const Color(0xFFFFF0F4);
 
     return InkWell(
       onTap: () => _showEditMarkerSheet(context, ref, marker),
@@ -402,7 +402,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withOpacity(0.02),
+              color: Colors.black.withValues(alpha: 0.02),
               blurRadius: 6,
               offset: const Offset(0, 2),
             ),
@@ -644,14 +644,14 @@ class PcosLabPanelScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFF0F766E), Color(0xFF115E59)],
+                      colors: [Color(0xFFE83E62), Color(0xFFC43255)],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
                     borderRadius: BorderRadius.circular(20),
                     boxShadow: [
                       BoxShadow(
-                        color: AppTheme.primaryTeal.withOpacity(0.2),
+                        color: AppTheme.primaryTeal.withValues(alpha: 0.2),
                         blurRadius: 10,
                         offset: const Offset(0, 4),
                       ),
@@ -665,7 +665,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: Colors.white.withOpacity(0.18),
+                              color: Colors.white.withValues(alpha: 0.18),
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -692,7 +692,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                                   'Extract TSH, AMH, HbA1c & insulin automatically',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFFCCFBF1),
+                                    color: Color(0xFFFFE9EF),
                                   ),
                                 ),
                               ],
@@ -828,7 +828,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFCCFBF1),
+                        color: const Color(0xFFFFE9EF),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -876,7 +876,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE4E6),
+                        color: const Color(0xFFFFF0F4),
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(

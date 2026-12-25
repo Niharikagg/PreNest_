@@ -9,7 +9,7 @@ import '../../app/theme.dart';
 import 'entry_state.dart';
 import 'mode_selection_state.dart';
 
-/// Two-phase onboarding finale micro-interaction screen before entering /timeline:
+/// Two-phase onboarding finale micro-interaction screen before entering /today:
 /// Phase 1: Automated 3-step checklist animation (~2.5s) setting up the app.
 /// Phase 2: Tactile "Tap and hold to start" interactive progress ring (~1.2s hold).
 class OnboardingFinaleScreen extends ConsumerStatefulWidget {
@@ -53,7 +53,7 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
           HapticFeedback.heavyImpact();
         } catch (_) {}
         if (mounted) {
-          context.go('/timeline');
+          context.go('/today');
         }
       }
     });
@@ -112,7 +112,7 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
   void _proceedDirectly() {
     if (!_navigated) {
       _navigated = true;
-      context.go('/timeline');
+      context.go('/today');
     }
   }
 
@@ -141,7 +141,7 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
         boxShadow: isActive
             ? [
                 BoxShadow(
-                  color: AppTheme.primaryTeal.withOpacity(0.08),
+                  color: AppTheme.primaryTeal.withValues(alpha: 0.08),
                   blurRadius: 10,
                   offset: const Offset(0, 4),
                 ),
@@ -246,7 +246,7 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
                           value: 1.0,
                           strokeWidth: 6,
                           valueColor: AlwaysStoppedAnimation<Color>(
-                            AppTheme.borderLight.withOpacity(0.8),
+                            AppTheme.borderLight.withValues(alpha: 0.8),
                           ),
                         ),
                       ),
@@ -281,14 +281,14 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
                                     AppTheme.primaryTealDark,
                                   ]
                                 : [
-                                    const Color(0xFF0F766E),
-                                    const Color(0xFF115E59),
+                                    const Color(0xFFE83E62),
+                                    const Color(0xFFC43255),
                                   ],
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: AppTheme.primaryTeal.withOpacity(
-                                isPressed ? 0.45 : 0.25,
+                              color: AppTheme.primaryTeal.withValues(
+                                alpha: isPressed ? 0.45 : 0.25,
                               ),
                               blurRadius: isPressed ? 20 : 12,
                               offset: const Offset(0, 6),

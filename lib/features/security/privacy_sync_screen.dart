@@ -25,8 +25,14 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
     final entry = ref.watch(entryProvider);
 
     return Scaffold(
-      backgroundColor: AppTheme.scaffoldBg,
-      appBar: AppBar(title: const Text('Security, Lock & Privacy')),
+      backgroundColor: const Color(0xFFFFF8FA),
+      appBar: AppBar(
+        title: const Text('Security, Lock & Privacy'),
+        backgroundColor: const Color(0xFFFFF8FA),
+        elevation: 0,
+        foregroundColor: AppTheme.textDark,
+        surfaceTintColor: Colors.transparent,
+      ),
       body: Center(
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
@@ -151,7 +157,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFE4E6),
+                            color: const Color(0xFFFFF0F4),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
@@ -488,12 +494,12 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                         secondary: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFCCFBF1),
+                            color: const Color(0xFFFFE9EF),
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
                             Icons.medication_rounded,
-                            color: Color(0xFF0F766E),
+                            color: Color(0xFFE83E62),
                             size: 20,
                           ),
                         ),
@@ -1003,7 +1009,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF0FDFA),
+                  color: const Color(0xFFFFF5F7),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFF99F6E4)),
                 ),

@@ -10,7 +10,6 @@ import '../insights/mood_state_insight_provider.dart';
 import '../profile/profile_provider.dart';
 import '../records/records_provider.dart';
 import '../records/vitals_log_screen.dart';
-import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
 import '../verify/verify_controller.dart';
 
@@ -23,6 +22,7 @@ class LabFactItem {
   final String referenceRange;
   final String statusLabel;
   final bool isFlagged;
+  final bool isSyntheticDemo;
 
   const LabFactItem({
     required this.testName,
@@ -31,6 +31,7 @@ class LabFactItem {
     required this.referenceRange,
     required this.statusLabel,
     this.isFlagged = false,
+    this.isSyntheticDemo = false,
   });
 }
 
@@ -251,6 +252,7 @@ final doctorSummaryProvider = Provider<DoctorSummaryData>((ref) {
             ? 'Confirmed'
             : 'Corrected',
         isFlagged: false,
+        isSyntheticDemo: latest.provenance == RecordProvenance.syntheticDemo,
       ),
     );
     seenTestNames.add(latest.testNameStd.toLowerCase());

@@ -2,6 +2,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme.dart';
+import '../cycle/cycle_tracker_provider.dart';
 import '../profile/profile_provider.dart';
 import '../stage/stage_provider.dart';
 import 'entry_state.dart';
@@ -28,11 +30,10 @@ class _StageCardInfo {
   });
 }
 
-/// Collect-first Onboarding setup flow for her ("For myself"):
-/// 1. Her Name (text field)
-/// 2. 2x2 Pastel Stage Grid (Period Tracker, Planning, Pregnant, Postpartum)
-/// 3. Key Date Screen (Last Period Date / Due Date / Delivery Date) with DatePicker & "Skip for now"
-/// 4. Generates a clean 6-character partner code (stored in her profile state) and routes to /timeline.
+/// Collect-first onboarding flow for "For myself":
+/// 1. Name and care stage
+/// 2. A key date, followed by cycle length for period tracking
+/// 3. A partner code, then navigation to /today
 class ModeSelectScreen extends ConsumerStatefulWidget {
   const ModeSelectScreen({super.key});
 
@@ -41,17 +42,20 @@ class ModeSelectScreen extends ConsumerStatefulWidget {
 }
 
 class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
-  static const _backgroundColor = Color(0xFFB23C59);
-  static const _wine = Color(0xFF4B0F1E);
-  static const _dark = Color(0xFF6D1D32);
-  static const _deep = Color(0xFF8E2B44);
-  static const _pink = Color(0xFFE07A94);
-  static const _light = Color(0xFFF7D6DC);
+  static const _backgroundColor = AppTheme.scaffoldBg;
+  static const _wine = AppTheme.textDark;
+  static const _dark = AppTheme.primaryTeal;
+  static const _deep = AppTheme.warmRose;
+  static const _pink = Color(0xFFFF9EB5);
+  static const _light = Colors.white;
 
-  int _currentStep = 0; // 0: Name, 1: Stage Grid, 2: Key Date
+  int _currentStep = 0;
   final TextEditingController _nameController = TextEditingController();
+  final TextEditingController _cycleLengthController = TextEditingController();
   PreNestMode _selectedMode = PreNestMode.pregnant;
   DateTime? _selectedDate;
+  DateTime? _selectedBleedingEndDate;
+  int? _averageCycleLength;
   String? _nameError;
 
   static const List<_StageCardInfo> _stageCards = [
@@ -60,36 +64,36 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       title: 'Period Tracker',
       subtitle: 'Cycle, symptoms & PCOD/PCOS',
       icon: Icons.water_drop_rounded,
-      accentColor: Color(0xFF8E2B44),
-      containerColor: Color(0xFFF7D6DC),
-      borderColor: Color(0xFFE7A8B6),
+      accentColor: Color(0xFFE83E62),
+      containerColor: Color(0xFFFFF0F4),
+      borderColor: Color(0xFFF5C6D2),
     ),
     _StageCardInfo(
       mode: PreNestMode.planningPregnancy,
       title: 'Planning for Pregnancy',
       subtitle: 'Preconception health & habits',
       icon: Icons.spa_rounded,
-      accentColor: Color(0xFF6D1D32),
-      containerColor: Color(0xFFFCE8EC),
-      borderColor: Color(0xFFE7A8B6),
+      accentColor: Color(0xFFFF5C7C),
+      containerColor: Color(0xFFFFF5F7),
+      borderColor: Color(0xFFF5C6D2),
     ),
     _StageCardInfo(
       mode: PreNestMode.pregnant,
       title: 'Pregnant',
       subtitle: 'Week-by-week & ANC care',
       icon: Icons.child_care_rounded,
-      accentColor: Color(0xFFB23C59),
-      containerColor: Color(0xFFF7D6DC),
-      borderColor: Color(0xFFE9A3B2),
+      accentColor: Color(0xFFE56B84),
+      containerColor: Color(0xFFFFEBF0),
+      borderColor: Color(0xFFF2B3C2),
     ),
     _StageCardInfo(
       mode: PreNestMode.postpartum,
       title: 'Postpartum',
       subtitle: 'Recovery & newborn milestones',
       icon: Icons.family_restroom_rounded,
-      accentColor: Color(0xFF4B0F1E),
-      containerColor: Color(0xFFF2C2CD),
-      borderColor: Color(0xFFD98A9C),
+      accentColor: Color(0xFFC43255),
+      containerColor: Color(0xFFFFE4EB),
+      borderColor: Color(0xFFEFA1B4),
     ),
   ];
 
@@ -103,6 +107,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
   @override
   void dispose() {
     _nameController.dispose();
+    _cycleLengthController.dispose();
     super.dispose();
   }
 
@@ -123,10 +128,12 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
   void _onStageSelected(PreNestMode mode) {
     setState(() {
       _selectedMode = mode;
-      // Adjust default suggested date
       switch (mode) {
         case PreNestMode.periodTracker:
-          _selectedDate = DateTime.now().subtract(const Duration(days: 12));
+          _selectedDate = null;
+          _selectedBleedingEndDate = null;
+          _averageCycleLength = null;
+          _cycleLengthController.clear();
           break;
         case PreNestMode.planningPregnancy:
           _selectedDate = DateTime.now().subtract(const Duration(days: 14));
@@ -149,6 +156,9 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
 
     switch (_selectedMode) {
       case PreNestMode.periodTracker:
+        firstDate = now.subtract(const Duration(days: 365));
+        lastDate = now;
+        break;
       case PreNestMode.planningPregnancy:
         firstDate = now.subtract(const Duration(days: 90));
         lastDate = now;
@@ -163,17 +173,69 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         break;
     }
 
-    final picked = await showDatePicker(
-      context: context,
-      initialDate:
-          _selectedDate != null &&
-              _selectedDate!.isAfter(firstDate) &&
-              _selectedDate!.isBefore(lastDate)
-          ? _selectedDate!
-          : now,
+    final initialDate =
+        _selectedDate != null &&
+            !_selectedDate!.isBefore(firstDate) &&
+            !_selectedDate!.isAfter(lastDate)
+        ? _selectedDate!
+        : now;
+    final picked = await _showDatePicker(
+      initialDate: initialDate,
       firstDate: firstDate,
       lastDate: lastDate,
       helpText: _getDatePickerHelpText(),
+    );
+
+    if (picked != null) {
+      setState(() {
+        _selectedDate = picked;
+        if (_selectedBleedingEndDate != null &&
+            _selectedBleedingEndDate!.isBefore(picked)) {
+          _selectedBleedingEndDate = null;
+        }
+      });
+    }
+  }
+
+  Future<void> _pickBleedingEndDate() async {
+    final startDate = _selectedDate;
+    if (startDate == null) return;
+
+    final now = DateTime.now();
+    final today = DateTime(now.year, now.month, now.day);
+    final firstDate = DateTime(startDate.year, startDate.month, startDate.day);
+    final lastDate = today;
+    final existingEndDate = _selectedBleedingEndDate;
+    final initialDate =
+        existingEndDate != null &&
+            !existingEndDate.isBefore(firstDate) &&
+            !existingEndDate.isAfter(lastDate)
+        ? existingEndDate
+        : firstDate;
+    final picked = await _showDatePicker(
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      helpText: 'Select the last day of full bleeding',
+    );
+
+    if (picked != null) {
+      setState(() => _selectedBleedingEndDate = picked);
+    }
+  }
+
+  Future<DateTime?> _showDatePicker({
+    required DateTime initialDate,
+    required DateTime firstDate,
+    required DateTime lastDate,
+    required String helpText,
+  }) {
+    return showDatePicker(
+      context: context,
+      initialDate: initialDate,
+      firstDate: firstDate,
+      lastDate: lastDate,
+      helpText: helpText,
       builder: (context, child) {
         final theme = Theme.of(context);
         return Theme(
@@ -190,18 +252,12 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         );
       },
     );
-
-    if (picked != null) {
-      setState(() {
-        _selectedDate = picked;
-      });
-    }
   }
 
   String _getDatePickerHelpText() {
     switch (_selectedMode) {
       case PreNestMode.periodTracker:
-        return 'Select Last Period Date (LMP)';
+        return 'Select the first day of full bleeding';
       case PreNestMode.planningPregnancy:
         return 'Select Last Period or Target Date';
       case PreNestMode.pregnant:
@@ -227,7 +283,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
   String _getKeyDateSubtitle() {
     switch (_selectedMode) {
       case PreNestMode.periodTracker:
-        return 'Helps predict cycle rhythm, safe follicular window, and ovulatory timing without late alerts.';
+        return 'Choose the first and last days of full bleeding. Day 1 is the first day of full bleeding, not spotting.';
       case PreNestMode.planningPregnancy:
         return 'Helps tailor preconception habit milestones, folic acid streaks, and baseline lab tracking.';
       case PreNestMode.pregnant:
@@ -240,6 +296,12 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
   void _finishOnboarding({bool skipDate = false}) {
     final name = _nameController.text.trim();
     final effectiveDate = skipDate ? null : _selectedDate;
+    if (_selectedMode == PreNestMode.periodTracker &&
+        (effectiveDate == null ||
+            _selectedBleedingEndDate == null ||
+            _averageCycleLength == null)) {
+      return;
+    }
 
     // Generate clean 6-character partner code
     final partnerCode = CoupleNotifier.generate6CharPartnerCode();
@@ -256,6 +318,17 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     // 2. Set mode and synchronized stage
     ref.read(modeSelectionProvider.notifier).selectMode(_selectedMode);
     ref.read(stageProvider.notifier).setStage(_selectedMode.stage);
+    if (_selectedMode == PreNestMode.periodTracker) {
+      ref
+          .read(cycleTrackerProvider.notifier)
+          .setLastPeriodDates(
+            startDate: effectiveDate!,
+            endDate: _selectedBleedingEndDate!,
+          );
+      ref
+          .read(cycleTrackerProvider.notifier)
+          .setAverageCycleLength(_averageCycleLength!);
+    }
 
     if (effectiveDate != null) {
       ref
@@ -278,8 +351,8 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       ),
     );
 
-    // Route to /timeline
-    context.go('/timeline');
+    // Route to Today in the main navigation.
+    context.go('/today');
   }
 
   String _formatDate(DateTime d) {
@@ -308,10 +381,10 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         backgroundColor: Colors.transparent,
         elevation: 0,
         surfaceTintColor: Colors.transparent,
-        foregroundColor: _light,
+        foregroundColor: AppTheme.textDark,
         leading: IconButton(
           icon: const Icon(Icons.arrow_back_rounded),
-          color: _light,
+          color: AppTheme.textDark,
           onPressed: () {
             if (_currentStep > 0) {
               setState(() => _currentStep--);
@@ -321,11 +394,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           },
         ),
         title: Text(
-          'Step ${_currentStep + 1} of 3',
+          'Step ${_currentStep + 1} of ${_selectedMode == PreNestMode.periodTracker ? 4 : 3}',
           style: const TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w700,
-            color: _light,
+            color: AppTheme.textMuted,
           ),
         ),
         centerTitle: true,
@@ -335,7 +408,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_backgroundColor, _deep],
+            colors: [_backgroundColor, Color(0xFFFFEBF0)],
           ),
         ),
         child: Stack(
@@ -408,8 +481,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       case 1:
         return _buildStageGridStep();
       case 2:
-      default:
         return _buildKeyDateStep();
+      case 3:
+        return _buildCycleLengthStep();
+      default:
+        return const SizedBox.shrink();
     }
   }
 
@@ -425,11 +501,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: _wine.withValues(alpha: 0.3),
+              color: AppTheme.primaryTealLight,
               shape: BoxShape.circle,
-              border: Border.all(color: _light.withValues(alpha: 0.35)),
+              border: Border.all(color: AppTheme.borderLight),
             ),
-            child: const Icon(Icons.badge_rounded, color: _light, size: 32),
+            child: const Icon(Icons.badge_rounded, color: _dark, size: 32),
           ),
         ),
         const SizedBox(height: 20),
@@ -439,7 +515,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           style: TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w800,
-            color: _light,
+            color: AppTheme.textDark,
             letterSpacing: -0.4,
           ),
         ),
@@ -447,16 +523,20 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         const Text(
           'Your name personalizes your daily health timeline, clinical doctor summary, and care reminders.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: _light, height: 1.45),
+          style: TextStyle(
+            fontSize: 14,
+            color: AppTheme.textMuted,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: 32),
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFE9A3B2)),
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: AppTheme.borderLight),
           ),
-          color: const Color(0xE6F7D6DC),
+          color: Colors.white,
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
             child: TextField(
@@ -524,7 +604,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           style: const TextStyle(
             fontSize: 24,
             fontWeight: FontWeight.w800,
-            color: _light,
+            color: AppTheme.textDark,
             letterSpacing: -0.4,
           ),
         ),
@@ -532,7 +612,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         const Text(
           'PreNest tailors its clinical guidance, vitals trackers, and checklists to your active stage.',
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14, color: _light, height: 1.45),
+          style: TextStyle(
+            fontSize: 14,
+            color: AppTheme.textMuted,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: 28),
 
@@ -560,9 +644,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
                   duration: const Duration(milliseconds: 200),
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: isSelected
-                        ? card.containerColor.withValues(alpha: 0.96)
-                        : const Color(0xD9F7D6DC),
+                    color: isSelected ? Colors.white : card.containerColor,
                     borderRadius: BorderRadius.circular(22),
                     border: Border.all(
                       color: isSelected ? card.accentColor : card.borderColor,
@@ -684,7 +766,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     );
   }
 
-  // STEP 3: Key Date Screen with DatePicker & "Skip for now"
+  // STEP 3: Key date screen; period tracking continues to cycle length.
   Widget _buildKeyDateStep() {
     final title = _getKeyDateTitle();
     final subtitle = _getKeyDateSubtitle();
@@ -699,13 +781,13 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
             width: 64,
             height: 64,
             decoration: BoxDecoration(
-              color: _wine.withValues(alpha: 0.3),
+              color: AppTheme.primaryTealLight,
               shape: BoxShape.circle,
-              border: Border.all(color: _light.withValues(alpha: 0.35)),
+              border: Border.all(color: AppTheme.borderLight),
             ),
             child: const Icon(
               Icons.calendar_month_rounded,
-              color: _light,
+              color: _dark,
               size: 32,
             ),
           ),
@@ -717,7 +799,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           style: const TextStyle(
             fontSize: 22,
             fontWeight: FontWeight.w800,
-            color: _light,
+            color: AppTheme.textDark,
             letterSpacing: -0.4,
           ),
         ),
@@ -725,7 +807,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         Text(
           subtitle,
           textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 13.5, color: _light, height: 1.45),
+          style: const TextStyle(
+            fontSize: 13.5,
+            color: AppTheme.textMuted,
+            height: 1.45,
+          ),
         ),
         const SizedBox(height: 32),
 
@@ -733,10 +819,10 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
         Card(
           elevation: 0,
           shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(20),
-            side: const BorderSide(color: Color(0xFFE7A8B6), width: 1.5),
+            borderRadius: BorderRadius.circular(24),
+            side: const BorderSide(color: AppTheme.borderLight, width: 1.5),
           ),
-          color: const Color(0xE6F7D6DC),
+          color: Colors.white,
           child: InkWell(
             borderRadius: BorderRadius.circular(20),
             onTap: _pickKeyDate,
@@ -762,8 +848,10 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
-                          'Selected Date',
+                        Text(
+                          _selectedMode == PreNestMode.periodTracker
+                              ? 'Day 1 of last period'
+                              : 'Selected Date',
                           style: TextStyle(
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -795,11 +883,214 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           ),
         ),
 
+        if (_selectedMode == PreNestMode.periodTracker) ...[
+          const SizedBox(height: 12),
+          Card(
+            elevation: 0,
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(24),
+              side: const BorderSide(color: AppTheme.borderLight, width: 1.5),
+            ),
+            color: Colors.white,
+            child: InkWell(
+              borderRadius: BorderRadius.circular(20),
+              onTap: _selectedDate == null ? null : _pickBleedingEndDate,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 20,
+                  vertical: 20,
+                ),
+                child: Row(
+                  children: [
+                    Container(
+                      padding: const EdgeInsets.all(12),
+                      decoration: BoxDecoration(
+                        color: Colors.white,
+                        shape: BoxShape.circle,
+                        border: Border.all(color: const Color(0xFFE7A8B6)),
+                      ),
+                      child: const Icon(
+                        Icons.event_available_rounded,
+                        color: _deep,
+                        size: 26,
+                      ),
+                    ),
+                    const SizedBox(width: 16),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          const Text(
+                            'Last day of bleeding',
+                            style: TextStyle(
+                              fontSize: 12,
+                              fontWeight: FontWeight.w600,
+                              color: _deep,
+                            ),
+                          ),
+                          const SizedBox(height: 4),
+                          Text(
+                            _selectedBleedingEndDate != null
+                                ? _formatDate(_selectedBleedingEndDate!)
+                                : _selectedDate == null
+                                ? 'Choose start date first'
+                                : 'Tap to select date',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.bold,
+                              color: _wine,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(
+                      Icons.edit_calendar_rounded,
+                      color: _deep,
+                      size: 22,
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+
         const SizedBox(height: 32),
 
-        // Primary Action: Finish & Enter PreNest
         FilledButton(
-          onPressed: () => _finishOnboarding(skipDate: false),
+          onPressed: _selectedMode == PreNestMode.periodTracker
+              ? _selectedDate == null || _selectedBleedingEndDate == null
+                    ? null
+                    : () => setState(() => _currentStep = 3)
+              : () => _finishOnboarding(skipDate: false),
+          style: FilledButton.styleFrom(
+            backgroundColor: _dark,
+            foregroundColor: Colors.white,
+            padding: const EdgeInsets.symmetric(vertical: 16),
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(16),
+            ),
+          ),
+          child: Row(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Flexible(
+                child: Text(
+                  _selectedMode == PreNestMode.periodTracker
+                      ? 'Next'
+                      : 'Complete Setup & Enter PreNest',
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
+              ),
+              SizedBox(width: 8),
+              Icon(
+                _selectedMode == PreNestMode.periodTracker
+                    ? Icons.arrow_forward_rounded
+                    : Icons.check_rounded,
+                size: 18,
+              ),
+            ],
+          ),
+        ),
+
+        if (_selectedMode != PreNestMode.periodTracker) ...[
+          const SizedBox(height: 14),
+          TextButton(
+            onPressed: () => _finishOnboarding(skipDate: true),
+            style: TextButton.styleFrom(
+              foregroundColor: AppTheme.primaryTealDark,
+              padding: const EdgeInsets.symmetric(vertical: 12),
+            ),
+            child: const Text(
+              'Skip for now',
+              style: TextStyle(
+                fontSize: 14,
+                fontWeight: FontWeight.w600,
+                decoration: TextDecoration.underline,
+              ),
+            ),
+          ),
+        ],
+      ],
+    );
+  }
+
+  Widget _buildCycleLengthStep() {
+    return Column(
+      key: const ValueKey('step_cycle_length'),
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const SizedBox(height: 8),
+        Center(
+          child: Container(
+            width: 64,
+            height: 64,
+            decoration: BoxDecoration(
+              color: AppTheme.primaryTealLight,
+              shape: BoxShape.circle,
+              border: Border.all(color: AppTheme.borderLight),
+            ),
+            child: const Icon(Icons.autorenew_rounded, color: _dark, size: 32),
+          ),
+        ),
+        const SizedBox(height: 20),
+        const Text(
+          'What is your usual cycle length?',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 22,
+            fontWeight: FontWeight.w800,
+            color: AppTheme.textDark,
+            letterSpacing: -0.4,
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Text(
+          'Count from day 1 of one period to day 1 of the next.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            fontSize: 13.5,
+            color: AppTheme.textMuted,
+            height: 1.45,
+          ),
+        ),
+        const SizedBox(height: 32),
+        TextField(
+          key: const ValueKey('average-cycle-length'),
+          controller: _cycleLengthController,
+          keyboardType: TextInputType.number,
+          decoration: const InputDecoration(
+            labelText: 'Usual cycle length (days)',
+            helperText: 'Enter 21 to 60 days',
+            prefixIcon: Icon(Icons.autorenew_rounded),
+          ),
+          onChanged: (value) {
+            final days = int.tryParse(value);
+            setState(() {
+              _averageCycleLength = days != null && days >= 21 && days <= 60
+                  ? days
+                  : null;
+            });
+          },
+        ),
+        const SizedBox(height: 12),
+        const Text(
+          'Ovulation and luteal timing vary. These estimates are not reliable contraception or a diagnosis.',
+          textAlign: TextAlign.center,
+          style: TextStyle(
+            color: AppTheme.textMuted,
+            fontSize: 12,
+            height: 1.4,
+          ),
+        ),
+        const SizedBox(height: 32),
+        FilledButton(
+          onPressed: _averageCycleLength == null
+              ? null
+              : () => _finishOnboarding(skipDate: false),
           style: FilledButton.styleFrom(
             backgroundColor: _dark,
             foregroundColor: Colors.white,
@@ -811,32 +1102,17 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           child: const Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(
-                'Complete Setup & Enter PreNest',
-                style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+              Flexible(
+                child: Text(
+                  'Complete Setup & Enter PreNest',
+                  textAlign: TextAlign.center,
+                  maxLines: 2,
+                  style: TextStyle(fontSize: 15, fontWeight: FontWeight.bold),
+                ),
               ),
               SizedBox(width: 8),
               Icon(Icons.check_rounded, size: 18),
             ],
-          ),
-        ),
-
-        const SizedBox(height: 14),
-
-        // Secondary Action: Skip for now
-        TextButton(
-          onPressed: () => _finishOnboarding(skipDate: true),
-          style: TextButton.styleFrom(
-            foregroundColor: _light,
-            padding: const EdgeInsets.symmetric(vertical: 12),
-          ),
-          child: const Text(
-            'Skip for now',
-            style: TextStyle(
-              fontSize: 14,
-              fontWeight: FontWeight.w600,
-              decoration: TextDecoration.underline,
-            ),
           ),
         ),
       ],

@@ -145,7 +145,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFE4E6),
+                                color: const Color(0xFFFFF0F4),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -182,7 +182,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                               ),
                               decoration: BoxDecoration(
                                 color: state.hasSelected
-                                    ? const Color(0xFFFFE4E6)
+                                    ? const Color(0xFFFFF0F4)
                                     : const Color(0xFFF1F5F9),
                                 borderRadius: BorderRadius.circular(12),
                               ),
@@ -236,7 +236,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                           boxShadow: isChecked
                               ? [
                                   BoxShadow(
-                                    color: AppTheme.warmRose.withOpacity(0.06),
+                                    color: AppTheme.warmRose.withValues(alpha: 0.06),
                                     blurRadius: 8,
                                     offset: const Offset(0, 2),
                                   ),
@@ -250,7 +250,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: isChecked
-                                    ? const Color(0xFFFFE4E6)
+                                    ? const Color(0xFFFFF0F4)
                                     : const Color(0xFFF8FAFC),
                                 borderRadius: BorderRadius.circular(10),
                               ),
@@ -331,7 +331,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCCFBF1),
+                                color: const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -372,7 +372,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(12),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDFA),
+                            color: const Color(0xFFFFF5F7),
                             borderRadius: BorderRadius.circular(12),
                             border: Border.all(color: const Color(0xFF99F6E4)),
                           ),
@@ -390,7 +390,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                                   state.patternSummary,
                                   style: const TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFF115E59),
+                                    color: Color(0xFFC43255),
                                     height: 1.35,
                                   ),
                                 ),
@@ -426,7 +426,7 @@ class PcosSelfCheckScreen extends ConsumerWidget {
                                   height: 22,
                                   margin: const EdgeInsets.only(top: 2),
                                   decoration: const BoxDecoration(
-                                    color: Color(0xFFCCFBF1),
+                                    color: Color(0xFFFFE9EF),
                                     shape: BoxShape.circle,
                                   ),
                                   child: Center(

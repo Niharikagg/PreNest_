@@ -432,7 +432,7 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
         Container(
           padding: const EdgeInsets.all(6),
           decoration: BoxDecoration(
-            color: color.withOpacity(0.12),
+            color: color.withValues(alpha: 0.12),
             borderRadius: BorderRadius.circular(8),
           ),
           child: Icon(icon, size: 18, color: color),
@@ -512,12 +512,26 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                       children: [
                         Padding(
                           padding: const EdgeInsets.symmetric(vertical: 6.0),
-                          child: Text(
-                            lab.testName,
-                            style: const TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w600,
-                            ),
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(
+                                lab.testName,
+                                style: const TextStyle(
+                                  fontSize: 12,
+                                  fontWeight: FontWeight.w600,
+                                ),
+                              ),
+                              if (lab.isSyntheticDemo)
+                                const Text(
+                                  'SYNTHETIC DEMO',
+                                  style: TextStyle(
+                                    fontSize: 9,
+                                    fontWeight: FontWeight.w700,
+                                    color: Color(0xFF9A3412),
+                                  ),
+                                ),
+                            ],
                           ),
                         ),
                         Padding(
@@ -657,8 +671,8 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: cycle.irregularCycleMode
-                        ? const Color(0xFFFFE4E6)
-                        : const Color(0xFFCCFBF1),
+                        ? const Color(0xFFFFF0F4)
+                        : const Color(0xFFFFE9EF),
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -799,7 +813,7 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                         ),
                         decoration: BoxDecoration(
                           color: obs.isAttentionNeeded
-                              ? const Color(0xFFFFE4E6)
+                              ? const Color(0xFFFFF0F4)
                               : AppTheme.primaryTealLight,
                           borderRadius: BorderRadius.circular(4),
                         ),
@@ -1003,7 +1017,7 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                     children: [
                       CircleAvatar(
                         radius: 9,
-                        backgroundColor: const Color(0xFFFFE4E6),
+                        backgroundColor: const Color(0xFFFFF0F4),
                         child: Text(
                           '$idx',
                           style: const TextStyle(
@@ -1145,7 +1159,7 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
         border: const Border(top: BorderSide(color: AppTheme.borderLight)),
         boxShadow: [
           BoxShadow(
-            color: Colors.black.withOpacity(0.04),
+            color: Colors.black.withValues(alpha: 0.04),
             blurRadius: 6,
             offset: const Offset(0, -2),
           ),

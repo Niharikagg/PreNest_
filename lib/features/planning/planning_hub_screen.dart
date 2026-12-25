@@ -57,7 +57,7 @@ class PlanningHubScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCCFBF1),
+                                color: const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -125,7 +125,7 @@ class PlanningHubScreen extends ConsumerWidget {
                 // 2. Shared Partner Focus: Both, For Her, For Him
                 Card(
                   elevation: 0,
-                  color: const Color(0xFFF0FDFA),
+                  color: const Color(0xFFFFF5F7),
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                     side: const BorderSide(color: Color(0xFF99F6E4)),
@@ -152,7 +152,7 @@ class PlanningHubScreen extends ConsumerWidget {
                                 vertical: 2,
                               ),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFCCFBF1),
+                                color: const Color(0xFFFFE9EF),
                                 borderRadius: BorderRadius.circular(8),
                               ),
                               child: const Text(
@@ -323,7 +323,7 @@ class PlanningHubScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDone
-                                      ? const Color(0xFF15803D).withOpacity(0.8)
+                                      ? const Color(0xFF15803D).withValues(alpha: 0.8)
                                       : AppTheme.textMuted,
                                 ),
                               ),
@@ -456,10 +456,10 @@ class PlanningHubScreen extends ConsumerWidget {
                                   ),
                                   decoration: BoxDecoration(
                                     color: task.targetRole == 'Her'
-                                        ? const Color(0xFFFFE4E6)
+                                        ? const Color(0xFFFFF0F4)
                                         : task.targetRole == 'Him'
                                         ? const Color(0xFFE0F2FE)
-                                        : const Color(0xFFCCFBF1),
+                                        : const Color(0xFFFFE9EF),
                                     borderRadius: BorderRadius.circular(6),
                                   ),
                                   child: Text(
@@ -484,7 +484,7 @@ class PlanningHubScreen extends ConsumerWidget {
                                 style: TextStyle(
                                   fontSize: 12,
                                   color: isDone
-                                      ? const Color(0xFF15803D).withOpacity(0.8)
+                                      ? const Color(0xFF15803D).withValues(alpha: 0.8)
                                       : AppTheme.textMuted,
                                 ),
                               ),

@@ -141,8 +141,8 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               width: double.infinity,
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
               decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withOpacity(
-                  0.55,
+                color: theme.colorScheme.surfaceContainerHighest.withValues(
+                  alpha: 0.55,
                 ),
                 border: Border(
                   bottom: BorderSide(
@@ -263,7 +263,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     child: ListView.separated(
                       scrollDirection: Axis.horizontal,
                       itemCount: quickPrompts.length,
-                      separatorBuilder: (_, __) => const SizedBox(width: 8),
+                      separatorBuilder: (_, _) => const SizedBox(width: 8),
                       itemBuilder: (context, idx) {
                         final prompt = quickPrompts[idx];
                         return ActionChip(
@@ -320,7 +320,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                             hintText: 'Ask PreNest anything...',
                             filled: true,
                             fillColor: theme.colorScheme.surfaceContainerHighest
-                                .withOpacity(0.4),
+                                .withValues(alpha: 0.4),
                             contentPadding: const EdgeInsets.symmetric(
                               horizontal: 16,
                               vertical: 10,
@@ -413,7 +413,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
               Text(
                 timeStr,
                 style: theme.textTheme.labelSmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant.withOpacity(0.7),
+                  color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.7),
                   fontSize: 10,
                 ),
               ),
@@ -444,14 +444,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 boxShadow: isUser
                     ? [
                         BoxShadow(
-                          color: theme.colorScheme.primary.withOpacity(0.15),
+                          color: theme.colorScheme.primary.withValues(alpha: 0.15),
                           blurRadius: 4,
                           offset: const Offset(0, 2),
                         ),
                       ]
                     : [
                         BoxShadow(
-                          color: Colors.black.withOpacity(0.03),
+                          color: Colors.black.withValues(alpha: 0.03),
                           blurRadius: 4,
                           offset: const Offset(0, 1),
                         ),

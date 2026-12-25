@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/theme.dart';
 import '../profile/profile_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
@@ -46,7 +47,12 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
     }).toList();
 
     return Scaffold(
+      backgroundColor: const Color(0xFFFFF8FA),
       appBar: AppBar(
+        backgroundColor: const Color(0xFFFFF8FA),
+        elevation: 0,
+        foregroundColor: AppTheme.textDark,
+        surfaceTintColor: Colors.transparent,
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -104,7 +110,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: BorderSide(
-                    color: const Color(0xFFE11D48).withOpacity(0.3),
+                    color: const Color(0xFFE11D48).withValues(alpha: 0.3),
                     width: 1.2,
                   ),
                 ),
@@ -115,12 +121,16 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                     children: [
                       Row(
                         children: [
-                          CircleAvatar(
-                            radius: 18,
-                            backgroundColor: const Color(0xFFFFE4E6),
+                          Container(
+                            width: 42,
+                            height: 42,
+                            decoration: BoxDecoration(
+                              color: const Color(0xFFFFF0F4),
+                              borderRadius: BorderRadius.circular(12),
+                            ),
                             child: const Icon(
                               Icons.favorite_rounded,
-                              size: 18,
+                              size: 20,
                               color: Color(0xFFE11D48),
                             ),
                           ),
@@ -171,29 +181,30 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                                 ? const Color(0xFFFFF1F2)
                                 : Colors.white,
                           ),
-                          child: RadioListTile<String>(
-                            dense: true,
-                            value: opt,
+                          child: RadioGroup<String>(
                             groupValue: _selectedSupportOption,
-                            activeColor: const Color(0xFFE11D48),
-                            title: Text(
-                              opt,
-                              style: TextStyle(
-                                fontSize: 13.5,
-                                fontWeight: isSelected
-                                    ? FontWeight.w600
-                                    : FontWeight.normal,
-                                color: isSelected
-                                    ? const Color(0xFFBE123C)
-                                    : const Color(0xFF0F172A),
-                              ),
-                            ),
                             onChanged: (val) {
                               setState(() {
                                 _selectedSupportOption = val;
                                 _justSubmittedCheckIn = false;
                               });
                             },
+                            child: RadioListTile<String>(
+                              dense: true,
+                              value: opt,
+                              title: Text(
+                                opt,
+                                style: TextStyle(
+                                  fontSize: 13.5,
+                                  fontWeight: isSelected
+                                      ? FontWeight.w600
+                                      : FontWeight.normal,
+                                  color: isSelected
+                                      ? const Color(0xFFBE123C)
+                                      : const Color(0xFF0F172A),
+                                ),
+                              ),
+                            ),
                           ),
                         );
                       }),
@@ -219,7 +230,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                                   : Icons.lock_outline_rounded,
                               size: 16,
                               color: _optInToSendHint
-                                  ? const Color(0xFF0F766E)
+                                  ? const Color(0xFFE83E62)
                                   : Colors.grey,
                             ),
                             const SizedBox(width: 8),
@@ -249,7 +260,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                             ),
                             Switch(
                               value: _optInToSendHint,
-                              activeColor: const Color(0xFF0F766E),
+                              activeThumbColor: const Color(0xFFE83E62),
                               onChanged: (val) {
                                 setState(() {
                                   _optInToSendHint = val;
@@ -285,7 +296,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       behavior: SnackBarBehavior.floating,
-                                      backgroundColor: const Color(0xFF0F766E),
+                                      backgroundColor: const Color(0xFFE83E62),
                                       content: Text(
                                         _optInToSendHint
                                             ? 'Gentle hint shared with ${otherPartner.name}!'
@@ -390,7 +401,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                               Icons.add_circle_outline,
                               size: 20,
                             ),
-                            color: const Color(0xFF0F766E),
+                            color: const Color(0xFFE83E62),
                             tooltip: 'Add reminder',
                             onPressed: () =>
                                 _showAddCheckupDialog(context, currentStage),
@@ -643,7 +654,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                   decoration: BoxDecoration(
                     color: question.isMythBuster
                         ? const Color(0xFFFEF3C7)
-                        : const Color(0xFFCCFBF1),
+                        : const Color(0xFFFFE9EF),
                     borderRadius: BorderRadius.circular(8),
                   ),
                   child: Text(
@@ -653,7 +664,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                       fontWeight: FontWeight.bold,
                       color: question.isMythBuster
                           ? const Color(0xFFB45309)
-                          : const Color(0xFF0F766E),
+                          : const Color(0xFFE83E62),
                     ),
                   ),
                 ),
@@ -692,7 +703,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                   }
                 } else if (isSelected) {
                   borderColor = theme.colorScheme.primary;
-                  bgColor = theme.colorScheme.primaryContainer.withOpacity(0.3);
+                  bgColor = theme.colorScheme.primaryContainer.withValues(alpha: 0.3);
                 }
               }
 
@@ -763,7 +774,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                     const Icon(
                       Icons.lightbulb_outline_rounded,
                       size: 16,
-                      color: Color(0xFF0F766E),
+                      color: Color(0xFFE83E62),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -812,7 +823,7 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                   ),
                   const SizedBox(height: 12),
                   DropdownButtonFormField<String>(
-                    value: category,
+                    initialValue: category,
                     decoration: const InputDecoration(labelText: 'Category'),
                     items: const [
                       DropdownMenuItem(
