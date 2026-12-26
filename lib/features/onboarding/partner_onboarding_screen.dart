@@ -38,6 +38,7 @@ class _PartnerOnboardingScreenState
   final TextEditingController _codeController = TextEditingController();
   String? _nameError;
   String? _codeError;
+  bool _isConnecting = false;
 
   @override
   void dispose() {
@@ -46,7 +47,9 @@ class _PartnerOnboardingScreenState
     super.dispose();
   }
 
-  void _onConnect() {
+  Future<void> _onConnect() async {
+    if (_isConnecting) return;
+
     final name = _nameController.text.trim();
     final rawCode = _codeController.text.trim().toUpperCase();
 
@@ -61,63 +64,101 @@ class _PartnerOnboardingScreenState
       return;
     }
 
-    // 1. Look up Mother's local sync snapshot (if it exists on this device).
-    final syncSnapshot = ref
-        .read(coupleSyncRepositoryProvider)
-        .loadSnapshotByCodeSync(rawCode);
-
-    // 2. Link session as Father in coupleProvider (never picks stage manually).
-    ref
-        .read(coupleProvider.notifier)
-        .completeOnboardingWithPartnerCode(
-          partnerName: name,
-          partnerCode: rawCode,
-          syncedMotherSnapshot: syncSnapshot,
-        );
-
-    // 3. Link pairing status & bind Mother's active stage/mode in entryProvider.
-    ref.read(entryProvider.notifier).pairWithCode(rawCode);
-
-    // 4. Persist Father's role, name & onboarding completion locally.
-    unawaited(
-      ref.read(onboardingPersistenceProvider).setUserRole(UserRole.father.name),
-    );
-    unawaited(ref.read(onboardingPersistenceProvider).setDisplayName(name));
-    unawaited(
-      ref.read(onboardingPersistenceProvider).setOnboardingCompleted(true),
-    );
-    setOnboardingCompletedForRouter(true);
-
-    if (SupabaseConfig.isConfigured) {
-      final repo = ref.read(coupleSyncRepositoryProvider);
-      if (repo is SupabaseCoupleSyncRepository) {
-        unawaited(
-          repo.upsertProfile(
-            role: UserRole.father.name,
-            displayName: name,
-            preferredLang: 'en',
-          ),
-        );
+    setState(() => _isConnecting = true);
+    try {
+      final repository = ref.read(coupleSyncRepositoryProvider);
+      final MotherSyncSnapshot? syncSnapshot;
+      if (repository is SupabaseCoupleSyncRepository &&
+          SupabaseConfig.isConfigured) {
+        final linkResult = await repository.linkFatherWithCode(rawCode);
+        if (!mounted) return;
+        syncSnapshot = linkResult?.snapshot;
+        if (syncSnapshot == null || !syncSnapshot.inviteActive) {
+          setState(() {
+            _codeError =
+                'Could not find an active partner code. Check the code, '
+                'internet connection, and Supabase setup on both devices.';
+          });
+          return;
+        }
+      } else {
+        if (SupabaseConfig.isConfigured) {
+          setState(() {
+            _codeError =
+                'Cloud pairing is not ready. Check the Supabase setup and try again.';
+          });
+          return;
+        }
+        syncSnapshot = await repository.loadSnapshotByCode(rawCode);
+        if (!mounted) return;
       }
-    }
 
-    final matchedLocal = syncSnapshot != null && syncSnapshot.inviteActive;
-    ScaffoldMessenger.of(context).showSnackBar(
-      SnackBar(
-        content: Text(
-          matchedLocal
-              ? 'Connected as Him ($name). Synced to Her active stage.'
-              : 'Entered as Him ($name). No local Her profile matched $rawCode yet — temporary unpaired state until cloud sync is connected.',
+      // 1. Link session as Father in coupleProvider (never picks stage manually).
+      ref
+          .read(coupleProvider.notifier)
+          .completeOnboardingWithPartnerCode(
+            partnerName: name,
+            partnerCode: rawCode,
+            syncedMotherSnapshot: syncSnapshot,
+          );
+
+      // 2. Bind Father's stage and mode to Mother's synced setup.
+      ref.read(entryProvider.notifier).pairWithCode(rawCode);
+
+      // 3. Persist Father's role, name & onboarding completion locally.
+      unawaited(
+        ref
+            .read(onboardingPersistenceProvider)
+            .setUserRole(UserRole.father.name),
+      );
+      unawaited(ref.read(onboardingPersistenceProvider).setDisplayName(name));
+      unawaited(
+        ref.read(onboardingPersistenceProvider).setOnboardingCompleted(true),
+      );
+      setOnboardingCompletedForRouter(true);
+
+      if (SupabaseConfig.isConfigured) {
+        final repo = ref.read(coupleSyncRepositoryProvider);
+        if (repo is SupabaseCoupleSyncRepository) {
+          unawaited(
+            repo.upsertProfile(
+              role: UserRole.father.name,
+              displayName: name,
+              preferredLang: 'en',
+            ),
+          );
+        }
+      }
+
+      final matched = syncSnapshot != null && syncSnapshot.inviteActive;
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text(
+            matched
+                ? 'Connected as Him ($name). Synced to Her active stage.'
+                : 'Entered as Him ($name). No local Her profile matched $rawCode yet — temporary unpaired state until cloud sync is connected.',
+          ),
+          backgroundColor: matched
+              ? const Color(0xFF15803D)
+              : AppTheme.primaryTealDark,
+          duration: const Duration(seconds: 3),
         ),
-        backgroundColor: matchedLocal
-            ? const Color(0xFF15803D)
-            : AppTheme.primaryTealDark,
-        duration: const Duration(seconds: 3),
-      ),
-    );
+      );
 
-    // 5. Skip stage selection completely and route straight to Home (/timeline).
-    context.go('/timeline');
+      // 4. Skip stage selection completely and route straight to Home (/timeline).
+      if (mounted) context.go('/timeline');
+    } catch (error) {
+      debugPrint('Partner code connection failed: $error');
+      if (mounted) {
+        setState(() {
+          _codeError =
+              'Could not connect with that partner code. Check your internet connection and try again.';
+        });
+      }
+    } finally {
+      if (mounted) setState(() => _isConnecting = false);
+    }
   }
 
   @override
@@ -314,7 +355,7 @@ class _PartnerOnboardingScreenState
                               ),
                               const SizedBox(height: 24),
                               FilledButton(
-                                onPressed: _onConnect,
+                                onPressed: _isConnecting ? null : _onConnect,
                                 style: FilledButton.styleFrom(
                                   backgroundColor: _dark,
                                   foregroundColor: Colors.white,
@@ -326,12 +367,25 @@ class _PartnerOnboardingScreenState
                                     borderRadius: BorderRadius.circular(16),
                                   ),
                                 ),
-                                child: const Row(
+                                child: Row(
                                   mainAxisAlignment: MainAxisAlignment.center,
                                   children: [
+                                    if (_isConnecting) ...[
+                                      const SizedBox(
+                                        width: 18,
+                                        height: 18,
+                                        child: CircularProgressIndicator(
+                                          strokeWidth: 2,
+                                          color: Colors.white,
+                                        ),
+                                      ),
+                                      const SizedBox(width: 8),
+                                    ],
                                     Flexible(
                                       child: Text(
-                                        'Connect & Enter Partner Dashboard',
+                                        _isConnecting
+                                            ? 'Connecting...'
+                                            : 'Connect & Enter Partner Dashboard',
                                         maxLines: 1,
                                         overflow: TextOverflow.ellipsis,
                                         style: TextStyle(
