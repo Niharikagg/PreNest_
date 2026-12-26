@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
@@ -67,7 +68,11 @@ final appRouter = GoRouter(
     if (location == '/splash' || location == '/') {
       return _onboardingCompletedCache ? '/timeline' : '/onboarding';
     }
-    if (location == '/onboarding' && _onboardingCompletedCache) {
+    final isSetupPreview =
+        kDebugMode && state.uri.queryParameters['preview'] == 'true';
+    if (location == '/onboarding' &&
+        _onboardingCompletedCache &&
+        !isSetupPreview) {
       return '/timeline';
     }
     return null;
@@ -193,10 +198,12 @@ final appRouter = GoRouter(
       path: '/verify',
       name: 'verify',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => VerifyScreen(
-        initialDocument: state.extra is SelectedReportDocument
-            ? state.extra! as SelectedReportDocument
-            : null,
+      builder: (context, state) => Scaffold(
+        body: VerifyScreen(
+          initialDocument: state.extra is SelectedReportDocument
+              ? state.extra! as SelectedReportDocument
+              : null,
+        ),
       ),
     ),
     GoRoute(

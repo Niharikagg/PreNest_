@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../app/theme.dart';
@@ -224,7 +225,9 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                 child: SizedBox(
                   height:
                       38 *
-                      MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.4),
+                      MediaQuery.textScalerOf(context)
+                          .scale(1.0)
+                          .clamp(1.0, 1.4),
                   child: ListView.separated(
                     scrollDirection: Axis.horizontal,
                     itemCount: quickPrompts.length,
@@ -375,6 +378,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
     ThemeData theme,
   ) {
     final isUser = message.isUser;
+    final isError = message.isError;
     final timeStr = TimeOfDay.fromDateTime(message.timestamp).format(context);
 
     return Padding(
@@ -427,13 +431,24 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: isUser ? theme.colorScheme.primary : AppTheme.cardBg,
+                color: isUser
+                    ? theme.colorScheme.primary
+                    : isError
+                    ? theme.colorScheme.errorContainer
+                    : AppTheme.cardBg,
                 borderRadius: BorderRadius.only(
                   topLeft: const Radius.circular(18),
                   topRight: const Radius.circular(18),
                   bottomLeft: Radius.circular(isUser ? 18 : 4),
                   bottomRight: Radius.circular(isUser ? 4 : 18),
                 ),
+                border: isUser
+                    ? null
+                    : Border.all(
+                        color: isError
+                            ? theme.colorScheme.error
+                            : theme.colorScheme.outlineVariant,
+                      ),
                 boxShadow: isUser
                     ? [
                         BoxShadow(
@@ -447,19 +462,78 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                     : AppTheme.softShadow,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Text(
-                message.text,
-                style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isUser
-                      ? theme.colorScheme.onPrimary
-                      : AppTheme.textDark,
-                  height: 1.45,
-                ),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (isUser || isError)
+                    Text(
+                      message.text,
+                      style: theme.textTheme.bodyMedium?.copyWith(
+                        color: isUser
+                            ? theme.colorScheme.onPrimary
+                            : theme.colorScheme.onErrorContainer,
+                        height: 1.45,
+                      ),
+                    )
+                  else
+                    MarkdownBody(
+                      data: message.text,
+                      softLineBreak: true,
+                      styleSheet: _assistantMarkdownStyle(theme),
+                    ),
+                  if (message.retryPrompt != null) ...[
+                    const SizedBox(height: 4),
+                    TextButton.icon(
+                      onPressed: ref.read(chatProvider).isLoading
+                          ? null
+                          : () => ref
+                                .read(chatProvider.notifier)
+                                .retryLastFailedMessage(),
+                      icon: const Icon(Icons.refresh, size: 16),
+                      label: const Text('Retry'),
+                      style: TextButton.styleFrom(
+                        foregroundColor: theme.colorScheme.onErrorContainer,
+                        visualDensity: VisualDensity.compact,
+                      ),
+                    ),
+                  ],
+                ],
               ),
             ),
           ),
         ],
       ),
+    );
+  }
+
+  MarkdownStyleSheet _assistantMarkdownStyle(ThemeData theme) {
+    final bodyStyle = (theme.textTheme.bodyMedium ?? const TextStyle())
+        .copyWith(color: AppTheme.textDark, height: 1.45);
+    final headingStyle = bodyStyle.copyWith(fontWeight: FontWeight.w700);
+    const headingPadding = EdgeInsets.only(bottom: 4);
+
+    return MarkdownStyleSheet.fromTheme(theme).copyWith(
+      p: bodyStyle,
+      pPadding: const EdgeInsets.only(bottom: 8),
+      h1: headingStyle.copyWith(fontSize: (bodyStyle.fontSize ?? 14) + 2),
+      h1Padding: headingPadding,
+      h2: headingStyle.copyWith(fontSize: (bodyStyle.fontSize ?? 14) + 1),
+      h2Padding: headingPadding,
+      h3: headingStyle,
+      h3Padding: headingPadding,
+      h4: headingStyle,
+      h4Padding: headingPadding,
+      h5: headingStyle,
+      h5Padding: headingPadding,
+      h6: headingStyle,
+      h6Padding: headingPadding,
+      em: bodyStyle.copyWith(fontStyle: FontStyle.italic),
+      strong: headingStyle,
+      listBullet: bodyStyle,
+      listIndent: 20,
+      listBulletPadding: const EdgeInsets.only(right: 6),
+      blockSpacing: 6,
     );
   }
 

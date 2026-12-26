@@ -1,9 +1,14 @@
+import 'dart:io';
+import 'dart:typed_data';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:prenest/app/providers.dart';
 import 'package:prenest/app/router.dart';
 import 'package:prenest/core/contracts/database_service.dart';
-import 'package:prenest/core/di.dart';
+import 'package:prenest/core/contracts/extraction_service.dart';
+import 'package:prenest/core/models/extracted_field.dart';
 import 'package:prenest/core/models/medical_report.dart';
 import 'package:prenest/core/models/verified_result.dart';
 import 'package:prenest/features/guides/guides_screen.dart';
@@ -12,8 +17,70 @@ import 'package:prenest/features/records/reports_screen.dart';
 import 'package:prenest/features/reports/capture/scan_screen.dart';
 import 'package:prenest/features/timeline/timeline_screen.dart';
 import 'package:prenest/features/trends/trends_screen.dart';
+import 'package:prenest/features/verify/verify_controller.dart';
 
 void main() {
+  testWidgets('debug preview opens role setup without resetting onboarding', (
+    tester,
+  ) async {
+    setOnboardingCompletedForRouter(true);
+    addTearDown(() => setOnboardingCompletedForRouter(false));
+
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseServiceProvider.overrideWithValue(_EmptyDatabaseService()),
+          extractionServiceProvider.overrideWithValue(
+            _EmptyExtractionService(),
+          ),
+        ],
+        child: MaterialApp.router(routerConfig: appRouter),
+      ),
+    );
+    appRouter.go('/onboarding?preview=true');
+    await tester.pump();
+    await tester.pump();
+
+    expect(find.text('Welcome to PreNest'), findsOneWidget);
+    expect(isOnboardingCompletedCached, isTrue);
+    expect(tester.takeException(), isNull);
+  });
+
+  testWidgets('verification route provides Material for report form fields', (
+    tester,
+  ) async {
+    await tester.pumpWidget(
+      ProviderScope(
+        overrides: [
+          databaseServiceProvider.overrideWithValue(_EmptyDatabaseService()),
+          extractionServiceProvider.overrideWithValue(
+            _EmptyExtractionService(),
+          ),
+        ],
+        child: MaterialApp.router(routerConfig: appRouter),
+      ),
+    );
+    appRouter.go(
+      '/verify',
+      extra: SelectedReportDocument(
+        id: 'route-material-test',
+        path: 'report.png',
+        fileName: 'report.png',
+        bytes: Uint8List(0),
+        ocrImagePath: 'report.png',
+      ),
+    );
+    await tester.pump();
+    await tester.pump();
+
+    expect(
+      find.byKey(const ValueKey('verified-report-date')),
+      findsOneWidget,
+      reason: 'Current route: ${appRouter.routeInformationProvider.value.uri}',
+    );
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('Five-tab shell preserves legacy routes', (tester) async {
     tester.view.physicalSize = const Size(360, 640);
     tester.view.devicePixelRatio = 1;
@@ -169,4 +236,9 @@ class _EmptyDatabaseService implements DatabaseService {
 
   @override
   Future<void> close() async {}
+}
+
+class _EmptyExtractionService implements ExtractionService {
+  @override
+  Future<List<ExtractedField>> extract(File _) async => const [];
 }

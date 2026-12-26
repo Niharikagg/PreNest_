@@ -40,3 +40,14 @@ It does not diagnose medical conditions or prescribe treatment.
 Flutter project.
 
 Target platform: Android.
+
+### AI Advisor
+
+The Gemini advisor requires `GEMINI_API_KEY` at runtime. For local testing:
+
+```text
+flutter run --dart-define=GEMINI_API_KEY=YOUR_API_KEY
+```
+
+Do not commit API keys or ship a client-embedded key in a production app. Use a
+server-side proxy for production requests.
