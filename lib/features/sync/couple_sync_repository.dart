@@ -20,14 +20,23 @@ class MotherSyncSnapshot {
     required this.activeModeName,
     this.keyDateIso,
     this.irregularCycleMode = true,
+    this.averageCycleLength = 28,
+    this.periodEntries = const [],
+    this.pregnancyDueDateIso,
+    this.pregnancyLmpIso,
     this.milestoneNote,
     this.sharedReminderIds = const [],
+    this.sharedReminders = const [],
     this.sharedSmartHint,
+    this.sharedHintsHistory = const [],
     required this.updatedAtIso,
   });
 
   factory MotherSyncSnapshot.fromJson(Map<String, dynamic> json) {
     final rawIds = json['sharedReminderIds'];
+    final rawSharedReminders = json['sharedReminders'];
+    final rawPeriods = json['periodEntries'];
+    final rawHintsHistory = json['sharedHintsHistory'];
     return MotherSyncSnapshot(
       pairingCode: (json['pairingCode'] as String? ?? '').trim().toUpperCase(),
       inviteActive: json['inviteActive'] as bool? ?? false,
@@ -36,13 +45,34 @@ class MotherSyncSnapshot {
       activeModeName: json['activeModeName'] as String? ?? 'planningPregnancy',
       keyDateIso: json['keyDateIso'] as String?,
       irregularCycleMode: json['irregularCycleMode'] as bool? ?? true,
+      averageCycleLength: json['averageCycleLength'] as int? ?? 28,
+      periodEntries: rawPeriods is List
+          ? rawPeriods
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(growable: false)
+          : const [],
+      pregnancyDueDateIso: json['pregnancyDueDateIso'] as String?,
+      pregnancyLmpIso: json['pregnancyLmpIso'] as String?,
       milestoneNote: json['milestoneNote'] as String?,
       sharedReminderIds: rawIds is List
           ? rawIds.whereType<String>().toList(growable: false)
           : const [],
-      sharedSmartHint: json['sharedSmartHint'] is Map<String, dynamic>
-          ? json['sharedSmartHint'] as Map<String, dynamic>
+      sharedReminders: rawSharedReminders is List
+          ? rawSharedReminders
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(growable: false)
+          : const [],
+      sharedSmartHint: json['sharedSmartHint'] is Map
+          ? Map<String, dynamic>.from(json['sharedSmartHint'] as Map)
           : null,
+      sharedHintsHistory: rawHintsHistory is List
+          ? rawHintsHistory
+                .whereType<Map>()
+                .map((e) => Map<String, dynamic>.from(e))
+                .toList(growable: false)
+          : const [],
       updatedAtIso:
           json['updatedAtIso'] as String? ?? DateTime.now().toIso8601String(),
     );
@@ -55,13 +85,26 @@ class MotherSyncSnapshot {
   final String activeModeName;
   final String? keyDateIso;
   final bool irregularCycleMode;
+  final int averageCycleLength;
+  final List<Map<String, dynamic>> periodEntries;
+  final String? pregnancyDueDateIso;
+  final String? pregnancyLmpIso;
   final String? milestoneNote;
   final List<String> sharedReminderIds;
+  final List<Map<String, dynamic>> sharedReminders;
   final Map<String, dynamic>? sharedSmartHint;
+  final List<Map<String, dynamic>> sharedHintsHistory;
   final String updatedAtIso;
 
   DateTime? get keyDate =>
       keyDateIso == null ? null : DateTime.tryParse(keyDateIso!);
+
+  DateTime? get pregnancyDueDate => pregnancyDueDateIso == null
+      ? null
+      : DateTime.tryParse(pregnancyDueDateIso!);
+
+  DateTime? get pregnancyLmp =>
+      pregnancyLmpIso == null ? null : DateTime.tryParse(pregnancyLmpIso!);
 
   MotherSyncSnapshot copyWith({
     String? pairingCode,
@@ -72,11 +115,19 @@ class MotherSyncSnapshot {
     String? keyDateIso,
     bool clearKeyDate = false,
     bool? irregularCycleMode,
+    int? averageCycleLength,
+    List<Map<String, dynamic>>? periodEntries,
+    String? pregnancyDueDateIso,
+    bool clearPregnancyDueDate = false,
+    String? pregnancyLmpIso,
+    bool clearPregnancyLmp = false,
     String? milestoneNote,
     bool clearMilestoneNote = false,
     List<String>? sharedReminderIds,
+    List<Map<String, dynamic>>? sharedReminders,
     Map<String, dynamic>? sharedSmartHint,
     bool clearSmartHint = false,
+    List<Map<String, dynamic>>? sharedHintsHistory,
     String? updatedAtIso,
   }) {
     return MotherSyncSnapshot(
@@ -87,13 +138,23 @@ class MotherSyncSnapshot {
       activeModeName: activeModeName ?? this.activeModeName,
       keyDateIso: clearKeyDate ? null : (keyDateIso ?? this.keyDateIso),
       irregularCycleMode: irregularCycleMode ?? this.irregularCycleMode,
+      averageCycleLength: averageCycleLength ?? this.averageCycleLength,
+      periodEntries: periodEntries ?? this.periodEntries,
+      pregnancyDueDateIso: clearPregnancyDueDate
+          ? null
+          : (pregnancyDueDateIso ?? this.pregnancyDueDateIso),
+      pregnancyLmpIso: clearPregnancyLmp
+          ? null
+          : (pregnancyLmpIso ?? this.pregnancyLmpIso),
       milestoneNote: clearMilestoneNote
           ? null
           : (milestoneNote ?? this.milestoneNote),
       sharedReminderIds: sharedReminderIds ?? this.sharedReminderIds,
+      sharedReminders: sharedReminders ?? this.sharedReminders,
       sharedSmartHint: clearSmartHint
           ? null
           : (sharedSmartHint ?? this.sharedSmartHint),
+      sharedHintsHistory: sharedHintsHistory ?? this.sharedHintsHistory,
       updatedAtIso: updatedAtIso ?? DateTime.now().toIso8601String(),
     );
   }
@@ -106,9 +167,15 @@ class MotherSyncSnapshot {
     'activeModeName': activeModeName,
     'keyDateIso': keyDateIso,
     'irregularCycleMode': irregularCycleMode,
+    'averageCycleLength': averageCycleLength,
+    'periodEntries': periodEntries,
+    'pregnancyDueDateIso': pregnancyDueDateIso,
+    'pregnancyLmpIso': pregnancyLmpIso,
     'milestoneNote': milestoneNote,
     'sharedReminderIds': sharedReminderIds,
+    'sharedReminders': sharedReminders,
     'sharedSmartHint': sharedSmartHint,
+    'sharedHintsHistory': sharedHintsHistory,
     'updatedAtIso': updatedAtIso,
   };
 }

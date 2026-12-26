@@ -127,7 +127,7 @@ class AncPlannerScreen extends ConsumerWidget {
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(20),
                     side: const BorderSide(
-                      color: Color(0xFFE83E62),
+                      color: AppTheme.primaryTeal,
                       width: 1.2,
                     ),
                   ),
@@ -141,7 +141,7 @@ class AncPlannerScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFE9EF),
+                                color: AppTheme.primaryTealLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -389,7 +389,7 @@ class AncPlannerScreen extends ConsumerWidget {
                 // 2. Schedule Progress & Guidance Banner
                 Card(
                   elevation: 0,
-                  color: const Color(0xFFFFF5F7),
+                  color: AppTheme.surfaceMuted,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: const BorderSide(color: Color(0xFF99F6E4), width: 1),
@@ -405,7 +405,7 @@ class AncPlannerScreen extends ConsumerWidget {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFE9EF),
+                                color: AppTheme.primaryTealLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -458,7 +458,7 @@ class AncPlannerScreen extends ConsumerWidget {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.warmRose,
                                 side: const BorderSide(
-                                  color: Color(0xFFFECDD3),
+                                  color: AppTheme.borderLight,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
@@ -490,7 +490,7 @@ class AncPlannerScreen extends ConsumerWidget {
                           child: LinearProgressIndicator(
                             value: state.progressFraction,
                             minHeight: 7,
-                            backgroundColor: const Color(0xFFFFE9EF),
+                            backgroundColor: AppTheme.primaryTealLight,
                             valueColor: const AlwaysStoppedAnimation<Color>(
                               AppTheme.primaryTeal,
                             ),
@@ -507,8 +507,8 @@ class AncPlannerScreen extends ConsumerWidget {
                   title: 'Trimester 1 (Weeks 1–13)',
                   subtitle: 'Early Registration & Baseline Organogenesis',
                   badge: 'Weeks 8–12',
-                  accentColor: const Color(0xFFE83E62),
-                  containerColor: const Color(0xFFFFE9EF),
+                  accentColor: AppTheme.primaryTeal,
+                  containerColor: AppTheme.primaryTealLight,
                 ),
                 const SizedBox(height: 10),
                 ...t1Visits.map(
@@ -516,7 +516,7 @@ class AncPlannerScreen extends ConsumerWidget {
                     context: context,
                     ref: ref,
                     visit: visit,
-                    accentColor: const Color(0xFFE83E62),
+                    accentColor: AppTheme.primaryTeal,
                   ),
                 ),
                 const SizedBox(height: 20),

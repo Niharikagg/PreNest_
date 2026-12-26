@@ -53,10 +53,10 @@ class SymptomCheckerScreen extends ConsumerWidget {
     return DefaultTabController(
       length: 2,
       child: Scaffold(
-        backgroundColor: const Color(0xFFFFF8FA),
+        backgroundColor: AppTheme.scaffoldBg,
         appBar: AppBar(
           title: Text(AppStrings.t('Symptom Checker', currentLang)),
-          backgroundColor: const Color(0xFFFFF8FA),
+          backgroundColor: AppTheme.scaffoldBg,
           elevation: 0,
           foregroundColor: AppTheme.textDark,
           surfaceTintColor: Colors.transparent,
@@ -673,7 +673,7 @@ class SymptomCheckerScreen extends ConsumerWidget {
               Container(
                 padding: const EdgeInsets.all(14),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF5F7),
+                  color: AppTheme.surfaceMuted,
                   borderRadius: BorderRadius.circular(14),
                   border: Border.all(color: const Color(0xFF99F6E4)),
                 ),
@@ -722,7 +722,7 @@ class SymptomCheckerScreen extends ConsumerWidget {
                             item.whenToConsultDoctor,
                             style: const TextStyle(
                               fontSize: 11.5,
-                              color: Color(0xFFE83E62),
+                              color: AppTheme.primaryTeal,
                               height: 1.35,
                             ),
                           ),

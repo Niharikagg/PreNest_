@@ -47,8 +47,8 @@ class ChatNotifier extends Notifier<ChatState> {
   static List<ChatMessage> _welcomeMessages(UserRole role) => [
     ChatMessage(
       text: role.isMother
-          ? "Hello! I'm PreNest, your private emotional companion and health guide. Your chats stay strictly private to your Mother profile. What's on your mind today?"
-          : "Hello! I'm PreNest, your private partner support companion. Your chats stay strictly private to your Father profile. How can I support you today?",
+          ? "Hello! I'm PreNest, your private emotional companion and health guide. Your chats stay strictly private to Her profile. What's on your mind today?"
+          : "Hello! I'm PreNest, your private partner support companion. Your chats stay strictly private to His profile. How can I support you today?",
       isUser: false,
       timestamp: DateTime.now(),
     ),

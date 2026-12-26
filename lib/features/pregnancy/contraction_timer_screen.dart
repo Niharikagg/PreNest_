@@ -85,13 +85,13 @@ class _ContractionTimerScreenState
   Color _getIntensityContainerColor(String intensity) {
     switch (intensity.toLowerCase()) {
       case 'mild':
-        return const Color(0xFFFFE9EF);
+        return AppTheme.primaryTealLight;
       case 'moderate':
         return const Color(0xFFFEF3C7);
       case 'strong':
-        return const Color(0xFFFFF0F4);
+        return AppTheme.warmRoseLight;
       default:
-        return const Color(0xFFFFE9EF);
+        return AppTheme.primaryTealLight;
     }
   }
 
@@ -140,7 +140,7 @@ class _ContractionTimerScreenState
                 // 1. Calm Informational Guidance Banner (5-1-1 Pattern & Danger Signs button)
                 Card(
                   elevation: 0,
-                  color: const Color(0xFFFFF5F7),
+                  color: AppTheme.surfaceMuted,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: const BorderSide(color: Color(0xFF99F6E4), width: 1),
@@ -156,7 +156,7 @@ class _ContractionTimerScreenState
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFE9EF),
+                                color: AppTheme.primaryTealLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -202,7 +202,7 @@ class _ContractionTimerScreenState
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.warmRose,
                                 side: const BorderSide(
-                                  color: Color(0xFFFECDD3),
+                                  color: AppTheme.borderLight,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -261,12 +261,12 @@ class _ContractionTimerScreenState
                           ),
                           decoration: BoxDecoration(
                             color: state.isTiming
-                                ? const Color(0xFFFFF0F4)
+                                ? AppTheme.warmRoseLight
                                 : theme.colorScheme.surfaceContainerHighest,
                             borderRadius: BorderRadius.circular(20),
                             border: Border.all(
                               color: state.isTiming
-                                  ? const Color(0xFFFDA4AF)
+                                  ? AppTheme.warmRose
                                   : AppTheme.borderLight,
                             ),
                           ),
@@ -315,7 +315,7 @@ class _ContractionTimerScreenState
                             },
                             customBorder: const CircleBorder(),
                             splashColor: state.isTiming
-                                ? const Color(0xFFFFF0F4)
+                                ? AppTheme.warmRoseLight
                                 : AppTheme.primaryTealLight,
                             child: Ink(
                               width: 210,
@@ -327,12 +327,12 @@ class _ContractionTimerScreenState
                                   end: Alignment.bottomRight,
                                   colors: state.isTiming
                                       ? [
-                                          const Color(0xFFE11D48),
-                                          const Color(0xFFBE123C),
+                                          AppTheme.warmRose,
+                                          AppTheme.warmRoseDark,
                                         ]
                                       : [
-                                          const Color(0xFFE83E62),
-                                          const Color(0xFF14B8A6),
+                                          AppTheme.primaryTeal,
+                                          AppTheme.primaryTealDark,
                                         ],
                                 ),
                                 boxShadow: [
@@ -470,7 +470,7 @@ class _ContractionTimerScreenState
                         value: _formatSecondsToHuman(state.avgDurationSeconds),
                         icon: Icons.timer_outlined,
                         accentColor: AppTheme.primaryTeal,
-                        containerColor: const Color(0xFFFFE9EF),
+                        containerColor: AppTheme.primaryTealLight,
                       ),
                     ),
                     const SizedBox(width: 10),
@@ -480,7 +480,7 @@ class _ContractionTimerScreenState
                         value: _formatSecondsToHuman(state.avgIntervalSeconds),
                         icon: Icons.sync_rounded,
                         accentColor: AppTheme.warmRose,
-                        containerColor: const Color(0xFFFFF0F4),
+                        containerColor: AppTheme.warmRoseLight,
                       ),
                     ),
                   ],

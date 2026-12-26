@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -9,6 +11,7 @@ import '../stage/stage_provider.dart';
 import 'entry_state.dart';
 import 'mode_selection_state.dart';
 import 'onboarding_mcq_models.dart';
+import 'onboarding_persistence.dart';
 
 /// Presentation data for the 2x2 stage grid cards.
 class _StageCardInfo {
@@ -47,7 +50,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
   static const _wine = AppTheme.textDark;
   static const _dark = AppTheme.primaryTeal;
   static const _deep = AppTheme.warmRose;
-  static const _pink = Color(0xFFFF9EB5);
+  static const _pink = AppTheme.warmRose;
   static const _light = Colors.white;
 
   int _currentStep = 0;
@@ -65,36 +68,36 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       title: 'Period Tracker',
       subtitle: 'Cycle, symptoms & PCOD/PCOS',
       icon: Icons.water_drop_rounded,
-      accentColor: Color(0xFFE83E62),
-      containerColor: Color(0xFFFFF0F4),
-      borderColor: Color(0xFFF5C6D2),
+      accentColor: AppTheme.primaryTeal,
+      containerColor: AppTheme.warmRoseLight,
+      borderColor: AppTheme.borderLight,
     ),
     _StageCardInfo(
       mode: PreNestMode.planningPregnancy,
       title: 'Planning for Pregnancy',
       subtitle: 'Preconception health & habits',
       icon: Icons.spa_rounded,
-      accentColor: Color(0xFFFF5C7C),
-      containerColor: Color(0xFFFFF5F7),
-      borderColor: Color(0xFFF5C6D2),
+      accentColor: AppTheme.warmRose,
+      containerColor: AppTheme.surfaceMuted,
+      borderColor: AppTheme.borderLight,
     ),
     _StageCardInfo(
       mode: PreNestMode.pregnant,
       title: 'Pregnant',
       subtitle: 'Week-by-week & ANC care',
       icon: Icons.child_care_rounded,
-      accentColor: Color(0xFFE56B84),
-      containerColor: Color(0xFFFFEBF0),
-      borderColor: Color(0xFFF2B3C2),
+      accentColor: AppTheme.warmRose,
+      containerColor: AppTheme.tintBlush,
+      borderColor: AppTheme.borderLight,
     ),
     _StageCardInfo(
       mode: PreNestMode.postpartum,
       title: 'Postpartum',
       subtitle: 'Recovery & newborn milestones',
       icon: Icons.family_restroom_rounded,
-      accentColor: Color(0xFFC43255),
-      containerColor: Color(0xFFFFE4EB),
-      borderColor: Color(0xFFEFA1B4),
+      accentColor: AppTheme.primaryTealDark,
+      containerColor: AppTheme.tintBlush,
+      borderColor: AppTheme.borderLight,
     ),
   ];
 
@@ -103,6 +106,20 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     super.initState();
     // Default estimated date to 20 weeks ahead for pregnancy, or 2 weeks ago for cycle
     _selectedDate = DateTime.now().add(const Duration(days: 140));
+    try {
+      final snap = ref.read(onboardingPersistenceProvider).readSnapshot();
+      if (snap.displayName.trim().isNotEmpty) {
+        _nameController.text = snap.displayName.trim();
+      }
+      if (snap.selectedMode != null && snap.selectedMode!.isNotEmpty) {
+        for (final mode in PreNestMode.values) {
+          if (mode.name == snap.selectedMode) {
+            _selectedMode = mode;
+            break;
+          }
+        }
+      }
+    } catch (_) {}
   }
 
   @override
@@ -120,6 +137,10 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       });
       return;
     }
+    try {
+      ref.read(coupleProvider.notifier).setDisplayName(name);
+      unawaited(ref.read(onboardingPersistenceProvider).setDisplayName(name));
+    } catch (_) {}
     setState(() {
       _nameError = null;
       _currentStep = 1;
@@ -132,6 +153,17 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     final isFatherDirect =
         entry.selectedRole.isFather && !couple.isPaired && !entry.isPaired;
 
+    try {
+      unawaited(
+        ref.read(onboardingPersistenceProvider).setSelectedMode(mode.name),
+      );
+      unawaited(
+        ref
+            .read(onboardingPersistenceProvider)
+            .setDisplayName(_nameController.text.trim()),
+      );
+    } catch (_) {}
+
     if (isFatherDirect) {
       context.push(
         '/onboarding/mcq',
@@ -143,6 +175,10 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       );
       return;
     }
+
+    try {
+      ref.read(modeSelectionProvider.notifier).selectMode(mode);
+    } catch (_) {}
 
     setState(() {
       _selectedMode = mode;
@@ -324,13 +360,14 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     // Generate clean 6-character partner code
     final partnerCode = CoupleNotifier.generate6CharPartnerCode();
 
-    // 1. Save Mother profile state
+    // 1. Save Mother profile state (onboarding finishes after the MCQ flow).
     ref
         .read(coupleProvider.notifier)
         .completeOnboardingForSelf(
-          name: name.isNotEmpty ? name : 'Mother',
+          name: name.isNotEmpty ? name : 'Her',
           partnerCode: partnerCode,
           keyDate: effectiveDate,
+          persistCompleted: false,
         );
 
     // 2. Set mode and synchronized stage
@@ -364,7 +401,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
-          'Welcome to PreNest, ${name.isNotEmpty ? name : "Mother"}! Partner Code: $partnerCode',
+          'Welcome to PreNest, ${name.isNotEmpty ? name : "Her"}! Partner Code: $partnerCode',
         ),
         backgroundColor: _dark,
         duration: const Duration(seconds: 3),
@@ -377,7 +414,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
       extra: OnboardingMcqArgs(
         role: UserRole.mother,
         mode: _selectedMode,
-        displayName: name.isNotEmpty ? name : 'Mother',
+        displayName: name.isNotEmpty ? name : 'Her',
         keyDate: effectiveDate,
         bleedingEndDate: _selectedBleedingEndDate,
         averageCycleLength: _averageCycleLength,
@@ -427,7 +464,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
                 const Icon(Icons.lock_outline_rounded, size: 40, color: _dark),
                 const SizedBox(height: 12),
                 const Text(
-                  'Synced from Mother\'s profile — she controls the active stage.',
+                  'Synced from Her profile — she controls the active stage.',
                   textAlign: TextAlign.center,
                   style: TextStyle(
                     fontSize: 15,
@@ -480,7 +517,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_backgroundColor, Color(0xFFFFEBF0)],
+            colors: [_backgroundColor, AppTheme.warmRoseLight],
           ),
         ),
         child: Stack(
@@ -630,6 +667,11 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
                 icon: const Icon(Icons.person_outline_rounded, color: _deep),
                 errorText: _nameError,
               ),
+              onChanged: (value) {
+                unawaited(
+                  ref.read(onboardingPersistenceProvider).setDisplayName(value),
+                );
+              },
               onSubmitted: (_) => _onNameSubmitted(),
             ),
           ),
@@ -907,7 +949,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
                     decoration: BoxDecoration(
                       color: Colors.white,
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0xFFE7A8B6)),
+                      border: Border.all(color: AppTheme.borderLight),
                     ),
                     child: const Icon(
                       Icons.event_available_rounded,
@@ -979,7 +1021,7 @@ class _ModeSelectScreenState extends ConsumerState<ModeSelectScreen> {
                       decoration: BoxDecoration(
                         color: Colors.white,
                         shape: BoxShape.circle,
-                        border: Border.all(color: const Color(0xFFE7A8B6)),
+                        border: Border.all(color: AppTheme.borderLight),
                       ),
                       child: const Icon(
                         Icons.event_available_rounded,

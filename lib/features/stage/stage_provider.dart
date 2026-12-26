@@ -1,11 +1,28 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../onboarding/mode_selection_state.dart';
+import '../onboarding/onboarding_persistence.dart';
 import '../profile/profile_provider.dart';
 import 'stage.dart';
 
 class StageNotifier extends Notifier<PregnancyStage> {
   @override
-  PregnancyStage build() => PregnancyStage.plan;
+  PregnancyStage build() {
+    try {
+      final modeName = ref
+          .read(onboardingPersistenceProvider)
+          .readSnapshot()
+          .selectedMode;
+      if (modeName != null && modeName.isNotEmpty) {
+        for (final mode in PreNestMode.values) {
+          if (mode.name == modeName) {
+            return mode.stage;
+          }
+        }
+      }
+    } catch (_) {}
+    return PregnancyStage.plan;
+  }
 
   /// Updates the active stage. Only the Mother role can mutate the stage;
   /// Father's session is read-only and synced from Mother's profile.

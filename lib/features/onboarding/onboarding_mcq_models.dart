@@ -21,8 +21,7 @@ String mcqModeKey(PreNestMode mode) {
 }
 
 /// Maps [UserRole] to the JSON key in `assets/content/onboarding_mcqs.json`.
-String mcqRoleKey(UserRole role) =>
-    role.isFather ? 'father' : 'mother';
+String mcqRoleKey(UserRole role) => role.isFather ? 'father' : 'mother';
 
 /// A single selectable option inside an onboarding MCQ.
 @immutable
@@ -107,16 +106,16 @@ class McqAnswer {
   });
 
   Map<String, dynamic> toJson() => <String, dynamic>{
-        'role': mcqRoleKey(role),
-        'mode': mcqModeKey(mode),
-        'questionId': questionId,
-        'dataTag': dataTag,
-        'optionId': optionId,
-        'value': value,
-        'label': label,
-        'isPrivate': isPrivate,
-        'answeredAt': answeredAt.toIso8601String(),
-      };
+    'role': mcqRoleKey(role),
+    'mode': mcqModeKey(mode),
+    'questionId': questionId,
+    'dataTag': dataTag,
+    'optionId': optionId,
+    'value': value,
+    'label': label,
+    'isPrivate': isPrivate,
+    'answeredAt': answeredAt.toIso8601String(),
+  };
 
   factory McqAnswer.fromJson(Map<String, dynamic> json) {
     final roleStr = (json['role'] as String?) ?? 'mother';
@@ -137,12 +136,13 @@ class McqAnswer {
       isPrivate: (json['isPrivate'] as bool?) ?? role.isFather,
       answeredAt:
           DateTime.tryParse((json['answeredAt'] as String?) ?? '') ??
-              DateTime.now(),
+          DateTime.now(),
     );
   }
 }
 
-/// Optional route extras passed when navigating to `/onboarding/mcq`.
+/// Optional route extras passed when navigating to `/onboarding/mcq` or
+/// `/onboarding/questions`.
 @immutable
 class OnboardingMcqArgs {
   final UserRole role;
@@ -151,6 +151,8 @@ class OnboardingMcqArgs {
   final DateTime? keyDate;
   final DateTime? bleedingEndDate;
   final int? averageCycleLength;
+  final bool fromProfileSwitch;
+  final String? returnTo;
 
   const OnboardingMcqArgs({
     required this.role,
@@ -159,6 +161,8 @@ class OnboardingMcqArgs {
     this.keyDate,
     this.bleedingEndDate,
     this.averageCycleLength,
+    this.fromProfileSwitch = false,
+    this.returnTo,
   });
 }
 

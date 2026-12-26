@@ -51,25 +51,7 @@ class VitalEntry {
 class VitalsLogNotifier extends Notifier<List<VitalEntry>> {
   @override
   List<VitalEntry> build() {
-    final now = DateTime.now();
-    return [
-      VitalEntry(
-        id: 'vital_002',
-        systolicBp: 122,
-        diastolicBp: 80,
-        weightKg: 59.2,
-        recordedAt: now.subtract(const Duration(days: 1, hours: 3)),
-        note: 'Resting morning reading',
-      ),
-      VitalEntry(
-        id: 'vital_001',
-        systolicBp: 118,
-        diastolicBp: 76,
-        weightKg: 58.6,
-        recordedAt: now.subtract(const Duration(days: 4, hours: 6)),
-        note: 'Pre-pregnancy routine baseline',
-      ),
-    ];
+    return const [];
   }
 
   void addEntry({
@@ -113,7 +95,7 @@ class _VitalsLogScreenState extends ConsumerState<VitalsLogScreen> {
   final _diastolicController = TextEditingController();
   final _weightController = TextEditingController();
   final _noteController = TextEditingController();
-  int _waterGlasses = 6;
+  int _waterGlasses = 0;
 
   void _incrementWater() {
     if (_waterGlasses < 16) {

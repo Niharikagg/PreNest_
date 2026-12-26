@@ -55,9 +55,9 @@ class _MedicineRemindersScreenState
     final progress = totalCount > 0 ? (takenCount / totalCount) : 0.0;
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8FA),
+      backgroundColor: AppTheme.scaffoldBg,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFF8FA),
+        backgroundColor: AppTheme.scaffoldBg,
         elevation: 0,
         foregroundColor: AppTheme.textDark,
         surfaceTintColor: Colors.transparent,
@@ -81,46 +81,49 @@ class _MedicineRemindersScreenState
         child: ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 640),
           child: ListView(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.fromLTRB(16, 12, 16, 112),
             children: [
               // Mandatory gentle clinical advisory banner
               Card(
                 elevation: 0,
-                color: const Color(0xFFF0FDF4),
+                color: AppTheme.tintLilac,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: Color(0xFFBBF7D0), width: 1.2),
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                  side: BorderSide(
+                    color: AppTheme.primaryTeal.withValues(alpha: 0.2),
+                    width: 1.2,
+                  ),
                 ),
-                child: Padding(
-                  padding: const EdgeInsets.all(14.0),
+                child: const Padding(
+                  padding: EdgeInsets.all(14.0),
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      const Icon(
+                      Icon(
                         Icons.verified_outlined,
-                        color: Color(0xFF15803D),
+                        color: AppTheme.primaryTeal,
                         size: 22,
                       ),
-                      const SizedBox(width: 12),
+                      SizedBox(width: 12),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
-                            const Text(
+                            Text(
                               'Doctor-Advised Schedule Companion',
                               style: TextStyle(
                                 fontWeight: FontWeight.bold,
                                 fontSize: 13.5,
-                                color: Color(0xFF166534),
+                                color: AppTheme.primaryTealDark,
                               ),
                             ),
-                            const SizedBox(height: 3),
+                            SizedBox(height: 3),
                             Text(
                               'Reminders help you stay on schedule with what your doctor has advised—never self-adjust doses without consulting your doctor.',
                               style: TextStyle(
                                 fontSize: 12,
                                 height: 1.35,
-                                color: Colors.green.shade900,
+                                color: AppTheme.primaryTealDark,
                               ),
                             ),
                           ],
@@ -136,11 +139,11 @@ class _MedicineRemindersScreenState
               // Adherence Summary Card
               Card(
                 elevation: 0,
-                color: Colors.white,
+                color: AppTheme.cardBg,
                 shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: theme.colorScheme.outlineVariant,
+                  borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                  side: const BorderSide(
+                    color: AppTheme.borderLight,
                     width: 1,
                   ),
                 ),
@@ -158,13 +161,13 @@ class _MedicineRemindersScreenState
                                 width: 42,
                                 height: 42,
                                 decoration: BoxDecoration(
-                                  color: const Color(0xFFFFE9EF),
+                                  color: AppTheme.tintLilac,
                                   borderRadius: BorderRadius.circular(12),
                                 ),
                                 child: const Icon(
                                   Icons.medication_rounded,
                                   size: 20,
-                                  color: Color(0xFFE83E62),
+                                  color: AppTheme.primaryTeal,
                                 ),
                               ),
                               const SizedBox(width: 10),
@@ -194,8 +197,8 @@ class _MedicineRemindersScreenState
                             ),
                             decoration: BoxDecoration(
                               color: takenCount == totalCount && totalCount > 0
-                                  ? const Color(0xFFDCFCE7)
-                                  : const Color(0xFFF1F5F9),
+                                  ? AppTheme.successGreenLight
+                                  : AppTheme.surfaceMuted,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: Text(
@@ -205,8 +208,8 @@ class _MedicineRemindersScreenState
                                 fontWeight: FontWeight.bold,
                                 color:
                                     takenCount == totalCount && totalCount > 0
-                                    ? const Color(0xFF15803D)
-                                    : const Color(0xFFE83E62),
+                                    ? AppTheme.successGreen
+                                    : AppTheme.primaryTeal,
                               ),
                             ),
                           ),
@@ -218,12 +221,11 @@ class _MedicineRemindersScreenState
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 8,
-                          backgroundColor:
-                              theme.colorScheme.surfaceContainerHighest,
+                          backgroundColor: AppTheme.surfaceMuted,
                           valueColor: AlwaysStoppedAnimation<Color>(
                             progress == 1.0
-                                ? const Color(0xFF059669)
-                                : const Color(0xFFE83E62),
+                                ? AppTheme.successGreen
+                                : AppTheme.primaryTeal,
                           ),
                         ),
                       ),
@@ -260,7 +262,23 @@ class _MedicineRemindersScreenState
                 child: Row(
                   children: [
                     FilterChip(
+                      showCheckmark: false,
+                      shape: const StadiumBorder(),
                       selected: _showOnlyCurrentStage,
+                      selectedColor: AppTheme.primaryTeal,
+                      backgroundColor: AppTheme.cardBg,
+                      side: BorderSide(
+                        color: _showOnlyCurrentStage
+                            ? AppTheme.primaryTeal
+                            : AppTheme.borderLight,
+                      ),
+                      labelStyle: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: _showOnlyCurrentStage
+                            ? AppTheme.cardBg
+                            : AppTheme.textDark,
+                      ),
                       label: Text(
                         'Current Stage (${currentStage.displayName})',
                       ),
@@ -275,7 +293,23 @@ class _MedicineRemindersScreenState
                     ),
                     const SizedBox(width: 8),
                     FilterChip(
+                      showCheckmark: false,
+                      shape: const StadiumBorder(),
                       selected: !_showOnlyCurrentStage && _filterStage == null,
+                      selectedColor: AppTheme.primaryTeal,
+                      backgroundColor: AppTheme.cardBg,
+                      side: BorderSide(
+                        color: !_showOnlyCurrentStage && _filterStage == null
+                            ? AppTheme.primaryTeal
+                            : AppTheme.borderLight,
+                      ),
+                      labelStyle: TextStyle(
+                        fontSize: 12.5,
+                        fontWeight: FontWeight.w600,
+                        color: !_showOnlyCurrentStage && _filterStage == null
+                            ? AppTheme.cardBg
+                            : AppTheme.textDark,
+                      ),
                       label: const Text('All Stages'),
                       onSelected: (selected) {
                         setState(() {
@@ -291,7 +325,23 @@ class _MedicineRemindersScreenState
                       return Padding(
                         padding: const EdgeInsets.only(right: 8.0),
                         child: FilterChip(
+                          showCheckmark: false,
+                          shape: const StadiumBorder(),
                           selected: isSelected,
+                          selectedColor: AppTheme.primaryTeal,
+                          backgroundColor: AppTheme.cardBg,
+                          side: BorderSide(
+                            color: isSelected
+                                ? AppTheme.primaryTeal
+                                : AppTheme.borderLight,
+                          ),
+                          labelStyle: TextStyle(
+                            fontSize: 12.5,
+                            fontWeight: FontWeight.w600,
+                            color: isSelected
+                                ? AppTheme.cardBg
+                                : AppTheme.textDark,
+                          ),
                           label: Text(stage.displayName),
                           onSelected: (selected) {
                             setState(() {
@@ -312,10 +362,10 @@ class _MedicineRemindersScreenState
               if (displayedReminders.isEmpty)
                 Card(
                   elevation: 0,
-                  color: Colors.white,
+                  color: AppTheme.cardBg,
                   shape: RoundedRectangleBorder(
-                    borderRadius: BorderRadius.circular(16),
-                    side: BorderSide(color: theme.colorScheme.outlineVariant),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+                    side: const BorderSide(color: AppTheme.borderLight),
                   ),
                   child: const Padding(
                     padding: EdgeInsets.all(32.0),
@@ -325,13 +375,13 @@ class _MedicineRemindersScreenState
                           Icon(
                             Icons.medication_outlined,
                             size: 36,
-                            color: Colors.grey,
+                            color: AppTheme.textMuted,
                           ),
                           SizedBox(height: 8),
                           Text(
                             'No reminders for this filter.',
                             style: TextStyle(
-                              color: Colors.grey,
+                              color: AppTheme.textMuted,
                               fontWeight: FontWeight.w500,
                             ),
                           ),
@@ -349,8 +399,6 @@ class _MedicineRemindersScreenState
                     otherPartner,
                   );
                 }),
-
-              const SizedBox(height: 80),
             ],
           ),
         ),
@@ -374,13 +422,13 @@ class _MedicineRemindersScreenState
     return Card(
       margin: const EdgeInsets.only(bottom: 12),
       elevation: 0,
-      color: isDone ? const Color(0xFFF8FAFC) : Colors.white,
+      color: isDone ? AppTheme.surfaceMuted : AppTheme.cardBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         side: BorderSide(
           color: isDone
-              ? const Color(0xFFBBF7D0)
-              : theme.colorScheme.outlineVariant,
+              ? AppTheme.primaryTeal.withValues(alpha: 0.3)
+              : AppTheme.borderLight,
           width: 1.2,
         ),
       ),
@@ -392,24 +440,39 @@ class _MedicineRemindersScreenState
             Row(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                // Taken toggle checkbox button
-                IconButton(
-                  onPressed: () {
-                    ref
-                        .read(medicineRemindersProvider.notifier)
-                        .toggleTaken(reminder.id);
-                  },
-                  icon: Icon(
-                    isDone
-                        ? Icons.check_circle_rounded
-                        : Icons.radio_button_unchecked_rounded,
-                    color: isDone
-                        ? const Color(0xFF059669)
-                        : theme.colorScheme.outline,
-                    size: 26,
+                // Taken toggle checkbox button (48x48 round target)
+                SizedBox(
+                  width: 48,
+                  height: 48,
+                  child: IconButton(
+                    padding: EdgeInsets.zero,
+                    constraints: const BoxConstraints(
+                      minWidth: 48,
+                      minHeight: 48,
+                    ),
+                    style: IconButton.styleFrom(
+                      shape: const CircleBorder(),
+                      backgroundColor: isDone
+                          ? AppTheme.tintLilac
+                          : AppTheme.surfaceMuted,
+                    ),
+                    onPressed: () {
+                      ref
+                          .read(medicineRemindersProvider.notifier)
+                          .toggleTaken(reminder.id);
+                    },
+                    icon: Icon(
+                      isDone
+                          ? Icons.check_circle_rounded
+                          : Icons.radio_button_unchecked_rounded,
+                      color: isDone
+                          ? AppTheme.primaryTeal
+                          : AppTheme.textMuted,
+                      size: 26,
+                    ),
                   ),
                 ),
-                const SizedBox(width: 6),
+                const SizedBox(width: 10),
                 Expanded(
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -426,8 +489,8 @@ class _MedicineRemindersScreenState
                                     ? TextDecoration.lineThrough
                                     : null,
                                 color: isDone
-                                    ? const Color(0xFF64748B)
-                                    : const Color(0xFF0F172A),
+                                    ? AppTheme.textMuted
+                                    : AppTheme.textDark,
                               ),
                             ),
                           ),
@@ -439,8 +502,8 @@ class _MedicineRemindersScreenState
                             ),
                             decoration: BoxDecoration(
                               color: reminder.stageScope != null
-                                  ? const Color(0xFFE0F2FE)
-                                  : const Color(0xFFF1F5F9),
+                                  ? AppTheme.tintSky
+                                  : AppTheme.surfaceMuted,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -449,8 +512,8 @@ class _MedicineRemindersScreenState
                                 fontSize: 10.5,
                                 fontWeight: FontWeight.w600,
                                 color: reminder.stageScope != null
-                                    ? const Color(0xFF0369A1)
-                                    : const Color(0xFF475569),
+                                    ? AppTheme.primaryTealDark
+                                    : AppTheme.textMuted,
                               ),
                             ),
                           ),
@@ -462,15 +525,15 @@ class _MedicineRemindersScreenState
                           const Icon(
                             Icons.access_time_rounded,
                             size: 14,
-                            color: Color(0xFFE83E62),
+                            color: AppTheme.primaryTeal,
                           ),
                           const SizedBox(width: 4),
                           Text(
-                            reminder.scheduleLabel,
+                            reminder.displayScheduleLabel,
                             style: const TextStyle(
                               fontSize: 12,
                               fontWeight: FontWeight.w600,
-                              color: Color(0xFFE83E62),
+                              color: AppTheme.primaryTeal,
                             ),
                           ),
                         ],
@@ -489,9 +552,11 @@ class _MedicineRemindersScreenState
                   vertical: 6,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFF8FAFC),
+                  color: AppTheme.tintLilac,
                   borderRadius: BorderRadius.circular(8),
-                  border: Border.all(color: const Color(0xFFE2E8F0)),
+                  border: Border.all(
+                    color: AppTheme.primaryTeal.withValues(alpha: 0.14),
+                  ),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -499,7 +564,7 @@ class _MedicineRemindersScreenState
                     const Icon(
                       Icons.info_outline_rounded,
                       size: 14,
-                      color: Color(0xFF64748B),
+                      color: AppTheme.primaryTeal,
                     ),
                     const SizedBox(width: 6),
                     Expanded(
@@ -508,7 +573,7 @@ class _MedicineRemindersScreenState
                         style: const TextStyle(
                           fontSize: 11.5,
                           height: 1.35,
-                          color: Color(0xFF475569),
+                          color: AppTheme.primaryTealDark,
                         ),
                       ),
                     ),
@@ -517,7 +582,7 @@ class _MedicineRemindersScreenState
               ),
             ],
             const SizedBox(height: 10),
-            const Divider(height: 1),
+            const Divider(height: 1, color: AppTheme.borderLight),
             const SizedBox(height: 6),
             Row(
               children: [
@@ -542,8 +607,8 @@ class _MedicineRemindersScreenState
                               : Icons.lock_outline_rounded,
                           size: 14,
                           color: reminder.isSharedWithPartner
-                              ? const Color(0xFFE11D48)
-                              : Colors.grey,
+                              ? AppTheme.warmRose
+                              : AppTheme.textMuted,
                         ),
                         const SizedBox(width: 6),
                         Text(
@@ -554,8 +619,8 @@ class _MedicineRemindersScreenState
                             fontSize: 11.5,
                             fontWeight: FontWeight.w500,
                             color: reminder.isSharedWithPartner
-                                ? const Color(0xFFBE123C)
-                                : Colors.grey.shade700,
+                                ? AppTheme.warmRoseDark
+                                : AppTheme.textMuted,
                           ),
                         ),
                       ],
@@ -567,7 +632,7 @@ class _MedicineRemindersScreenState
                 IconButton(
                   tooltip: 'Delete reminder',
                   icon: const Icon(Icons.delete_outline, size: 18),
-                  color: Colors.grey.shade500,
+                  color: AppTheme.textMuted,
                   onPressed: () {
                     ref
                         .read(medicineRemindersProvider.notifier)
@@ -588,12 +653,14 @@ class _MedicineRemindersScreenState
     final notesController = TextEditingController();
     PregnancyStage? selectedStage = ref.read(stageProvider);
     bool isShared = true;
+    String frequency = 'daily';
+    final Set<int> selectedDays = <int>{};
     final activePartnerId = ref.read(coupleProvider).activePartner.id;
 
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.white,
+      backgroundColor: AppTheme.cardBg,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(20)),
       ),
@@ -621,6 +688,7 @@ class _MedicineRemindersScreenState
                           style: TextStyle(
                             fontSize: 17,
                             fontWeight: FontWeight.bold,
+                            color: AppTheme.textDark,
                           ),
                         ),
                         IconButton(
@@ -631,9 +699,23 @@ class _MedicineRemindersScreenState
                       ],
                     ),
                     const SizedBox(height: 6),
-                    const Text(
-                      'Doctor-advised reminder only. Never self-adjust medications.',
-                      style: TextStyle(fontSize: 12, color: Color(0xFF64748B)),
+                    Container(
+                      width: double.infinity,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 12,
+                        vertical: 8,
+                      ),
+                      decoration: BoxDecoration(
+                        color: AppTheme.tintLilac,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Text(
+                        'Doctor-advised reminder only. Never self-adjust medications.',
+                        style: TextStyle(
+                          fontSize: 12,
+                          color: AppTheme.primaryTealDark,
+                        ),
+                      ),
                     ),
                     const SizedBox(height: 16),
                     TextField(
@@ -644,11 +726,97 @@ class _MedicineRemindersScreenState
                       ),
                     ),
                     const SizedBox(height: 12),
+                    Text(
+                      'Schedule',
+                      style: Theme.of(ctx).textTheme.labelLarge?.copyWith(
+                        color: Theme.of(ctx).colorScheme.onSurface,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    SizedBox(
+                      width: double.infinity,
+                      child: SegmentedButton<String>(
+                        key: const ValueKey(
+                          'med-screen-medicine-frequency-toggle',
+                        ),
+                        showSelectedIcon: false,
+                        segments: const [
+                          ButtonSegment<String>(
+                            value: 'daily',
+                            label: Text('Daily'),
+                          ),
+                          ButtonSegment<String>(
+                            value: 'weekly',
+                            label: Text('Days of week'),
+                          ),
+                        ],
+                        selected: {frequency},
+                        onSelectionChanged: (selection) {
+                          setModalState(() => frequency = selection.first);
+                        },
+                      ),
+                    ),
+                    if (frequency == 'weekly') ...[
+                      const SizedBox(height: 10),
+                      Wrap(
+                        spacing: 6,
+                        runSpacing: 6,
+                        children: List.generate(7, (index) {
+                          final dayNumber = index + 1; // 1 = Mon … 7 = Sun
+                          final isSelected = selectedDays.contains(dayNumber);
+                          return FilterChip(
+                            key: ValueKey('med-screen-medicine-day-$dayNumber'),
+                            showCheckmark: false,
+                            shape: const StadiumBorder(),
+                            selected: isSelected,
+                            selectedColor: AppTheme.primaryTeal,
+                            backgroundColor: AppTheme.cardBg,
+                            side: BorderSide(
+                              color: isSelected
+                                  ? AppTheme.primaryTeal
+                                  : AppTheme.borderLight,
+                            ),
+                            label: Text(
+                              kWeekdayChipLetters[index],
+                              style: Theme.of(ctx).textTheme.labelMedium
+                                  ?.copyWith(
+                                    color: isSelected
+                                        ? AppTheme.cardBg
+                                        : AppTheme.textDark,
+                                    fontWeight: isSelected
+                                        ? FontWeight.w700
+                                        : FontWeight.w600,
+                                  ),
+                            ),
+                            onSelected: (selected) {
+                              setModalState(() {
+                                if (selected) {
+                                  selectedDays.add(dayNumber);
+                                } else {
+                                  selectedDays.remove(dayNumber);
+                                }
+                              });
+                            },
+                          );
+                        }),
+                      ),
+                      if (selectedDays.isEmpty) ...[
+                        const SizedBox(height: 6),
+                        Text(
+                          'Select at least 1 day of the week.',
+                          style: Theme.of(ctx).textTheme.bodySmall?.copyWith(
+                            color: Theme.of(ctx).colorScheme.error,
+                          ),
+                        ),
+                      ],
+                    ],
+                    const SizedBox(height: 12),
                     TextField(
                       controller: scheduleController,
                       decoration: const InputDecoration(
-                        labelText: 'Schedule / Timing',
-                        hintText: 'e.g., Morning • After breakfast',
+                        labelText: 'Time / Timing',
+                        hintText: 'e.g., 8:00 AM or After breakfast',
                       ),
                     ),
                     const SizedBox(height: 10),
@@ -721,11 +889,11 @@ class _MedicineRemindersScreenState
                         'Displays on both partner dashboards for supportive adherence',
                         style: TextStyle(
                           fontSize: 12,
-                          color: Color(0xFF64748B),
+                          color: AppTheme.textMuted,
                         ),
                       ),
                       value: isShared,
-                      activeThumbColor: const Color(0xFFE83E62),
+                      activeThumbColor: AppTheme.primaryTeal,
                       onChanged: (val) {
                         setModalState(() {
                           isShared = val;
@@ -736,25 +904,37 @@ class _MedicineRemindersScreenState
                     SizedBox(
                       width: double.infinity,
                       child: FilledButton(
-                        onPressed: () {
-                          if (nameController.text.trim().isEmpty) return;
-                          final schedule =
-                              scheduleController.text.trim().isEmpty
-                              ? 'Daily as advised'
-                              : scheduleController.text.trim();
+                        onPressed:
+                            (frequency == 'weekly' && selectedDays.isEmpty)
+                            ? null
+                            : () {
+                                if (nameController.text.trim().isEmpty) return;
+                                final sortedDays = frequency == 'weekly'
+                                    ? normalizeDaysOfWeek(selectedDays)
+                                    : const <int>[];
+                                final freqLabel = formatFrequencySummary(
+                                  frequency,
+                                  sortedDays,
+                                );
+                                final rawTime = scheduleController.text.trim();
+                                final schedule = rawTime.isEmpty
+                                    ? '$freqLabel • As advised'
+                                    : '$freqLabel • $rawTime';
 
-                          ref
-                              .read(medicineRemindersProvider.notifier)
-                              .addReminder(
-                                name: nameController.text.trim(),
-                                scheduleLabel: schedule,
-                                stageScope: selectedStage,
-                                isSharedWithPartner: isShared,
-                                notes: notesController.text.trim(),
-                                partnerOwnerId: activePartnerId,
-                              );
-                          Navigator.of(bottomSheetContext).pop();
-                        },
+                                ref
+                                    .read(medicineRemindersProvider.notifier)
+                                    .addReminder(
+                                      name: nameController.text.trim(),
+                                      scheduleLabel: schedule,
+                                      stageScope: selectedStage,
+                                      isSharedWithPartner: isShared,
+                                      notes: notesController.text.trim(),
+                                      partnerOwnerId: activePartnerId,
+                                      frequency: frequency,
+                                      daysOfWeek: sortedDays,
+                                    );
+                                Navigator.of(bottomSheetContext).pop();
+                              },
                         child: const Text('Save Reminder'),
                       ),
                     ),

@@ -1,9 +1,9 @@
 part of '../timeline_screen.dart';
 
 class _TimelineCalendar extends StatelessWidget {
-  static const _periodDayColor = Color(0xFFB2244B);
-  static const _selectedDateColor = Color(0xFF7E1936);
-  static const _todayColor = Color(0xFFE7F4F2);
+  static const _periodDayColor = AppTheme.floRed;
+  static const _selectedDateColor = AppTheme.warmRoseDark;
+  static const _todayColor = AppTheme.tintMint;
 
   const _TimelineCalendar({
     required this.accent,
@@ -58,9 +58,9 @@ class _TimelineCalendar extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: AppTheme.borderLight),
+        color: AppTheme.cardBg,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        boxShadow: AppTheme.softShadow,
       ),
       child: Column(
         children: [
@@ -250,7 +250,7 @@ class _TimelineCalendar extends StatelessWidget {
                                     ? _periodDayColor
                                     : today
                                     ? _todayColor
-                                    : const Color(0xFFF8FAFC),
+                                    : AppTheme.surfaceMuted,
                                 borderRadius: BorderRadius.circular(12),
                                 border: Border.all(
                                   color: selected
@@ -371,23 +371,22 @@ class _TimelineCalendar extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF1F4),
+                color: AppTheme.tintBlush,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: const Color(0xFFE7A8B6)),
               ),
               child: const Row(
                 children: [
                   Icon(
                     Icons.event_available_rounded,
                     size: 16,
-                    color: Color(0xFFFF5C7C),
+                    color: AppTheme.floRed,
                   ),
                   SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       'Checkup today',
                       style: TextStyle(
-                        color: Color(0xFF4B0F1E),
+                        color: AppTheme.textDark,
                         fontSize: 12,
                         fontWeight: FontWeight.w700,
                       ),
@@ -419,9 +418,8 @@ class _CyclePredictions extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8FA),
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: AppTheme.borderLight),
+        color: AppTheme.tintBlush.withValues(alpha: 0.45),
+        borderRadius: BorderRadius.circular(AppTheme.radiusTile),
       ),
       child: Column(
         children: [
@@ -593,11 +591,11 @@ class _CyclePhaseRingPainter extends CustomPainter {
     required this.accent,
   });
 
-  static const menstrualColor = Color(0xFFE97991);
-  static const follicularColor = Color(0xFF82BFA9);
-  static const ovulationColor = Color(0xFFF0BA5D);
-  static const lutealColor = Color(0xFF9A8ACB);
-  static const _trackColor = Color(0xFFEAE7EA);
+  static const menstrualColor = AppTheme.floRed;
+  static const follicularColor = AppTheme.successGreen;
+  static const ovulationColor = AppTheme.warningAmber;
+  static const lutealColor = AppTheme.primaryTeal;
+  static const _trackColor = AppTheme.borderLight;
 
   final int cycleLength;
   final int ovulationDay;

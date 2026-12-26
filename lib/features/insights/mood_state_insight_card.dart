@@ -71,10 +71,9 @@ class _PartnerSupportInsightCardState
 
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: AppTheme.cardBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppTheme.borderLight),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -88,7 +87,7 @@ class _PartnerSupportInsightCardState
                   height: 42,
                   decoration: BoxDecoration(
                     color: isPartner
-                        ? const Color(0xFFFEF3C7)
+                        ? AppTheme.warningAmberLight
                         : AppTheme.primaryTealLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
@@ -97,7 +96,7 @@ class _PartnerSupportInsightCardState
                         ? Icons.favorite_rounded
                         : Icons.psychology_outlined,
                     color: isPartner
-                        ? const Color(0xFFD97706)
+                        ? AppTheme.warningAmber
                         : AppTheme.primaryTeal,
                   ),
                 ),
@@ -150,14 +149,9 @@ class _PartnerSupportInsightCardState
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
               decoration: BoxDecoration(
                 color: isPartner
-                    ? const Color(0xFFFFFBEB)
-                    : const Color(0xFFFFF5F7),
+                    ? AppTheme.tintPeach
+                    : AppTheme.tintLilac,
                 borderRadius: BorderRadius.circular(12),
-                border: Border.all(
-                  color: isPartner
-                      ? const Color(0xFFFDE68A)
-                      : const Color(0xFF99F6E4),
-                ),
               ),
               child: Row(
                 children: [
@@ -167,8 +161,8 @@ class _PartnerSupportInsightCardState
                         : Icons.auto_awesome_rounded,
                     size: 16,
                     color: isPartner
-                        ? const Color(0xFFD97706)
-                        : const Color(0xFFE83E62),
+                        ? AppTheme.warningAmber
+                        : AppTheme.primaryTeal,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -182,8 +176,8 @@ class _PartnerSupportInsightCardState
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                         color: isPartner
-                            ? const Color(0xFF92400E)
-                            : const Color(0xFFC43255),
+                            ? AppTheme.warningAmber
+                            : AppTheme.primaryTealDark,
                       ),
                     ),
                   ),
@@ -247,7 +241,7 @@ class _PartnerSupportInsightCardState
                                           : AppTheme.textDark,
                                     ),
                                     selectedColor: AppTheme.primaryTealLight,
-                                    backgroundColor: const Color(0xFFFFF8FA),
+                                    backgroundColor: AppTheme.surfaceMuted,
                                     side: BorderSide(
                                       color: isSelected
                                           ? AppTheme.primaryTeal
@@ -308,10 +302,9 @@ class _ClinicalStageInsightCardState
 
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: AppTheme.cardBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppTheme.borderLight),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       ),
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -324,12 +317,12 @@ class _ClinicalStageInsightCardState
                   width: 42,
                   height: 42,
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
+                    color: AppTheme.successGreenLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
                   child: const Icon(
                     Icons.verified_user_outlined,
-                    color: Color(0xFF15803D),
+                    color: AppTheme.successGreen,
                   ),
                 ),
                 const SizedBox(width: 12),
@@ -349,7 +342,7 @@ class _ClinicalStageInsightCardState
                     vertical: 3,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDCFCE7),
+                    color: AppTheme.successGreenLight,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: const Text(
@@ -357,7 +350,7 @@ class _ClinicalStageInsightCardState
                     style: TextStyle(
                       fontSize: 9.5,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF15803D),
+                      color: AppTheme.successGreen,
                     ),
                   ),
                 ),
@@ -436,17 +429,16 @@ class _DoctorVisitQuestionsCardState
 
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: AppTheme.cardBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppTheme.borderLight),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       ),
       child: Column(
         children: [
           InkWell(
             onTap: () =>
                 setState(() => _questionsExpanded = !_questionsExpanded),
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
             child: Padding(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               child: Row(
@@ -455,12 +447,12 @@ class _DoctorVisitQuestionsCardState
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF3E8FF),
+                      color: AppTheme.tintLilac,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.contact_support_outlined,
-                      color: Color(0xFF7C3AED),
+                      color: AppTheme.primaryTeal,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -493,7 +485,7 @@ class _DoctorVisitQuestionsCardState
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFF1F5F9),
+                      color: AppTheme.surfaceMuted,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -501,7 +493,7 @@ class _DoctorVisitQuestionsCardState
                       style: const TextStyle(
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
-                        color: Color(0xFF7C3AED),
+                        color: AppTheme.primaryTeal,
                       ),
                     ),
                   ),
@@ -539,7 +531,7 @@ class _DoctorVisitQuestionsCardState
                                   style: TextStyle(
                                     fontSize: 14,
                                     fontWeight: FontWeight.bold,
-                                    color: Color(0xFF7C3AED),
+                                    color: AppTheme.primaryTeal,
                                   ),
                                 ),
                                 Expanded(
@@ -575,9 +567,8 @@ Widget _insightDetailBox({
   return Container(
     padding: const EdgeInsets.all(10),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: AppTheme.surfaceMuted,
       borderRadius: BorderRadius.circular(12),
-      border: Border.all(color: AppTheme.borderLight),
     ),
     child: Column(
       crossAxisAlignment: CrossAxisAlignment.start,

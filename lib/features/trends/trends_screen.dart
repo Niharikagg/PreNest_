@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/medical_report.dart';
 import '../onboarding/mode_selection_state.dart';
 import '../profile/profile_provider.dart';
@@ -54,7 +55,7 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                 'Trend Analysis',
                 style: theme.textTheme.headlineSmall?.copyWith(
                   fontWeight: FontWeight.w800,
-                  color: const Color(0xFF2E1F27),
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 4),
@@ -62,7 +63,7 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                 'Verified report readings for ${partner.displayName(fallback: couple.role.label)}',
                 key: const ValueKey('trend-profile-context'),
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: AppTheme.textMuted,
                 ),
               ),
               const SizedBox(height: 16),
@@ -73,17 +74,20 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                 decoration: InputDecoration(
                   labelText: 'Test parameter',
                   filled: true,
-                  fillColor: Colors.white,
+                  fillColor: AppTheme.cardBg,
                   border: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: theme.colorScheme.outlineVariant,
-                    ),
+                    borderRadius: BorderRadius.circular(AppTheme.radiusTile),
+                    borderSide: const BorderSide(color: AppTheme.borderLight),
                   ),
                   enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(14),
-                    borderSide: BorderSide(
-                      color: theme.colorScheme.outlineVariant,
+                    borderRadius: BorderRadius.circular(AppTheme.radiusTile),
+                    borderSide: const BorderSide(color: AppTheme.borderLight),
+                  ),
+                  focusedBorder: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.radiusTile),
+                    borderSide: const BorderSide(
+                      color: AppTheme.primaryTeal,
+                      width: 1.5,
                     ),
                   ),
                   contentPadding: const EdgeInsets.symmetric(
@@ -157,11 +161,10 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
           const SizedBox(height: 12),
         ],
         Container(
-          padding: const EdgeInsets.fromLTRB(12, 14, 12, 10),
+          padding: const EdgeInsets.fromLTRB(12, 16, 12, 12),
           decoration: BoxDecoration(
-            color: Colors.white,
-            borderRadius: BorderRadius.circular(18),
-            border: Border.all(color: theme.colorScheme.outlineVariant),
+            color: AppTheme.cardBg,
+            borderRadius: BorderRadius.circular(AppTheme.radiusCard),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
@@ -170,6 +173,7 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                 parameter.label,
                 style: theme.textTheme.titleMedium?.copyWith(
                   fontWeight: FontWeight.w700,
+                  color: AppTheme.textDark,
                 ),
               ),
               const SizedBox(height: 2),
@@ -178,7 +182,7 @@ class _TrendsScreenState extends ConsumerState<TrendsScreen> {
                     ? 'Measured in ${parameter.unit}'
                     : 'Measured in ${parameter.unit} · Reference range: ${parameter.referenceRange}',
                 style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
+                  color: AppTheme.textMuted,
                 ),
               ),
               const SizedBox(height: 8),
@@ -268,19 +272,22 @@ class _SyntheticDataNotice extends StatelessWidget {
       key: const ValueKey('synthetic-trend-notice'),
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF7ED),
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: const Color(0xFFFED7AA)),
+        color: AppTheme.warningAmberLight,
+        borderRadius: BorderRadius.circular(AppTheme.radiusTile),
       ),
       child: const Row(
         children: [
-          Icon(Icons.science_outlined, size: 18, color: Color(0xFF9A3412)),
+          Icon(
+            Icons.science_outlined,
+            size: 18,
+            color: AppTheme.warningAmber,
+          ),
           SizedBox(width: 8),
           Expanded(
             child: Text(
               'Includes synthetic demo readings; these are not genuine patient records.',
               style: TextStyle(
-                color: Color(0xFF7C2D12),
+                color: AppTheme.warningAmber,
                 fontSize: 12,
                 fontWeight: FontWeight.w600,
               ),
@@ -306,9 +313,8 @@ class _SummaryTile extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 82),
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF8FA),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: theme.colorScheme.outlineVariant),
+        color: AppTheme.surfaceMuted,
+        borderRadius: BorderRadius.circular(AppTheme.radiusTile),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -316,7 +322,7 @@ class _SummaryTile extends StatelessWidget {
           Text(
             label,
             style: theme.textTheme.bodySmall?.copyWith(
-              color: theme.colorScheme.onSurfaceVariant,
+              color: AppTheme.textMuted,
             ),
           ),
           const SizedBox(height: 4),
@@ -326,6 +332,7 @@ class _SummaryTile extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: theme.textTheme.titleSmall?.copyWith(
               fontWeight: FontWeight.w800,
+              color: AppTheme.textDark,
             ),
           ),
           if (detail != null) ...[
@@ -333,7 +340,7 @@ class _SummaryTile extends StatelessWidget {
             Text(
               detail!,
               style: theme.textTheme.labelSmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: AppTheme.textMuted,
               ),
             ),
           ],
@@ -374,16 +381,15 @@ class _TrendEmptyState extends StatelessWidget {
       key: const ValueKey('trend-empty-state'),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Theme.of(context).colorScheme.outlineVariant),
+        color: AppTheme.cardBg,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
       ),
       child: Column(
         children: [
           const Icon(
             Icons.show_chart_rounded,
             size: 38,
-            color: Color(0xFF8A5668),
+            color: AppTheme.primaryTeal,
           ),
           const SizedBox(height: 12),
           Text(
@@ -421,16 +427,16 @@ class _TrendErrorState extends StatelessWidget {
       key: const ValueKey('trend-error-state'),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: Colors.white,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: Theme.of(context).colorScheme.error),
+        color: AppTheme.cardBg,
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        border: Border.all(color: AppTheme.errorRed),
       ),
       child: Column(
         children: [
-          Icon(
+          const Icon(
             Icons.error_outline_rounded,
             size: 36,
-            color: Theme.of(context).colorScheme.error,
+            color: AppTheme.errorRed,
           ),
           const SizedBox(height: 10),
           const Text(

@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/l10n/app_l10n.dart';
 import '../../core/l10n/tts_service.dart';
@@ -92,7 +93,7 @@ class _SplashIntroScreenState extends ConsumerState<SplashIntroScreen>
   void _finishIntro() {
     if (_isFinishing || !mounted) return;
     _isFinishing = true;
-    context.go('/onboarding');
+    context.go(isOnboardingCompletedCached ? '/timeline' : '/onboarding');
   }
 
   @override
@@ -119,7 +120,11 @@ class _SplashIntroScreenState extends ConsumerState<SplashIntroScreen>
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFFFF1F4), Color(0xFFFFF8FA), Color(0xFFFFF4F0)],
+            colors: [
+              AppTheme.warmRoseLight,
+              AppTheme.scaffoldBg,
+              AppTheme.scaffoldBg,
+            ],
           ),
         ),
         child: Stack(
@@ -127,12 +132,12 @@ class _SplashIntroScreenState extends ConsumerState<SplashIntroScreen>
             const Positioned(
               top: -105,
               right: -85,
-              child: _GlowOrb(size: 270, color: Color(0xFFFFDDE6)),
+              child: _GlowOrb(size: 270, color: AppTheme.tintBlush),
             ),
             const Positioned(
               bottom: -130,
               left: -95,
-              child: _GlowOrb(size: 290, color: Color(0xFFFFE9DF)),
+              child: _GlowOrb(size: 290, color: AppTheme.tintPeach),
             ),
             SafeArea(
               child: Center(

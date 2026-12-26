@@ -1,21 +1,29 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
+import '../../core/config/supabase_config.dart';
 import '../cycle/cycle_tracker_provider.dart';
 import '../profile/profile_provider.dart';
 import '../stage/stage_provider.dart';
+import '../sync/couple_sync_repository.dart';
+import '../sync/supabase_couple_sync_repository.dart';
 import 'entry_state.dart';
 import 'mode_selection_state.dart';
 import 'onboarding_mcq_models.dart';
 import 'onboarding_mcq_state.dart';
+import 'onboarding_persistence.dart';
 
 /// Personalized 10-question MCQ onboarding flow tailored by [UserRole] + [PreNestMode].
 /// Uses strictly `Theme.of(context).colorScheme` tokens from `lib/app/theme.dart`.
 class OnboardingMcqScreen extends ConsumerStatefulWidget {
   final OnboardingMcqArgs? args;
+  final String? returnToQuery;
 
-  const OnboardingMcqScreen({super.key, this.args});
+  const OnboardingMcqScreen({super.key, this.args, this.returnToQuery});
 
   @override
   ConsumerState<OnboardingMcqScreen> createState() =>
@@ -43,8 +51,30 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
 
     _role = widget.args?.role ?? entry.selectedRole;
     _mode = widget.args?.mode ?? modeState.activeMode(stage);
+    _currentIndex = 0;
 
     _loadQuestions();
+  }
+
+  @override
+  void didUpdateWidget(covariant OnboardingMcqScreen oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    final entry = ref.read(entryProvider);
+    final stage = ref.read(stageProvider);
+    final modeState = ref.read(modeSelectionProvider);
+    final nextRole = widget.args?.role ?? entry.selectedRole;
+    final nextMode = widget.args?.mode ?? modeState.activeMode(stage);
+    if (nextRole != _role || nextMode != _mode) {
+      setState(() {
+        _role = nextRole;
+        _mode = nextMode;
+        _currentIndex = 0;
+        _selectedOptionByQuestion.clear();
+        _isLoading = true;
+        _loadError = null;
+      });
+      _loadQuestions();
+    }
   }
 
   Future<void> _loadQuestions() async {
@@ -63,6 +93,11 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
         );
         if (existing != null && existing.optionId.isNotEmpty) {
           _selectedOptionByQuestion[q.id] = existing.optionId;
+        } else {
+          final flatOptionId = savedState.selectedOptionIdByQuestionId[q.id];
+          if (flatOptionId != null && flatOptionId.isNotEmpty) {
+            _selectedOptionByQuestion[q.id] = flatOptionId;
+          }
         }
       }
       setState(() {
@@ -103,7 +138,9 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
     setState(() {
       _selectedOptionByQuestion[question.id] = option.id;
     });
-    ref.read(onboardingMcqProvider.notifier).saveAnswer(
+    ref
+        .read(onboardingMcqProvider.notifier)
+        .saveAnswer(
           role: _role,
           mode: _mode,
           question: question,
@@ -111,9 +148,23 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
         );
   }
 
+  String? get _effectiveReturnTo {
+    final fromArgs = widget.args?.returnTo?.trim();
+    if (fromArgs != null && fromArgs.isNotEmpty) return fromArgs;
+    final fromQuery = widget.returnToQuery?.trim();
+    if (fromQuery != null && fromQuery.isNotEmpty) return fromQuery;
+    return null;
+  }
+
   void _onBack() {
     if (_currentIndex > 0) {
       setState(() => _currentIndex--);
+    } else if (widget.args?.fromProfileSwitch == true) {
+      if (context.canPop()) {
+        context.pop();
+      } else {
+        context.go('/profile');
+      }
     } else if (context.canPop()) {
       context.pop();
     } else {
@@ -135,28 +186,44 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
     }
   }
 
-  void _finishFlow() {
+  Future<void> _finishFlow() async {
     ref
         .read(onboardingMcqProvider.notifier)
         .markCompleted(role: _role, mode: _mode);
 
     final args = widget.args;
+    final couple = ref.read(coupleProvider);
+    final existingName = _role.isMother
+        ? couple.motherProfile.name.trim()
+        : couple.activePartner.name.trim();
     final displayName = (args?.displayName ?? '').trim();
+    final effectiveName = displayName.isNotEmpty
+        ? displayName
+        : (existingName.isNotEmpty
+              ? existingName
+              : (_role.isMother ? 'Her' : 'Him'));
 
     if (_role.isMother) {
+      final isProfileSwitch = args?.fromProfileSwitch ?? false;
       final partnerCode =
           ref.read(coupleProvider).partnerInviteCode?.trim().isNotEmpty == true
-              ? ref.read(coupleProvider).partnerInviteCode!.trim().toUpperCase()
-              : CoupleNotifier.generate6CharPartnerCode();
+          ? ref.read(coupleProvider).partnerInviteCode!.trim().toUpperCase()
+          : CoupleNotifier.generate6CharPartnerCode();
 
-      ref.read(coupleProvider.notifier).completeOnboardingForSelf(
-            name: displayName.isNotEmpty ? displayName : 'Mother',
-            partnerCode: partnerCode,
-            keyDate: args?.keyDate,
-          );
+      if (!isProfileSwitch) {
+        ref
+            .read(coupleProvider.notifier)
+            .completeOnboardingForSelf(
+              name: effectiveName,
+              partnerCode: partnerCode,
+              keyDate: args?.keyDate,
+            );
+      }
 
       // Re-apply irregular cycle flag derived from Q2 if saved.
-      final irregularityAnswer = ref.read(onboardingMcqProvider).answerFor(
+      final irregularityAnswer = ref
+          .read(onboardingMcqProvider)
+          .answerFor(
             role: UserRole.mother,
             mode: _mode,
             dataTag: 'cycle_regularity',
@@ -167,7 +234,8 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
 
       if (irregularityAnswer != null) {
         final v = irregularityAnswer.value;
-        final isIrregular = v == 'somewhat_irregular' ||
+        final isIrregular =
+            v == 'somewhat_irregular' ||
             v == 'irregular' ||
             v == 'very_irregular' ||
             v == 'unsure';
@@ -180,7 +248,9 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
           args?.keyDate != null &&
           args?.bleedingEndDate != null &&
           args?.averageCycleLength != null) {
-        ref.read(cycleTrackerProvider.notifier).setLastPeriodDates(
+        ref
+            .read(cycleTrackerProvider.notifier)
+            .setLastPeriodDates(
               startDate: args!.keyDate!,
               endDate: args.bleedingEndDate!,
             );
@@ -191,19 +261,26 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
 
       if (args?.keyDate != null) {
         final d = args!.keyDate!;
-        ref.read(modeSelectionProvider.notifier).setMilestoneNote(
+        ref
+            .read(modeSelectionProvider.notifier)
+            .setMilestoneNote(
               '${_mode.title} • Date: ${d.day}/${d.month}/${d.year}',
             );
       }
 
-      ref
-          .read(entryProvider.notifier)
-          .generateInviteCode(explicitCode: partnerCode);
+      if (isProfileSwitch) {
+        ref.read(entryProvider.notifier).syncCurrentMotherSnapshot();
+      } else {
+        ref
+            .read(entryProvider.notifier)
+            .generateInviteCode(explicitCode: partnerCode);
+      }
     } else {
       // Father direct onboarding (unpaired until he enters a pairing code later).
-      final fatherName = displayName.isNotEmpty ? displayName : 'Father';
-      ref.read(coupleProvider.notifier).completeOnboardingWithPartnerCode(
-            partnerName: fatherName,
+      ref
+          .read(coupleProvider.notifier)
+          .completeOnboardingWithPartnerCode(
+            partnerName: effectiveName,
             partnerCode: '',
             syncedMotherSnapshot: null,
           );
@@ -211,8 +288,71 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
       ref.read(modeSelectionProvider.notifier).syncModeFromMother(_mode);
     }
 
+    // Persist complete onboarding state immediately BEFORE navigating.
+    final mcqState = ref.read(onboardingMcqProvider);
+    final modeState = ref.read(modeSelectionProvider);
+    await ref
+        .read(onboardingPersistenceProvider)
+        .saveAll(
+          onboardingCompleted: true,
+          role: _role.name,
+          displayName: effectiveName,
+          modeName: _mode.name,
+          irregularCycleMode: modeState.irregularCycleMode,
+          selectedOptionIdByQuestionId: mcqState.selectedOptionIdByQuestionId,
+          valueByDataTag: mcqState.valueByDataTag,
+        );
+    setOnboardingCompletedForRouter(true);
+
+    // Best-effort Supabase sync when configured.
+    if (SupabaseConfig.isConfigured) {
+      unawaited(_syncOnboardingToSupabase(effectiveName, mcqState));
+    }
+
     if (!mounted) return;
-    context.go('/onboarding/finale');
+    final returnTo = _effectiveReturnTo;
+    if ((widget.args?.fromProfileSwitch ?? false) || returnTo != null) {
+      context.go(returnTo ?? '/timeline');
+    } else {
+      context.go('/onboarding/finale');
+    }
+  }
+
+  Future<void> _syncOnboardingToSupabase(
+    String displayName,
+    OnboardingMcqState mcqState,
+  ) async {
+    try {
+      final repo = ref.read(coupleSyncRepositoryProvider);
+      if (repo is! SupabaseCoupleSyncRepository) return;
+      await repo.upsertProfile(
+        role: _role.name,
+        displayName: displayName,
+        preferredLang: 'en',
+      );
+      final savedAnswers = mcqState.allAnswersFor(role: _role, mode: _mode);
+      final records = savedAnswers
+          .map(
+            (a) => OnboardingAnswerRecord(
+              questionId: a.questionId,
+              dataTag: a.dataTag,
+              optionId: a.optionId,
+              isPrivate: a.isPrivate,
+              role: _role.name,
+              mode: mcqModeKey(_mode),
+            ),
+          )
+          .toList(growable: false);
+      if (records.isNotEmpty) {
+        await repo.upsertOnboardingAnswers(
+          role: _role.name,
+          mode: mcqModeKey(_mode),
+          answers: records,
+        );
+      }
+    } catch (_) {
+      // Never block navigation or crash if offline / Supabase fails.
+    }
   }
 
   @override
@@ -223,9 +363,7 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
     if (_isLoading) {
       return Scaffold(
         backgroundColor: cs.surfaceContainerLow,
-        body: Center(
-          child: CircularProgressIndicator(color: cs.primary),
-        ),
+        body: Center(child: CircularProgressIndicator(color: cs.primary)),
       );
     }
 
@@ -245,11 +383,7 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Icon(
-                  Icons.info_outline_rounded,
-                  size: 40,
-                  color: cs.primary,
-                ),
+                Icon(Icons.info_outline_rounded, size: 40, color: cs.primary),
                 const SizedBox(height: 12),
                 Text(
                   _loadError ?? 'Unable to display questions.',
@@ -301,8 +435,9 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
                             value: progress,
                             minHeight: 6,
                             backgroundColor: cs.surfaceContainerHighest,
-                            valueColor:
-                                AlwaysStoppedAnimation<Color>(cs.primary),
+                            valueColor: AlwaysStoppedAnimation<Color>(
+                              cs.primary,
+                            ),
                           ),
                         ),
                       ),
@@ -389,8 +524,9 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
                                 : Padding(
                                     padding: const EdgeInsets.only(top: 10),
                                     child: AnimatedSwitcher(
-                                      duration:
-                                          const Duration(milliseconds: 220),
+                                      duration: const Duration(
+                                        milliseconds: 220,
+                                      ),
                                       child: _ComfortMessageCard(
                                         key: ValueKey(
                                           '${question.id}_${selectedOption.id}',
@@ -422,8 +558,8 @@ class _OnboardingMcqScreenState extends ConsumerState<OnboardingMcqScreen> {
                           backgroundColor: cs.primary,
                           foregroundColor: cs.onPrimary,
                           disabledBackgroundColor: cs.surfaceContainerHighest,
-                          disabledForegroundColor:
-                              cs.onSurfaceVariant.withValues(alpha: 0.7),
+                          disabledForegroundColor: cs.onSurfaceVariant
+                              .withValues(alpha: 0.7),
                           textStyle: theme.textTheme.titleMedium?.copyWith(
                             fontWeight: FontWeight.w700,
                           ),
@@ -496,11 +632,7 @@ class _McqOptionCard extends StatelessWidget {
                   ),
                 ),
                 child: isSelected
-                    ? Icon(
-                        Icons.check,
-                        size: 16,
-                        color: cs.primary,
-                      )
+                    ? Icon(Icons.check, size: 16, color: cs.primary)
                     : null,
               ),
             ],
@@ -526,20 +658,14 @@ class _ComfortMessageCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: cs.primaryContainer.withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: cs.primary.withValues(alpha: 0.18),
-        ),
+        border: Border.all(color: cs.primary.withValues(alpha: 0.18)),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 2),
-            child: Icon(
-              Icons.favorite_rounded,
-              size: 18,
-              color: cs.primary,
-            ),
+            child: Icon(Icons.favorite_rounded, size: 18, color: cs.primary),
           ),
           const SizedBox(width: 12),
           Expanded(

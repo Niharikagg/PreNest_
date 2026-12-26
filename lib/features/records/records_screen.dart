@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/verified_result.dart';
 import '../profile/profile_provider.dart';
 import 'records_provider.dart';
@@ -40,7 +41,7 @@ class RecordsScreen extends ConsumerWidget {
                 Container(
                   padding: const EdgeInsets.all(20),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFE9EF),
+                    color: AppTheme.primaryTealLight,
                     shape: BoxShape.circle,
                     border: Border.all(
                       color: const Color(0xFF99F6E4),
@@ -50,7 +51,7 @@ class RecordsScreen extends ConsumerWidget {
                   child: const Icon(
                     Icons.document_scanner_outlined,
                     size: 48,
-                    color: Color(0xFFE83E62),
+                    color: AppTheme.primaryTeal,
                   ),
                 ),
                 const SizedBox(height: 20),
@@ -76,30 +77,6 @@ class RecordsScreen extends ConsumerWidget {
                   onPressed: () => context.go('/verify'),
                   icon: const Icon(Icons.document_scanner_rounded, size: 18),
                   label: const Text('Scan Lab Report'),
-                  style: FilledButton.styleFrom(
-                    backgroundColor: const Color(0xFFE83E62),
-                    foregroundColor: Colors.white,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 24,
-                      vertical: 12,
-                    ),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 12),
-                OutlinedButton.icon(
-                  onPressed: () => context.push('/doctor-summary'),
-                  icon: const Icon(Icons.picture_as_pdf_outlined, size: 16),
-                  label: const Text('Export One-Page Doctor Summary'),
-                  style: OutlinedButton.styleFrom(
-                    foregroundColor: const Color(0xFFE83E62),
-                    side: const BorderSide(color: Color(0xFF99F6E4)),
-                    shape: RoundedRectangleBorder(
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                  ),
                 ),
               ],
             ),
@@ -113,73 +90,9 @@ class RecordsScreen extends ConsumerWidget {
         constraints: const BoxConstraints(maxWidth: 640),
         child: ListView.builder(
           padding: const EdgeInsets.all(16),
-          itemCount: testNames.length + 1,
+          itemCount: testNames.length,
           itemBuilder: (context, index) {
-            if (index == 0) {
-              return Card(
-                margin: const EdgeInsets.only(bottom: 16),
-                elevation: 0,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: const BorderSide(color: Color(0xFF99F6E4), width: 1.5),
-                ),
-                color: const Color(0xFFFFF5F7),
-                child: InkWell(
-                  borderRadius: BorderRadius.circular(16),
-                  onTap: () => context.push('/doctor-summary'),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16.0),
-                    child: Row(
-                      children: [
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFFFE9EF),
-                            borderRadius: BorderRadius.circular(12),
-                          ),
-                          child: const Icon(
-                            Icons.picture_as_pdf_rounded,
-                            color: Color(0xFFE83E62),
-                            size: 24,
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                        const Expanded(
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
-                            children: [
-                              Text(
-                                'Export One-Page Doctor Summary',
-                                style: TextStyle(
-                                  fontWeight: FontWeight.bold,
-                                  fontSize: 14.5,
-                                  color: Color(0xFF0F172A),
-                                ),
-                              ),
-                              SizedBox(height: 2),
-                              Text(
-                                'Single-page A4 PDF: verified labs, vitals, cycle & doctor questions',
-                                style: TextStyle(
-                                  fontSize: 11.5,
-                                  color: Color(0xFFE83E62),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                        const Icon(
-                          Icons.arrow_forward_ios_rounded,
-                          size: 14,
-                          color: Color(0xFFE83E62),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              );
-            }
-
-            final testName = testNames[index - 1];
+            final testName = testNames[index];
             final records = groupedRecords[testName]!;
             // Sort chronologically to find latest
             records.sort((a, b) => a.date.compareTo(b.date));

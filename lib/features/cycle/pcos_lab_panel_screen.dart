@@ -108,8 +108,8 @@ class PcosLabPanelScreen extends ConsumerWidget {
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
                             color: marker.category == PcosLabCategory.metabolic
-                                ? const Color(0xFFFFE9EF)
-                                : const Color(0xFFFFF0F4),
+                                ? AppTheme.primaryTealLight
+                                : AppTheme.warmRoseLight,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: Icon(
@@ -377,8 +377,8 @@ class PcosLabPanelScreen extends ConsumerWidget {
         ? AppTheme.primaryTeal
         : AppTheme.warmRose;
     final containerColor = isMetabolic
-        ? const Color(0xFFFFE9EF)
-        : const Color(0xFFFFF0F4);
+        ? AppTheme.primaryTealLight
+        : AppTheme.warmRoseLight;
 
     return InkWell(
       onTap: () => _showEditMarkerSheet(context, ref, marker),
@@ -644,7 +644,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                   padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
                     gradient: const LinearGradient(
-                      colors: [Color(0xFFE83E62), Color(0xFFC43255)],
+                      colors: [AppTheme.primaryTeal, AppTheme.primaryTealDark],
                       begin: Alignment.topLeft,
                       end: Alignment.bottomRight,
                     ),
@@ -692,7 +692,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                                   'Extract TSH, AMH, HbA1c & insulin automatically',
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Color(0xFFFFE9EF),
+                                    color: AppTheme.primaryTealLight,
                                   ),
                                 ),
                               ],
@@ -828,7 +828,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFE9EF),
+                        color: AppTheme.primaryTealLight,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(
@@ -876,7 +876,7 @@ class PcosLabPanelScreen extends ConsumerWidget {
                     Container(
                       padding: const EdgeInsets.all(6),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF0F4),
+                        color: AppTheme.warmRoseLight,
                         borderRadius: BorderRadius.circular(8),
                       ),
                       child: const Icon(

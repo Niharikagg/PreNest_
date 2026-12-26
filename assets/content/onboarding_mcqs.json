@@ -1423,7 +1423,7 @@
         "id": "f_pt_5",
         "dataTag": "father_own_stress",
         "question": "How have your own energy and stress been?",
-        "subtitle": "Strictly private to your Father profile.",
+        "subtitle": "Strictly private to His profile.",
         "options": [
           {
             "id": "a",
@@ -2293,7 +2293,7 @@
         "id": "f_po_2",
         "dataTag": "father_emotions",
         "question": "How are you adjusting to life with a newborn?",
-        "subtitle": "Strictly private to your Father profile.",
+        "subtitle": "Strictly private to His profile.",
         "options": [
           {
             "id": "a",
@@ -2311,7 +2311,7 @@
             "id": "c",
             "label": "Stressed, anxious, or unsure if I'm doing enough",
             "value": "anxious",
-            "comfortMessage": "Many new fathers feel this exact way. You don't have to be perfect—just present. Talking with a trusted friend or doctor helps too."
+            "comfortMessage": "Many partners feel this exact way. You don't have to be perfect—just present. Talking with a trusted friend or doctor helps too."
           },
           {
             "id": "d",
@@ -2517,7 +2517,7 @@
         "id": "f_po_9",
         "dataTag": "father_self_care",
         "question": "Who checks in on how YOU are doing?",
-        "subtitle": "Fathers need support and care too.",
+        "subtitle": "Partners need support and care too.",
         "options": [
           {
             "id": "a",

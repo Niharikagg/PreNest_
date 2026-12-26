@@ -15,8 +15,11 @@ import '../features/security/partner_access_store.dart';
 import '../features/trends/default_trend_service.dart';
 import '../features/validity/default_validity_engine.dart';
 import '../features/profile/profile_provider.dart';
+import '../features/sync/supabase_storage_service.dart';
 
 export '../core/di.dart';
+export '../features/sync/couple_sync_repository.dart'
+    show coupleSyncRepositoryProvider;
 
 /// Provider for Riddhi's AppSecurityService.
 final appSecurityServiceProvider = Provider<AppSecurityService>((ref) {
@@ -60,6 +63,12 @@ final documentScannerServiceProvider = Provider<DocumentScannerService>((ref) {
 
 final reportDocumentStorageProvider = Provider<ReportDocumentStorage>((ref) {
   return const ReportDocumentStorage();
+});
+
+/// Optional private cloud storage helper for `lab-reports` and `media-vault`.
+/// Safe no-op fallback when `SUPABASE_URL` / `SUPABASE_ANON_KEY` are unset.
+final supabaseStorageServiceProvider = Provider<SupabaseStorageService>((ref) {
+  return const SupabaseStorageService();
 });
 
 /// Persists user-confirmed test-name corrections for report verification.

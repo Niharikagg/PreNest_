@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/medical_report.dart';
 import '../../core/models/report_test_result.dart';
 import '../../core/models/verified_result.dart';
@@ -188,7 +189,7 @@ class _ReportSection extends StatelessWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: title == 'Her'
-                    ? const Color(0xFFFFE4E8)
+                    ? AppTheme.tintBlush
                     : const Color(0xFFE7EFFF),
                 borderRadius: BorderRadius.circular(12),
               ),
@@ -405,7 +406,7 @@ void _showReportDetails(
       expand: false,
       builder: (context, scrollController) => Container(
         decoration: const BoxDecoration(
-          color: Color(0xFFFFF8FA),
+          color: AppTheme.scaffoldBg,
           borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
         ),
         child: ListView(

@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import '../../app/theme.dart';
 import 'trend_models.dart';
 
 class TrendLineChart extends StatefulWidget {
@@ -60,9 +61,9 @@ class _TrendLineChartState extends State<TrendLineChart> {
                 painter: _TrendChartPainter(
                   points: widget.points,
                   selectedIndex: _selectedIndex,
-                  color: theme.colorScheme.primary,
-                  labelColor: theme.colorScheme.onSurfaceVariant,
-                  gridColor: theme.colorScheme.outlineVariant,
+                  color: AppTheme.primaryTeal,
+                  labelColor: AppTheme.textMuted,
+                  gridColor: AppTheme.borderLight,
                 ),
                 child: const SizedBox.expand(),
               ),
@@ -96,10 +97,10 @@ class _TrendLineChartState extends State<TrendLineChart> {
     Size size,
     List<TrendChartPoint> points,
   ) {
-    const left = 54.0;
-    const right = 12.0;
+    const left = 52.0;
+    const right = 24.0;
     const top = 14.0;
-    const bottom = 36.0;
+    const bottom = 34.0;
     final available = <(int, double)>[
       for (var index = 0; index < points.length; index++)
         if (points[index].value != null) (index, points[index].value!),
@@ -156,10 +157,10 @@ class _TrendChartPainter extends CustomPainter {
   final Color labelColor;
   final Color gridColor;
 
-  static const _left = 54.0;
-  static const _right = 12.0;
+  static const _left = 52.0;
+  static const _right = 24.0;
   static const _top = 14.0;
-  static const _bottom = 36.0;
+  static const _bottom = 34.0;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -202,7 +203,7 @@ class _TrendChartPainter extends CustomPainter {
         textStyle,
         Offset(0, y - 7),
         maxWidth: _left - 6,
-        alignRight: true,
+        textAlign: TextAlign.right,
       );
     }
 
@@ -252,6 +253,7 @@ class _TrendChartPainter extends CustomPainter {
     }
 
     final labelIndices = _dateLabelIndices(points.length);
+    const labelWidth = 52.0;
     for (final index in labelIndices) {
       final pointDate = points[index].date;
       final x = dateRange == 0
@@ -260,16 +262,17 @@ class _TrendChartPainter extends CustomPainter {
                 pointDate.difference(minDate).inMicroseconds /
                     dateRange *
                     plotWidth;
-      final labelLeft = (x - 24)
-          .clamp(_left, size.width - _right - 48)
+      final maxLabelLeft = math.max(2.0, size.width - labelWidth - 2.0);
+      final labelLeft = (x - labelWidth / 2)
+          .clamp(2.0, maxLabelLeft)
           .toDouble();
       _paintText(
         canvas,
-        _formatDate(pointDate),
+        _formatAxisDate(pointDate),
         textStyle,
-        Offset(labelLeft, size.height - _bottom + 8),
-        maxWidth: 48,
-        alignRight: false,
+        Offset(labelLeft, size.height - _bottom + 10),
+        maxWidth: labelWidth,
+        textAlign: TextAlign.center,
       );
     }
   }
@@ -301,20 +304,38 @@ void _paintText(
   TextStyle style,
   Offset offset, {
   required double maxWidth,
-  required bool alignRight,
+  required TextAlign textAlign,
 }) {
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
     textDirection: TextDirection.ltr,
-    textAlign: alignRight ? TextAlign.right : TextAlign.left,
+    textAlign: textAlign,
     maxLines: 1,
-  )..layout(maxWidth: maxWidth);
+  )..layout(minWidth: maxWidth, maxWidth: maxWidth);
   painter.paint(canvas, offset);
 }
 
 String _formatValue(double value) => value == value.roundToDouble()
     ? value.toStringAsFixed(0)
     : value.toStringAsFixed(1);
+
+String _formatAxisDate(DateTime date) {
+  const months = [
+    'Jan',
+    'Feb',
+    'Mar',
+    'Apr',
+    'May',
+    'Jun',
+    'Jul',
+    'Aug',
+    'Sep',
+    'Oct',
+    'Nov',
+    'Dec',
+  ];
+  return '${date.day} ${months[date.month - 1]}';
+}
 
 String _formatDate(DateTime date) {
   final day = date.day.toString().padLeft(2, '0');

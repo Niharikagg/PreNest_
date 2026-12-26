@@ -99,21 +99,16 @@ class _TimelineChecklistCardState
                             ),
                             decoration: BoxDecoration(
                               color: isDone
-                                  ? const Color(0xFFF0FDF4)
-                                  : const Color(0xFFF8FAFC),
+                                  ? AppTheme.successGreenLight
+                                  : AppTheme.surfaceMuted,
                               borderRadius: BorderRadius.circular(12),
-                              border: Border.all(
-                                color: isDone
-                                    ? const Color(0xFFBBF7D0)
-                                    : AppTheme.borderLight,
-                              ),
                             ),
                             child: Row(
                               children: [
                                 Checkbox(
                                   value: isDone,
                                   visualDensity: VisualDensity.compact,
-                                  activeColor: const Color(0xFF059669),
+                                  activeColor: AppTheme.successGreen,
                                   onChanged: (_) => ref
                                       .read(completedChecklistProvider.notifier)
                                       .toggle(item.id),

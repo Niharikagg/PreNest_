@@ -8,6 +8,7 @@ import 'package:shared_preferences/shared_preferences.dart';
 import '../profile/profile_provider.dart';
 import 'mode_selection_state.dart';
 import 'onboarding_mcq_models.dart';
+import 'onboarding_persistence.dart';
 
 /// Holds all structured onboarding MCQ answers, separated strictly by role.
 /// Father's answers are always flagged `isPrivate = true` and are never
@@ -20,13 +21,31 @@ class OnboardingMcqState {
   /// Tracks completion timestamps keyed by `roleKey:modeKey`.
   final Map<String, DateTime> completedSets;
 
+  /// Flat map of `questionId -> optionId` restored synchronously on startup.
+  final Map<String, String> selectedOptionIdByQuestionId;
+
+  /// Flat map of `dataTag -> value` restored synchronously on startup.
+  final Map<String, String> valueByDataTag;
+
   final bool isHydrated;
 
   const OnboardingMcqState({
     this.answers = const {},
     this.completedSets = const {},
+    this.selectedOptionIdByQuestionId = const {},
+    this.valueByDataTag = const {},
     this.isHydrated = false,
   });
+
+  /// Returns all saved answers for [role] and [mode] as a list.
+  List<McqAnswer> allAnswersFor({
+    required UserRole role,
+    required PreNestMode mode,
+  }) {
+    final modeMap = answers[mcqRoleKey(role)]?[mcqModeKey(mode)];
+    if (modeMap == null || modeMap.isEmpty) return const [];
+    return modeMap.values.toList(growable: false);
+  }
 
   /// Returns the saved answer for a specific role, mode, and `dataTag`.
   McqAnswer? answerFor({
@@ -45,16 +64,11 @@ class OnboardingMcqState {
   }) {
     final modeMap = answers[mcqRoleKey(role)]?[mcqModeKey(mode)];
     if (modeMap == null || modeMap.isEmpty) return const {};
-    return {
-      for (final entry in modeMap.entries) entry.key: entry.value.value,
-    };
+    return {for (final entry in modeMap.entries) entry.key: entry.value.value};
   }
 
   /// Returns a compact, strictly role-scoped summary suitable for `ai_provider.dart`.
-  String aiContextSummary({
-    required UserRole role,
-    required PreNestMode mode,
-  }) {
+  String aiContextSummary({required UserRole role, required PreNestMode mode}) {
     final modeMap = answers[mcqRoleKey(role)]?[mcqModeKey(mode)];
     if (modeMap == null || modeMap.isEmpty) return 'None';
     final pairs = modeMap.entries
@@ -63,21 +77,23 @@ class OnboardingMcqState {
     return pairs.join(', ');
   }
 
-  bool isSetComplete({
-    required UserRole role,
-    required PreNestMode mode,
-  }) {
+  bool isSetComplete({required UserRole role, required PreNestMode mode}) {
     return completedSets.containsKey('${mcqRoleKey(role)}:${mcqModeKey(mode)}');
   }
 
   OnboardingMcqState copyWith({
     Map<String, Map<String, Map<String, McqAnswer>>>? answers,
     Map<String, DateTime>? completedSets,
+    Map<String, String>? selectedOptionIdByQuestionId,
+    Map<String, String>? valueByDataTag,
     bool? isHydrated,
   }) {
     return OnboardingMcqState(
       answers: answers ?? this.answers,
       completedSets: completedSets ?? this.completedSets,
+      selectedOptionIdByQuestionId:
+          selectedOptionIdByQuestionId ?? this.selectedOptionIdByQuestionId,
+      valueByDataTag: valueByDataTag ?? this.valueByDataTag,
       isHydrated: isHydrated ?? this.isHydrated,
     );
   }
@@ -90,60 +106,98 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
 
   @override
   OnboardingMcqState build() {
+    final preloadedPrefs = _tryReadPreloadedPrefs();
+    if (preloadedPrefs != null) {
+      return _decodeFromPrefs(preloadedPrefs);
+    }
     unawaited(_hydrateFromPrefs());
     return const OnboardingMcqState();
+  }
+
+  SharedPreferences? _tryReadPreloadedPrefs() {
+    try {
+      return ref.read(sharedPreferencesProvider);
+    } catch (_) {
+      return null;
+    }
+  }
+
+  OnboardingMcqState _decodeFromPrefs(SharedPreferences prefs) {
+    final loadedAnswers = <String, Map<String, Map<String, McqAnswer>>>{};
+    final loadedCompleted = <String, DateTime>{};
+    final selectedMap = <String, String>{};
+    final tagsMap = <String, String>{};
+
+    try {
+      final flatSnap = OnboardingPersistenceService(prefs).readSnapshot();
+      selectedMap.addAll(flatSnap.selectedOptionIdByQuestionId);
+      tagsMap.addAll(flatSnap.valueByDataTag);
+    } catch (_) {}
+
+    try {
+      final raw = prefs.getString(_prefsKey);
+      if (raw != null && raw.isNotEmpty) {
+        final decoded = jsonDecode(raw);
+        if (decoded is Map<String, dynamic>) {
+          final rawAnswers = decoded['answers'];
+          if (rawAnswers is Map<String, dynamic>) {
+            for (final roleEntry in rawAnswers.entries) {
+              final roleVal = roleEntry.value;
+              if (roleVal is! Map<String, dynamic>) continue;
+              final modeMap = <String, Map<String, McqAnswer>>{};
+              for (final modeEntry in roleVal.entries) {
+                final modeVal = modeEntry.value;
+                if (modeVal is! Map<String, dynamic>) continue;
+                final tagMap = <String, McqAnswer>{};
+                for (final tagEntry in modeVal.entries) {
+                  final ansVal = tagEntry.value;
+                  if (ansVal is Map<String, dynamic>) {
+                    final parsed = McqAnswer.fromJson(ansVal);
+                    tagMap[tagEntry.key] = parsed;
+                    if (parsed.questionId.isNotEmpty &&
+                        parsed.optionId.isNotEmpty) {
+                      selectedMap[parsed.questionId] = parsed.optionId;
+                    }
+                    if (parsed.dataTag.isNotEmpty) {
+                      tagsMap[parsed.dataTag] = parsed.value;
+                    }
+                  }
+                }
+                modeMap[modeEntry.key] = tagMap;
+              }
+              loadedAnswers[roleEntry.key] = modeMap;
+            }
+          }
+
+          final rawCompleted = decoded['completedSets'];
+          if (rawCompleted is Map<String, dynamic>) {
+            for (final entry in rawCompleted.entries) {
+              final dt = DateTime.tryParse(entry.value?.toString() ?? '');
+              if (dt != null) {
+                loadedCompleted[entry.key] = dt;
+              }
+            }
+          }
+        }
+      }
+    } catch (_) {}
+
+    return OnboardingMcqState(
+      answers: loadedAnswers,
+      completedSets: loadedCompleted,
+      selectedOptionIdByQuestionId: selectedMap,
+      valueByDataTag: tagsMap,
+      isHydrated: true,
+    );
   }
 
   Future<void> _hydrateFromPrefs() async {
     try {
       final prefs = await SharedPreferences.getInstance();
-      final raw = prefs.getString(_prefsKey);
-      if (raw == null || raw.isEmpty) {
-        state = state.copyWith(isHydrated: true);
-        return;
-      }
-      final decoded = jsonDecode(raw);
-      if (decoded is! Map<String, dynamic>) {
-        state = state.copyWith(isHydrated: true);
-        return;
-      }
-
-      final loadedAnswers = <String, Map<String, Map<String, McqAnswer>>>{};
-      final rawAnswers = decoded['answers'];
-      if (rawAnswers is Map<String, dynamic>) {
-        for (final roleEntry in rawAnswers.entries) {
-          final roleVal = roleEntry.value;
-          if (roleVal is! Map<String, dynamic>) continue;
-          final modeMap = <String, Map<String, McqAnswer>>{};
-          for (final modeEntry in roleVal.entries) {
-            final modeVal = modeEntry.value;
-            if (modeVal is! Map<String, dynamic>) continue;
-            final tagMap = <String, McqAnswer>{};
-            for (final tagEntry in modeVal.entries) {
-              final ansVal = tagEntry.value;
-              if (ansVal is Map<String, dynamic>) {
-                tagMap[tagEntry.key] = McqAnswer.fromJson(ansVal);
-              }
-            }
-            modeMap[modeEntry.key] = tagMap;
-          }
-          loadedAnswers[roleEntry.key] = modeMap;
-        }
-      }
-
-      final loadedCompleted = <String, DateTime>{};
-      final rawCompleted = decoded['completedSets'];
-      if (rawCompleted is Map<String, dynamic>) {
-        for (final entry in rawCompleted.entries) {
-          final dt = DateTime.tryParse(entry.value?.toString() ?? '');
-          if (dt != null) {
-            loadedCompleted[entry.key] = dt;
-          }
-        }
-      }
+      final decoded = _decodeFromPrefs(prefs);
 
       // Merge so any answers already saved before hydration completes are kept.
-      final merged = _deepClone(loadedAnswers);
+      final merged = _deepClone(decoded.answers);
       for (final r in state.answers.entries) {
         final targetRole = merged.putIfAbsent(
           r.key,
@@ -160,10 +214,12 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
 
       state = OnboardingMcqState(
         answers: merged,
-        completedSets: {
-          ...loadedCompleted,
-          ...state.completedSets,
+        completedSets: {...decoded.completedSets, ...state.completedSets},
+        selectedOptionIdByQuestionId: {
+          ...decoded.selectedOptionIdByQuestionId,
+          ...state.selectedOptionIdByQuestionId,
         },
+        valueByDataTag: {...decoded.valueByDataTag, ...state.valueByDataTag},
         isHydrated: true,
       );
     } catch (_) {
@@ -198,28 +254,33 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
       roleKey,
       () => <String, Map<String, McqAnswer>>{},
     );
-    final modeMap = roleMap.putIfAbsent(
-      modeKey,
-      () => <String, McqAnswer>{},
-    );
+    final modeMap = roleMap.putIfAbsent(modeKey, () => <String, McqAnswer>{});
     modeMap[question.dataTag] = answer;
 
-    state = state.copyWith(answers: next);
-    _wireTagIntoAppState(role: role, dataTag: question.dataTag, value: option.value);
+    final nextSelected = {
+      ...state.selectedOptionIdByQuestionId,
+      question.id: option.id,
+    };
+    final nextTags = {...state.valueByDataTag, question.dataTag: option.value};
+
+    state = state.copyWith(
+      answers: next,
+      selectedOptionIdByQuestionId: nextSelected,
+      valueByDataTag: nextTags,
+    );
+    _wireTagIntoAppState(
+      role: role,
+      dataTag: question.dataTag,
+      value: option.value,
+    );
     unawaited(_persistToPrefs());
   }
 
   /// Marks the 10-question set complete for [role] + [mode].
-  void markCompleted({
-    required UserRole role,
-    required PreNestMode mode,
-  }) {
+  void markCompleted({required UserRole role, required PreNestMode mode}) {
     final key = '${mcqRoleKey(role)}:${mcqModeKey(mode)}';
     state = state.copyWith(
-      completedSets: {
-        ...state.completedSets,
-        key: DateTime.now(),
-      },
+      completedSets: {...state.completedSets, key: DateTime.now()},
     );
     unawaited(_persistToPrefs());
   }
@@ -232,7 +293,8 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
     required String value,
   }) {
     if (role.isMother && dataTag == 'cycle_regularity') {
-      final isIrregular = value == 'somewhat_irregular' ||
+      final isIrregular =
+          value == 'somewhat_irregular' ||
           value == 'irregular' ||
           value == 'very_irregular' ||
           value == 'unsure';
@@ -260,7 +322,8 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
 
   Future<void> _persistToPrefs() async {
     try {
-      final prefs = await SharedPreferences.getInstance();
+      final prefs =
+          _tryReadPreloadedPrefs() ?? await SharedPreferences.getInstance();
       final payload = <String, dynamic>{
         'answers': {
           for (final r in state.answers.entries)
@@ -277,6 +340,14 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
         },
       };
       await prefs.setString(_prefsKey, jsonEncode(payload));
+      await prefs.setString(
+        OnboardingPersistenceService.keyMcqSelectedJson,
+        jsonEncode(state.selectedOptionIdByQuestionId),
+      );
+      await prefs.setString(
+        OnboardingPersistenceService.keyMcqTagsJson,
+        jsonEncode(state.valueByDataTag),
+      );
     } catch (_) {
       // Never block UI if persistence is unavailable.
     }
@@ -291,10 +362,16 @@ class OnboardingMcqNotifier extends Notifier<OnboardingMcqState> {
     state = state.copyWith(answers: next, completedSets: nextCompleted);
     unawaited(_persistToPrefs());
   }
+
+  /// Clears all stored MCQ answers and flat maps (used by Reset Onboarding).
+  void clearAllAnswers() {
+    state = const OnboardingMcqState(isHydrated: true);
+    unawaited(_persistToPrefs());
+  }
 }
 
 /// Global Riverpod 3 provider for structured onboarding MCQ answers.
 final onboardingMcqProvider =
     NotifierProvider<OnboardingMcqNotifier, OnboardingMcqState>(() {
-  return OnboardingMcqNotifier();
-});
+      return OnboardingMcqNotifier();
+    });

@@ -95,7 +95,7 @@ class _KickCounterScreenState extends ConsumerState<KickCounterScreen> {
                 // 1. Informational Note Card (Always consult doctor / Danger signs)
                 Card(
                   elevation: 0,
-                  color: const Color(0xFFFFF5F7),
+                  color: AppTheme.surfaceMuted,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(16),
                     side: const BorderSide(color: Color(0xFF99F6E4), width: 1),
@@ -111,7 +111,7 @@ class _KickCounterScreenState extends ConsumerState<KickCounterScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFE9EF),
+                                color: AppTheme.primaryTealLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(
@@ -156,7 +156,7 @@ class _KickCounterScreenState extends ConsumerState<KickCounterScreen> {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.warmRose,
                                 side: const BorderSide(
-                                  color: Color(0xFFFECDD3),
+                                  color: AppTheme.borderLight,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 12,
@@ -278,12 +278,12 @@ class _KickCounterScreenState extends ConsumerState<KickCounterScreen> {
                                   end: Alignment.bottomRight,
                                   colors: kickState.isActive
                                       ? [
-                                          const Color(0xFFE83E62),
-                                          const Color(0xFF14B8A6),
+                                          AppTheme.primaryTeal,
+                                          AppTheme.primaryTealDark,
                                         ]
                                       : [
-                                          const Color(0xFFC43255),
-                                          const Color(0xFFE83E62),
+                                          AppTheme.primaryTealDark,
+                                          AppTheme.primaryTeal,
                                         ],
                                 ),
                                 boxShadow: [
@@ -522,7 +522,7 @@ class _KickCounterScreenState extends ConsumerState<KickCounterScreen> {
                                 height: 44,
                                 decoration: BoxDecoration(
                                   color: isUnderTwoHours
-                                      ? const Color(0xFFFFE9EF)
+                                      ? AppTheme.primaryTealLight
                                       : const Color(0xFFFEF3C7),
                                   shape: BoxShape.circle,
                                 ),

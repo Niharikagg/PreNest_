@@ -4,9 +4,13 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '../../app/providers.dart';
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import '../../core/security/app_security_service.dart';
 import '../onboarding/entry_state.dart';
+import '../onboarding/mode_selection_state.dart';
+import '../onboarding/onboarding_mcq_state.dart';
+import '../onboarding/onboarding_persistence.dart';
 import '../profile/profile_provider.dart';
 import 'privacy_sync_provider.dart';
 
@@ -26,10 +30,10 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
     final entry = ref.watch(entryProvider);
 
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8FA),
+      backgroundColor: AppTheme.scaffoldBg,
       appBar: AppBar(
         title: const Text('Security, Lock & Privacy'),
-        backgroundColor: const Color(0xFFFFF8FA),
+        backgroundColor: AppTheme.scaffoldBg,
         elevation: 0,
         foregroundColor: AppTheme.textDark,
         surfaceTintColor: Colors.transparent,
@@ -158,7 +162,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                         leading: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF0F4),
+                            color: AppTheme.warmRoseLight,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
@@ -499,12 +503,12 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                         secondary: Container(
                           padding: const EdgeInsets.all(8),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFE9EF),
+                            color: AppTheme.primaryTealLight,
                             borderRadius: BorderRadius.circular(10),
                           ),
                           child: const Icon(
                             Icons.medication_rounded,
-                            color: Color(0xFFE83E62),
+                            color: AppTheme.primaryTeal,
                             size: 20,
                           ),
                         ),
@@ -766,6 +770,55 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                   ),
                 ),
 
+                const SizedBox(height: 20),
+
+                // 7. Reset Onboarding Safety Option
+                _buildSectionTitle('Onboarding Setup'),
+                const SizedBox(height: 8),
+                Card(
+                  elevation: 0,
+                  shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(16),
+                    side: const BorderSide(color: AppTheme.borderLight),
+                  ),
+                  child: ListTile(
+                    contentPadding: const EdgeInsets.symmetric(
+                      horizontal: 16,
+                      vertical: 6,
+                    ),
+                    leading: Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: const Color(0xFFFFF1F2),
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: const Icon(
+                        Icons.restart_alt_rounded,
+                        color: Color(0xFFE11D48),
+                        size: 20,
+                      ),
+                    ),
+                    title: const Text(
+                      'Reset Onboarding',
+                      style: TextStyle(
+                        fontSize: 14,
+                        fontWeight: FontWeight.bold,
+                      ),
+                    ),
+                    subtitle: const Text(
+                      'Replay role, mode, and personalized question setup. Does not run automatically on app restart.',
+                      style: TextStyle(fontSize: 12),
+                    ),
+                    trailing: TextButton(
+                      onPressed: () => _confirmResetOnboarding(context),
+                      style: TextButton.styleFrom(
+                        foregroundColor: const Color(0xFFE11D48),
+                      ),
+                      child: const Text('Reset'),
+                    ),
+                  ),
+                ),
+
                 const SizedBox(height: 24),
               ],
             ),
@@ -773,6 +826,41 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
         ),
       ),
     );
+  }
+
+  Future<void> _confirmResetOnboarding(BuildContext context) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Reset Onboarding?'),
+        content: const Text(
+          'This will clear your saved name, role, mode, and onboarding question answers on this device and return you to the setup screen.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(dialogContext).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            style: FilledButton.styleFrom(
+              backgroundColor: const Color(0xFFE11D48),
+            ),
+            onPressed: () => Navigator.of(dialogContext).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+
+    if (confirmed != true || !mounted) return;
+    await ref.read(onboardingPersistenceProvider).clearAll();
+    setOnboardingCompletedForRouter(false);
+    ref.read(entryProvider.notifier).resetChoice();
+    ref.read(modeSelectionProvider.notifier).resetModeSelection();
+    ref.read(coupleProvider.notifier).resetOnboardingState();
+    ref.read(onboardingMcqProvider.notifier).clearAllAnswers();
+    if (!context.mounted) return;
+    context.go('/onboarding');
   }
 
   Widget _buildSharingBadge({
@@ -959,8 +1047,8 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
             const SizedBox(height: 8),
             Text(
               isPaired
-                  ? 'Active pairing code: ${code ?? '-'} • Stage is controlled by the Mother\'s profile.'
-                  : 'Enter a valid 6-character pairing code from the Mother\'s app to sync her active stage and shared care data.',
+                  ? 'Active pairing code: ${code ?? '-'} • Stage is controlled by Her profile.'
+                  : 'Enter a valid 6-character pairing code from Her app to sync her active stage and shared care data.',
               style: const TextStyle(fontSize: 12, color: AppTheme.textMuted),
             ),
             const SizedBox(height: 12),
@@ -1068,7 +1156,7 @@ class _PrivacySyncScreenState extends ConsumerState<PrivacySyncScreen> {
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF5F7),
+                  color: AppTheme.surfaceMuted,
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: const Color(0xFF99F6E4)),
                 ),

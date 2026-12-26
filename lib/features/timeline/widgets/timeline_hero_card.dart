@@ -58,26 +58,23 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
     final theme = widget.theme;
     final paired = entry.isPaired;
 
-    return Card(
-      elevation: 0,
+    return Container(
       clipBehavior: Clip.antiAlias,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: AppTheme.borderLight),
-      ),
-      child: Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [
-              accent.withValues(alpha: 0.14),
-              const Color(0xFFFFF1F4),
-              Colors.white,
-            ],
-          ),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
+        boxShadow: AppTheme.softShadow,
+        gradient: LinearGradient(
+          begin: Alignment.topLeft,
+          end: Alignment.bottomRight,
+          colors: [
+            accent.withValues(alpha: 0.14),
+            AppTheme.tintBlush,
+            AppTheme.cardBg,
+          ],
         ),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -162,9 +159,8 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: Colors.white.withValues(alpha: 0.9),
+                  color: AppTheme.cardBg.withValues(alpha: 0.9),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: accent.withValues(alpha: 0.2)),
                 ),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -193,13 +189,10 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                   vertical: 7,
                 ),
                 decoration: BoxDecoration(
-                  color: paired ? const Color(0xFFF0FDF4) : Colors.grey.shade50,
+                  color: paired
+                      ? AppTheme.successGreenLight
+                      : AppTheme.surfaceMuted,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: paired
-                        ? const Color(0xFFBBF7D0)
-                        : Colors.grey.shade300,
-                  ),
                 ),
                 child: Row(
                   children: [
@@ -207,8 +200,8 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                       paired ? Icons.favorite_rounded : Icons.person_outline,
                       size: 15,
                       color: paired
-                          ? const Color(0xFF16A34A)
-                          : Colors.grey.shade600,
+                          ? AppTheme.successGreen
+                          : AppTheme.textMuted,
                     ),
                     const SizedBox(width: 7),
                     Expanded(
@@ -219,8 +212,8 @@ class _TimelineHeroCardState extends ConsumerState<_TimelineHeroCard> {
                         style: TextStyle(
                           fontSize: 11,
                           color: paired
-                              ? const Color(0xFF15803D)
-                              : Colors.grey.shade700,
+                              ? AppTheme.successGreen
+                              : AppTheme.textMuted,
                         ),
                       ),
                     ),
@@ -376,9 +369,8 @@ class _CyclePhaseAdviceCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.9),
-        borderRadius: BorderRadius.circular(14),
-        border: Border.all(color: accent.withValues(alpha: 0.2)),
+        color: AppTheme.cardBg.withValues(alpha: 0.9),
+        borderRadius: BorderRadius.circular(AppTheme.radiusTile),
       ),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,

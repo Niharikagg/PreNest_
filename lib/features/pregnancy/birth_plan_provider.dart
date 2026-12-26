@@ -48,19 +48,19 @@ class BirthPlanNotifier extends Notifier<BirthPlanState> {
   @override
   BirthPlanState build() {
     return const BirthPlanState(
-      facilityName: 'District Women\'s Hospital & Maternity Center',
-      facilityPhone: '+91 94123 45678',
-      transportName: 'Ramesh Sharma (Dedicated Emergency Auto/Cab)',
-      transportPhone: '108 / +91 98765 12345',
-      donorName: 'Suresh Patel (Brother-in-law)',
-      donorBloodGroup: 'B+ Positive',
-      donorPhone: '+91 98111 22334',
+      facilityName: '',
+      facilityPhone: '',
+      transportName: '',
+      transportPhone: '',
+      donorName: '',
+      donorBloodGroup: '',
+      donorPhone: '',
       checklist: {
-        'mcp_card': true,
-        'aadhaar_id': true,
-        'lab_reports': true,
+        'mcp_card': false,
+        'aadhaar_id': false,
+        'lab_reports': false,
         'hospital_bag': false,
-        'emergency_funds': true,
+        'emergency_funds': false,
       },
     );
   }

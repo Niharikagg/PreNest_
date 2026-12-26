@@ -868,7 +868,7 @@ class _VaccineTrackerTab extends ConsumerWidget {
             children: [
               Card(
                 elevation: 0,
-                color: const Color(0xFFFFF5F7),
+                color: AppTheme.surfaceMuted,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
                   side: const BorderSide(color: Color(0xFF99F6E4)),
@@ -883,7 +883,7 @@ class _VaccineTrackerTab extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE9EF),
+                              color: AppTheme.primaryTealLight,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -924,7 +924,7 @@ class _VaccineTrackerTab extends ConsumerWidget {
                         child: LinearProgressIndicator(
                           value: progress,
                           minHeight: 8,
-                          backgroundColor: const Color(0xFFFFE9EF),
+                          backgroundColor: AppTheme.primaryTealLight,
                           valueColor: const AlwaysStoppedAnimation<Color>(
                             AppTheme.primaryTeal,
                           ),
@@ -1376,7 +1376,7 @@ class _RecoveryAndFeedingTab extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(6),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFFFE9EF),
+                          color: AppTheme.primaryTealLight,
                           borderRadius: BorderRadius.circular(8),
                         ),
                         child: const Icon(
@@ -1401,7 +1401,7 @@ class _RecoveryAndFeedingTab extends ConsumerWidget {
                       vertical: 3,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFE9EF),
+                      color: AppTheme.primaryTealLight,
                       borderRadius: BorderRadius.circular(8),
                     ),
                     child: Text(
@@ -1493,7 +1493,7 @@ class _RecoveryAndFeedingTab extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(10),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF5F7),
+                            color: AppTheme.surfaceMuted,
                             borderRadius: BorderRadius.circular(10),
                             border: Border.all(color: const Color(0xFF99F6E4)),
                           ),

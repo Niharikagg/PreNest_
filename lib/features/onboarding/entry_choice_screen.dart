@@ -52,7 +52,7 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF3F6),
+      backgroundColor: AppTheme.scaffoldBg,
       body: SafeArea(
         bottom: false,
         child: LayoutBuilder(
@@ -84,7 +84,7 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                                 'Kağıt_Mürekkep_Baskı_Toner_Boya__boya__sıçrama__'
                                 'Yaprak__Metin_png-removebg-preview.png',
                                 fit: BoxFit.contain,
-                                color: const Color(0xFFFFD6E0),
+                                color: AppTheme.tintBlush,
                                 colorBlendMode: BlendMode.srcIn,
                                 excludeFromSemantics: true,
                               ),
@@ -110,7 +110,7 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                                 'lib/features/onboarding/'
                                 'Aesthetic_green_leaf_wallpaper-removebg-preview.png',
                                 fit: BoxFit.contain,
-                                color: const Color(0xFFFF9EB5),
+                                color: AppTheme.warmRose,
                                 colorBlendMode: BlendMode.srcIn,
                                 excludeFromSemantics: true,
                               ),
@@ -168,10 +168,10 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                                     ),
                                     SizedBox(height: compact ? 24 : 29),
                                     _ChoiceCard(
-                                      badge: 'I am the Mother',
+                                      badge: 'For Her',
                                       symbolAlignment: Alignment.centerRight,
                                       symbolOffset: 3.5,
-                                      symbolColor: const Color(0xFFE07A94),
+                                      symbolColor: AppTheme.warmRose,
                                       description:
                                           'Set up your personal journey, select '
                                           'your active health stage, and generate '
@@ -185,14 +185,14 @@ class _EntryChoiceScreenState extends ConsumerState<EntryChoiceScreen>
                                     ),
                                     SizedBox(height: compact ? 18 : 22),
                                     _ChoiceCard(
-                                      badge: 'I am the Father',
+                                      badge: 'For Him',
                                       symbolAlignment: Alignment.centerLeft,
                                       symbolOffset: -3.5,
                                       symbolColor: AppTheme.primaryTealDark,
                                       description:
                                           'Choose your journey stage for private '
                                           'partner guidance, or link a 6-character '
-                                          'code from the Mother anytime.',
+                                          'code from Her anytime.',
                                       onTap: () {
                                         ref
                                             .read(entryProvider.notifier)

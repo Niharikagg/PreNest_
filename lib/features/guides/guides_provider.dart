@@ -230,7 +230,7 @@ const List<GuideArticle> kSeedGuideArticles = [
     ],
     body:
         'The first weeks after birth involve recovery, feeding, and adjustment. Rest whenever possible and accept practical support with meals, household tasks, and baby care while your body recovers.\n\n'
-        'Breastfeeding: WHO recommends supporting early and uninterrupted skin-to-skin contact as soon as possible after birth and helping mothers begin breastfeeding within the first hour when medically possible. Colostrum, the first milk, is rich in protective factors. If birth, illness, or separation changes the plan, ask the maternity team for feeding and expression support.\n\n'
+        'Breastfeeding: WHO recommends supporting early and uninterrupted skin-to-skin contact as soon as possible after birth and helping parents begin breastfeeding within the first hour when medically possible. Colostrum, the first milk, is rich in protective factors. If birth, illness, or separation changes the plan, ask the maternity team for feeding and expression support.\n\n'
         'Latch basics: bring baby close, with the body facing yours, and wait for a wide-open mouth before bringing baby to the breast. Ongoing nipple pain, concerns about milk transfer, or a baby who is not feeding well are good reasons to ask a lactation consultant or maternity clinician for help.\n\n'
         'Physical recovery: gentle care and hygiene can help comfort after vaginal birth. After a caesarean birth, keep follow-up appointments and follow your clinician\'s instructions for the incision, activity, driving, and lifting. Restrictions are individual rather than a universal time or weight rule. See urgent care for warning signs such as heavy bleeding, fever, worsening pain, or wound concerns.',
   ),

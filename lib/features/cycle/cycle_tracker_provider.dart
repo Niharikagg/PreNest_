@@ -1,4 +1,7 @@
+import 'dart:convert';
+
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 /// Available symptom tracking tags for Cycle & PCOD/PCOS.
 const List<String> kAvailablePcosSymptoms = [
@@ -15,28 +18,131 @@ const List<String> kAvailablePcosSymptoms = [
 const List<String> kFlowLevels = ['Spotting', 'Light', 'Medium', 'Heavy'];
 
 class LoggedPeriod {
-  const LoggedPeriod({
+  LoggedPeriod({
+    String? id,
     required this.startDate,
     this.endDate,
     this.excludedDates = const {},
-  });
+    this.flowIntensity = 'Medium',
+  }) : id = id ?? _defaultPeriodId(startDate);
 
+  final String id;
   final DateTime startDate;
   final DateTime? endDate;
   final Set<DateTime> excludedDates;
+  final String flowIntensity;
+
+  static String _defaultPeriodId(DateTime start) =>
+      'period_${start.year}_${start.month.toString().padLeft(2, '0')}_${start.day.toString().padLeft(2, '0')}';
 
   bool coversDate(DateTime date) {
-    final day = DateTime(date.year, date.month, date.day);
-    final start = DateTime(startDate.year, startDate.month, startDate.day);
-    final end = endDate == null
-        ? start
-        : DateTime(endDate!.year, endDate!.month, endDate!.day);
+    final day = _dateOnly(date);
+    final start = _dateOnly(startDate);
+    final end = endDate == null ? start : _dateOnly(endDate!);
     return !day.isBefore(start) && !day.isAfter(end);
   }
 
   bool containsDate(DateTime date) =>
       coversDate(date) &&
       !excludedDates.any((excluded) => _dateOnly(excluded) == _dateOnly(date));
+
+  int get durationDays {
+    final start = _dateOnly(startDate);
+    final end = _dateOnly(endDate ?? startDate);
+    final excluded = excludedDates.where((date) {
+      final day = _dateOnly(date);
+      return !day.isBefore(start) && !day.isAfter(end);
+    }).length;
+    final raw = end.difference(start).inDays + 1 - excluded;
+    return raw > 0 ? raw : 1;
+  }
+
+  bool overlapsMonth(int year, int month) {
+    final monthStart = DateTime(year, month, 1);
+    final monthEnd = DateTime(year, month + 1, 0);
+    final start = _dateOnly(startDate);
+    final end = _dateOnly(endDate ?? startDate);
+    return !end.isBefore(monthStart) && !start.isAfter(monthEnd);
+  }
+
+  LoggedPeriod copyWith({
+    String? id,
+    DateTime? startDate,
+    DateTime? endDate,
+    bool clearEndDate = false,
+    Set<DateTime>? excludedDates,
+    String? flowIntensity,
+  }) {
+    return LoggedPeriod(
+      id: id ?? this.id,
+      startDate: startDate ?? this.startDate,
+      endDate: clearEndDate ? null : (endDate ?? this.endDate),
+      excludedDates: excludedDates ?? this.excludedDates,
+      flowIntensity: flowIntensity ?? this.flowIntensity,
+    );
+  }
+
+  Map<String, dynamic> toJson() => <String, dynamic>{
+    'id': id,
+    'startDate': _dateOnly(startDate).toIso8601String(),
+    'endDate': endDate == null ? null : _dateOnly(endDate!).toIso8601String(),
+    'excludedDates': excludedDates
+        .map((d) => _dateOnly(d).toIso8601String())
+        .toList(growable: false),
+    'flowIntensity': flowIntensity,
+  };
+
+  factory LoggedPeriod.fromJson(Map<String, dynamic> json) {
+    final startRaw = json['startDate'] as String?;
+    final start = startRaw == null
+        ? _dateOnly(DateTime.now())
+        : _dateOnly(DateTime.tryParse(startRaw) ?? DateTime.now());
+    final endRaw = json['endDate'] as String?;
+    final end = endRaw == null ? null : DateTime.tryParse(endRaw);
+    final excludedRaw = json['excludedDates'];
+    final excluded = <DateTime>{};
+    if (excludedRaw is List) {
+      for (final item in excludedRaw) {
+        if (item is String) {
+          final parsed = DateTime.tryParse(item);
+          if (parsed != null) excluded.add(_dateOnly(parsed));
+        }
+      }
+    }
+    return LoggedPeriod(
+      id: json['id'] as String?,
+      startDate: start,
+      endDate: end == null ? null : _dateOnly(end),
+      excludedDates: excluded,
+      flowIntensity: json['flowIntensity'] as String? ?? 'Medium',
+    );
+  }
+}
+
+/// Calculated period, fertile window, and estimated ovulation dates for a given month.
+class MonthFertilityProjection {
+  const MonthFertilityProjection({
+    required this.year,
+    required this.month,
+    required this.periodDays,
+    required this.fertileDays,
+    required this.estimatedOvulationDays,
+    required this.estimatedCycleLength,
+    required this.irregularCycleMode,
+  });
+
+  final int year;
+  final int month;
+  final Set<DateTime> periodDays;
+  final Set<DateTime> fertileDays;
+  final Set<DateTime> estimatedOvulationDays;
+  final int estimatedCycleLength;
+  final bool irregularCycleMode;
+
+  bool isPeriodDay(DateTime date) => periodDays.contains(_dateOnly(date));
+  bool isFertileDay(DateTime date) => fertileDays.contains(_dateOnly(date));
+  bool isOvulationDay(DateTime date) =>
+      estimatedOvulationDays.contains(_dateOnly(date));
 }
 
 class CycleTrackerState {
@@ -174,6 +280,105 @@ class CycleTrackerState {
     return 'Luteal phase';
   }
 
+  /// Returns all logged period entries overlapping the specified [year]/[month].
+  List<LoggedPeriod> entriesForMonth(int year, int month) {
+    final matches = loggedPeriods
+        .where((period) => period.overlapsMonth(year, month))
+        .toList();
+    matches.sort(
+      (a, b) => _dateOnly(a.startDate).compareTo(_dateOnly(b.startDate)),
+    );
+    return matches;
+  }
+
+  /// Derives logged period days, fertile window (`ovulation - 5` to `ovulation + 1`),
+  /// and estimated ovulation day (`nextExpectedStart - 14`) for the specified month.
+  ///
+  /// Uses all logged period start dates to anchor past/current cycles and projects
+  /// upcoming cycles forward using [averageCycleLength] (default 28 days).
+  MonthFertilityProjection ovulationAndFertileWindowForMonth(
+    int year,
+    int month,
+  ) {
+    final monthStart = DateTime(year, month, 1);
+    final monthEnd = DateTime(year, month + 1, 0);
+    final cycleLen = averageCycleLength.clamp(21, 60);
+    final periodDays = <DateTime>{};
+    final fertileDays = <DateTime>{};
+    final ovulationDays = <DateTime>{};
+
+    // 1. Collect all actual logged bleeding days in this month.
+    for (final period in loggedPeriods) {
+      final start = _dateOnly(period.startDate);
+      final end = _dateOnly(period.endDate ?? period.startDate);
+      for (
+        var day = start;
+        !day.isAfter(end);
+        day = day.add(const Duration(days: 1))
+      ) {
+        if (!day.isBefore(monthStart) &&
+            !day.isAfter(monthEnd) &&
+            period.containsDate(day)) {
+          periodDays.add(day);
+        }
+      }
+    }
+
+    // 2. Build sorted unique cycle start anchors (past logged + projected future/past).
+    final loggedStarts =
+        loggedPeriods.map((p) => _dateOnly(p.startDate)).toSet().toList()
+          ..sort();
+
+    final anchors = <DateTime>[];
+    if (loggedStarts.isNotEmpty) {
+      anchors.addAll(loggedStarts);
+      // Project a few cycles before the earliest anchor if browsing earlier months.
+      var back = loggedStarts.first.subtract(Duration(days: cycleLen));
+      while (!back.isBefore(
+        monthStart.subtract(Duration(days: cycleLen * 2)),
+      )) {
+        anchors.insert(0, back);
+        back = back.subtract(Duration(days: cycleLen));
+      }
+      // Project cycles forward from the latest anchor through after monthEnd.
+      var forward = loggedStarts.last.add(Duration(days: cycleLen));
+      final forwardLimit = monthEnd.add(Duration(days: cycleLen * 2));
+      while (!forward.isAfter(forwardLimit)) {
+        anchors.add(forward);
+        forward = forward.add(Duration(days: cycleLen));
+      }
+    } else {
+      final base = _dateOnly(lastPeriodStartDate);
+      anchors.add(base);
+    }
+
+    // 3. For each consecutive cycle interval, compute estimated ovulation day
+    // (`nextStart - 14 days`) and fertile window (`ovulation - 5` to `ovulation + 1`).
+    for (var i = 0; i < anchors.length - 1; i++) {
+      final nextStart = anchors[i + 1];
+      final ovulation = nextStart.subtract(const Duration(days: 14));
+      if (!ovulation.isBefore(monthStart) && !ovulation.isAfter(monthEnd)) {
+        ovulationDays.add(ovulation);
+      }
+      for (var offset = -5; offset <= 1; offset++) {
+        final day = ovulation.add(Duration(days: offset));
+        if (!day.isBefore(monthStart) && !day.isAfter(monthEnd)) {
+          fertileDays.add(day);
+        }
+      }
+    }
+
+    return MonthFertilityProjection(
+      year: year,
+      month: month,
+      periodDays: periodDays,
+      fertileDays: fertileDays,
+      estimatedOvulationDays: ovulationDays,
+      estimatedCycleLength: cycleLen,
+      irregularCycleMode: irregularCycleMode,
+    );
+  }
+
   /// Friendly clinical reassurance message tailored to irregular vs regular tracking.
   String get cycleReassuranceMessage {
     if (irregularCycleMode) {
@@ -220,15 +425,149 @@ class CycleTrackerState {
 }
 
 class CycleTrackerNotifier extends Notifier<CycleTrackerState> {
+  static const String _prefsHistoryKey = 'prenest_cycle_period_history_v1';
+  static const String _prefsCycleLengthKey = 'prenest_cycle_avg_length_v1';
+  static const String _prefsIrregularKey = 'prenest_cycle_irregular_mode_v1';
+
+  bool _hydrated = false;
+
   @override
   CycleTrackerState build() {
+    if (!_hydrated) {
+      _hydrated = true;
+      Future.microtask(_loadPersistedState);
+    }
     return CycleTrackerState(
-      lastPeriodStartDate: DateTime.now(),
+      lastPeriodStartDate: _dateOnly(DateTime.now()),
       averageCycleLength: 28,
+      periodHistory: const [],
       irregularCycleMode: true,
       selectedSymptoms: const {},
       flowIntensity: 'Not logged',
       hormoneNotes: '',
+    );
+  }
+
+  Future<void> _loadPersistedState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final rawHistory = prefs.getString(_prefsHistoryKey);
+      final savedLen = prefs.getInt(_prefsCycleLengthKey);
+      final savedIrregular = prefs.getBool(_prefsIrregularKey);
+
+      List<LoggedPeriod>? loadedPeriods;
+      if (rawHistory != null && rawHistory.isNotEmpty) {
+        final decoded = jsonDecode(rawHistory);
+        if (decoded is List) {
+          loadedPeriods = decoded
+              .whereType<Map<String, dynamic>>()
+              .map(LoggedPeriod.fromJson)
+              .toList();
+          loadedPeriods.sort(
+            (a, b) => _dateOnly(b.startDate).compareTo(_dateOnly(a.startDate)),
+          );
+        }
+      }
+
+      if (loadedPeriods != null && loadedPeriods.isNotEmpty) {
+        final latest = loadedPeriods.first;
+        state = state.copyWith(
+          lastPeriodStartDate: latest.startDate,
+          lastPeriodEndDate: latest.endDate,
+          clearLastPeriodEndDate: latest.endDate == null,
+          periodHistory: loadedPeriods,
+          averageCycleLength: savedLen ?? state.usualCycleLength,
+          irregularCycleMode: savedIrregular ?? state.irregularCycleMode,
+        );
+      } else if (savedLen != null || savedIrregular != null) {
+        state = state.copyWith(
+          averageCycleLength: savedLen ?? state.usualCycleLength,
+          irregularCycleMode: savedIrregular ?? state.irregularCycleMode,
+        );
+      }
+    } catch (_) {
+      // Allow standalone tests/environments without platform channels.
+    }
+  }
+
+  Future<void> _persistState() async {
+    try {
+      final prefs = await SharedPreferences.getInstance();
+      final encoded = jsonEncode(
+        state.loggedPeriods.map((p) => p.toJson()).toList(growable: false),
+      );
+      await prefs.setString(_prefsHistoryKey, encoded);
+      await prefs.setInt(_prefsCycleLengthKey, state.usualCycleLength);
+      await prefs.setBool(_prefsIrregularKey, state.irregularCycleMode);
+    } catch (_) {
+      // Allow standalone tests/environments without platform channels.
+    }
+  }
+
+  List<LoggedPeriod> entriesForMonth(int year, int month) =>
+      state.entriesForMonth(year, month);
+
+  MonthFertilityProjection ovulationAndFertileWindowForMonth(
+    int year,
+    int month,
+  ) => state.ovulationAndFertileWindowForMonth(year, month);
+
+  /// Adds a new period entry or updates an existing entry matching [id] (or same
+  /// start date). Works for any past or current month and persists locally.
+  void addOrUpdatePeriodEntry({
+    String? id,
+    required DateTime startDate,
+    DateTime? endDate,
+    String flowIntensity = 'Medium',
+  }) {
+    final start = _dateOnly(startDate);
+    final rawEnd = endDate == null ? null : _dateOnly(endDate);
+    final normalizedEnd = (rawEnd != null && rawEnd.isBefore(start))
+        ? start
+        : rawEnd;
+    final entryId = id ?? LoggedPeriod._defaultPeriodId(start);
+    final newEntry = LoggedPeriod(
+      id: entryId,
+      startDate: start,
+      endDate: normalizedEnd,
+      flowIntensity: flowIntensity,
+    );
+
+    final existing = List<LoggedPeriod>.of(state.loggedPeriods);
+    final idx = existing.indexWhere(
+      (p) => p.id == entryId || (id == null && _dateOnly(p.startDate) == start),
+    );
+    if (idx >= 0) {
+      existing[idx] = newEntry;
+    } else {
+      existing.add(newEntry);
+    }
+    _applyPeriodHistory(existing);
+  }
+
+  /// Deletes a logged period entry by [id] and recalculates cycle stats.
+  void deletePeriodEntry(String id) {
+    final updated = state.loggedPeriods.where((p) => p.id != id).toList();
+    _applyPeriodHistory(updated);
+  }
+
+  /// Replaces local cycle data with Mother's synced snapshot entries (for Father view).
+  void syncFromMotherEntries(
+    List<LoggedPeriod> periods, {
+    int? averageCycleLength,
+    bool? irregularCycleMode,
+  }) {
+    final sorted = List<LoggedPeriod>.of(
+      periods,
+    )..sort((a, b) => _dateOnly(b.startDate).compareTo(_dateOnly(a.startDate)));
+    final latest = sorted.isNotEmpty ? sorted.first : null;
+    state = state.copyWith(
+      lastPeriodStartDate: latest?.startDate ?? state.lastPeriodStartDate,
+      lastPeriodEndDate: latest?.endDate,
+      clearLastPeriodEndDate: latest == null || latest.endDate == null,
+      periodHistory: sorted,
+      averageCycleLength: averageCycleLength ?? state.usualCycleLength,
+      irregularCycleMode: irregularCycleMode ?? state.irregularCycleMode,
     );
   }
 
@@ -250,6 +589,7 @@ class CycleTrackerNotifier extends Notifier<CycleTrackerState> {
       clearLastPeriodEndDate: changedDay,
       periodHistory: updatedPeriods,
     );
+    _persistState();
   }
 
   void setLastPeriodDates({
@@ -290,6 +630,7 @@ class CycleTrackerNotifier extends Notifier<CycleTrackerState> {
       lastPeriodEndDate: endDate,
       periodHistory: updatedPeriods,
     );
+    _persistState();
   }
 
   void _applyPeriodHistory(List<LoggedPeriod> periods) {
@@ -302,6 +643,7 @@ class CycleTrackerNotifier extends Notifier<CycleTrackerState> {
         clearLastPeriodEndDate: true,
         periodHistory: const [],
       );
+      _persistState();
       return;
     }
     final latest = periods.first;
@@ -311,6 +653,7 @@ class CycleTrackerNotifier extends Notifier<CycleTrackerState> {
       clearLastPeriodEndDate: latest.endDate == null,
       periodHistory: periods,
     );
+    _persistState();
   }
 
   void setPeriodStatus(DateTime date, {required bool isPeriod}) {
@@ -411,11 +754,13 @@ class CycleTrackerNotifier extends Notifier<CycleTrackerState> {
   void setAverageCycleLength(int length) {
     if (length >= 21 && length <= 60) {
       state = state.copyWith(averageCycleLength: length);
+      _persistState();
     }
   }
 
   void setIrregularCycleMode(bool enabled) {
     state = state.copyWith(irregularCycleMode: enabled);
+    _persistState();
   }
 
   void toggleSymptom(String symptom) {

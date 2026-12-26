@@ -1,13 +1,17 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../couple/couple_hints_provider.dart';
+import '../cycle/cycle_tracker_provider.dart';
 import '../profile/profile_provider.dart';
 import '../reminders/medicine_reminders_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
 import '../sync/couple_sync_repository.dart';
 import 'mode_selection_state.dart';
+import 'onboarding_persistence.dart';
 
 /// Choice made by the user at the onboarding entry step.
 enum SetupChoice { forMyself, fatherDirect, partnerCode }
@@ -104,8 +108,8 @@ class EntryState {
 
   UserRole get selectedRole =>
       (choice == SetupChoice.partnerCode || choice == SetupChoice.fatherDirect)
-          ? UserRole.father
-          : UserRole.mother;
+      ? UserRole.father
+      : UserRole.mother;
 
   EntryState copyWith({
     SetupChoice? choice,
@@ -175,6 +179,18 @@ class EntryState {
 class EntryNotifier extends Notifier<EntryState> {
   @override
   EntryState build() {
+    try {
+      final role = ref
+          .read(onboardingPersistenceProvider)
+          .readSnapshot()
+          .userRole;
+      if (role == 'father') {
+        return const EntryState(choice: SetupChoice.fatherDirect);
+      }
+      if (role == 'mother') {
+        return const EntryState(choice: SetupChoice.forMyself);
+      }
+    } catch (_) {}
     return const EntryState();
   }
 
@@ -188,6 +204,14 @@ class EntryNotifier extends Notifier<EntryState> {
       clearSyncedMotherName: true,
       clearError: true,
     );
+    try {
+      unawaited(
+        ref
+            .read(onboardingPersistenceProvider)
+            .setUserRole(UserRole.mother.name),
+      );
+      ref.read(coupleProvider.notifier).setRole(UserRole.mother);
+    } catch (_) {}
   }
 
   /// Sets choice to direct Father onboarding (`SetupChoice.fatherDirect`)
@@ -201,6 +225,14 @@ class EntryNotifier extends Notifier<EntryState> {
       clearSyncedMotherName: true,
       clearError: true,
     );
+    try {
+      unawaited(
+        ref
+            .read(onboardingPersistenceProvider)
+            .setUserRole(UserRole.father.name),
+      );
+      ref.read(coupleProvider.notifier).setRole(UserRole.father);
+    } catch (_) {}
   }
 
   /// Generates a fresh 6-character alphanumeric code, sets `inviteActive = true`,
@@ -247,6 +279,7 @@ class EntryNotifier extends Notifier<EntryState> {
       final activeMode = modeState.activeMode(stage);
       final hintsState = ref.read(coupleHintsProvider);
       final reminders = ref.read(medicineRemindersProvider);
+      final cycle = ref.read(cycleTrackerProvider);
 
       final hint = hintsState.activeSmartHint;
       final snapshot = MotherSyncSnapshot(
@@ -257,21 +290,24 @@ class EntryNotifier extends Notifier<EntryState> {
         activeModeName: activeMode.name,
         keyDateIso: couple.keyDate?.toIso8601String(),
         irregularCycleMode: modeState.irregularCycleMode,
+        averageCycleLength: cycle.averageCycleLength,
+        periodEntries: cycle.loggedPeriods
+            .map((p) => p.toJson())
+            .toList(growable: false),
+        pregnancyDueDateIso: couple.keyDate?.toIso8601String(),
         milestoneNote: modeState.timelineOrMilestoneNote,
         sharedReminderIds: reminders
             .where((r) => r.isSharedWithPartner)
             .map((r) => r.id)
             .toList(growable: false),
-        sharedSmartHint: hint == null
-            ? null
-            : <String, dynamic>{
-                'id': hint.id,
-                'fromPartnerId': hint.fromPartnerId,
-                'fromPartnerName': hint.fromPartnerName,
-                'hintText': hint.hintText,
-                'createdAt': hint.createdAt.toIso8601String(),
-                'isAcknowledged': hint.isAcknowledged,
-              },
+        sharedReminders: reminders
+            .where((r) => r.isSharedWithPartner)
+            .map((r) => r.toJson())
+            .toList(growable: false),
+        sharedSmartHint: hint == null ? null : hint.toJson(),
+        sharedHintsHistory: hintsState.allOptedInHints
+            .map((h) => h.toJson())
+            .toList(growable: false),
         updatedAtIso: DateTime.now().toIso8601String(),
       );
 
@@ -338,7 +374,7 @@ class EntryNotifier extends Notifier<EntryState> {
       clearSyncedMotherName: !matched,
       errorMessage: matched
           ? null
-          : 'No local Mother profile matched $cleanCode yet. '
+          : 'No local Her profile matched $cleanCode yet. '
                 'Running in temporary unpaired state until cloud sync is connected.',
       clearError: matched,
     );
@@ -368,6 +404,51 @@ class EntryNotifier extends Notifier<EntryState> {
             irregularCycleMode: snapshot.irregularCycleMode,
             milestoneNote: snapshot.milestoneNote,
           );
+    } catch (_) {}
+
+    try {
+      final syncedPeriods = snapshot.periodEntries
+          .map(LoggedPeriod.fromJson)
+          .toList(growable: false);
+      if (syncedPeriods.isNotEmpty) {
+        ref
+            .read(cycleTrackerProvider.notifier)
+            .syncFromMotherEntries(
+              syncedPeriods,
+              averageCycleLength: snapshot.averageCycleLength,
+              irregularCycleMode: snapshot.irregularCycleMode,
+            );
+      }
+    } catch (_) {}
+
+    try {
+      final dueOrKey = snapshot.pregnancyDueDate ?? snapshot.keyDate;
+      if (dueOrKey != null) {
+        ref.read(coupleProvider.notifier).setKeyDate(dueOrKey);
+      }
+    } catch (_) {}
+
+    try {
+      final syncedReminders = snapshot.sharedReminders
+          .map(MedicineReminder.fromJson)
+          .where((r) => r.name.isNotEmpty)
+          .toList(growable: false);
+      if (syncedReminders.isNotEmpty) {
+        ref
+            .read(medicineRemindersProvider.notifier)
+            .mergeSyncedReminders(syncedReminders);
+      }
+    } catch (_) {}
+
+    try {
+      final syncedHints = <SmartPartnerHint>[
+        ...snapshot.sharedHintsHistory.map(SmartPartnerHint.fromJson),
+        if (snapshot.sharedSmartHint != null)
+          SmartPartnerHint.fromJson(snapshot.sharedSmartHint!),
+      ].where((h) => h.isOptedIn && h.hintText.trim().isNotEmpty).toList();
+      if (syncedHints.isNotEmpty) {
+        ref.read(coupleHintsProvider.notifier).mergeSyncedHints(syncedHints);
+      }
     } catch (_) {}
   }
 

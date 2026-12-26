@@ -1,9 +1,12 @@
+import 'dart:async';
+
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../profile/profile_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
+import 'onboarding_persistence.dart';
 
 /// The 4 core PreNest journey modes.
 enum PreNestMode {
@@ -135,7 +138,25 @@ class ModeSelectionState {
 class ModeSelectionNotifier extends Notifier<ModeSelectionState> {
   @override
   ModeSelectionState build() {
-    return const ModeSelectionState();
+    try {
+      final snap = ref.read(onboardingPersistenceProvider).readSnapshot();
+      PreNestMode? hydratedMode;
+      final rawMode = snap.selectedMode;
+      if (rawMode != null && rawMode.isNotEmpty) {
+        for (final mode in PreNestMode.values) {
+          if (mode.name == rawMode) {
+            hydratedMode = mode;
+            break;
+          }
+        }
+      }
+      return ModeSelectionState(
+        selectedMode: hydratedMode,
+        irregularCycleMode: snap.irregularCycleMode,
+      );
+    } catch (_) {
+      return const ModeSelectionState();
+    }
   }
 
   /// Updates selectedMode and synchronizes the corresponding stage in stageProvider.
@@ -149,6 +170,11 @@ class ModeSelectionNotifier extends Notifier<ModeSelectionState> {
       // Allow standalone provider tests that don't override coupleProvider.
     }
     state = state.copyWith(selectedMode: mode);
+    try {
+      unawaited(
+        ref.read(onboardingPersistenceProvider).setSelectedMode(mode.name),
+      );
+    } catch (_) {}
     try {
       ref.read(stageProvider.notifier).setStage(mode.stage);
     } catch (_) {
@@ -169,6 +195,13 @@ class ModeSelectionNotifier extends Notifier<ModeSelectionState> {
       clearNote: milestoneNote == null,
     );
     try {
+      final persistence = ref.read(onboardingPersistenceProvider);
+      unawaited(persistence.setSelectedMode(mode.name));
+      if (irregularCycleMode != null) {
+        unawaited(persistence.setIrregularCycleMode(irregularCycleMode));
+      }
+    } catch (_) {}
+    try {
       ref.read(stageProvider.notifier).syncStageFromMother(mode.stage);
     } catch (_) {}
   }
@@ -176,6 +209,11 @@ class ModeSelectionNotifier extends Notifier<ModeSelectionState> {
   /// Sets irregular cycle mode for PCOD/PCOS (avoids stressful 'late' alerts).
   void setIrregularCycleMode(bool enabled) {
     state = state.copyWith(irregularCycleMode: enabled);
+    try {
+      unawaited(
+        ref.read(onboardingPersistenceProvider).setIrregularCycleMode(enabled),
+      );
+    } catch (_) {}
   }
 
   /// Sets or clears milestone note (e.g. LMP date, trying vs preparing, due date, delivery note).

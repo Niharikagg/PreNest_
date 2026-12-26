@@ -665,8 +665,8 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                   ),
                   decoration: BoxDecoration(
                     color: cycle.irregularCycleMode
-                        ? const Color(0xFFFFF0F4)
-                        : const Color(0xFFFFE9EF),
+                        ? AppTheme.warmRoseLight
+                        : AppTheme.primaryTealLight,
                     borderRadius: BorderRadius.circular(6),
                   ),
                   child: Text(
@@ -1166,7 +1166,7 @@ class _DoctorSummaryScreenState extends ConsumerState<DoctorSummaryScreen> {
                     children: [
                       CircleAvatar(
                         radius: 9,
-                        backgroundColor: const Color(0xFFFFF0F4),
+                        backgroundColor: AppTheme.warmRoseLight,
                         child: Text(
                           '$idx',
                           style: const TextStyle(

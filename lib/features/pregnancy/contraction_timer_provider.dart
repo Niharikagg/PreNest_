@@ -76,55 +76,11 @@ class ContractionTimerState {
 class ContractionTimerNotifier extends Notifier<ContractionTimerState> {
   @override
   ContractionTimerState build() {
-    final now = DateTime.now();
-
-    // Pre-seed 3 realistic sample entries so demo summaries & list look populated
-    // Sample 3 (earliest): 28 mins ago, 48s duration
-    // Sample 2: 21 mins ago (~7 min interval), 55s duration
-    // Sample 1 (latest): 15 mins ago (~6 min interval), 58s duration
-    final start3 = now.subtract(const Duration(minutes: 28));
-    final end3 = start3.add(const Duration(seconds: 48));
-
-    final start2 = now.subtract(const Duration(minutes: 21));
-    final end2 = start2.add(const Duration(seconds: 55));
-    final interval2 = start2.difference(start3).inSeconds;
-
-    final start1 = now.subtract(const Duration(minutes: 15));
-    final end1 = start1.add(const Duration(seconds: 58));
-    final interval1 = start1.difference(start2).inSeconds;
-
-    final sampleEntries = [
-      ContractionEntry(
-        id: 'contraction_sample_003',
-        startTime: start1,
-        endTime: end1,
-        durationSeconds: 58,
-        intervalSeconds: interval1,
-        intensity: 'Moderate',
-      ),
-      ContractionEntry(
-        id: 'contraction_sample_002',
-        startTime: start2,
-        endTime: end2,
-        durationSeconds: 55,
-        intervalSeconds: interval2,
-        intensity: 'Moderate',
-      ),
-      ContractionEntry(
-        id: 'contraction_sample_001',
-        startTime: start3,
-        endTime: end3,
-        durationSeconds: 48,
-        intervalSeconds: null, // First contraction in sequence
-        intensity: 'Mild',
-      ),
-    ];
-
-    return ContractionTimerState(
+    return const ContractionTimerState(
       isTiming: false,
       currentStartTime: null,
       selectedIntensity: 'Moderate',
-      history: sampleEntries,
+      history: [],
     );
   }
 

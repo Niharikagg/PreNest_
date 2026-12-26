@@ -1,8 +1,10 @@
+import 'dart:async';
 import 'dart:math';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../onboarding/onboarding_persistence.dart';
 import '../sync/couple_sync_repository.dart';
 
 /// Single-device session role: a device belongs to either the Mother (primary
@@ -12,7 +14,7 @@ enum UserRole {
   mother,
   father;
 
-  String get label => this == UserRole.mother ? 'Mother' : 'Father';
+  String get label => this == UserRole.mother ? 'Her' : 'Him';
   String get shortLabel => this == UserRole.mother ? 'Her' : 'Him';
   String get defaultPartnerId =>
       this == UserRole.mother ? 'primary_user' : 'secondary_user';
@@ -43,7 +45,7 @@ class PartnerProfile {
     final trimmed = name.trim();
     if (trimmed.isNotEmpty) return trimmed;
     if (fallback.isNotEmpty) return fallback;
-    return role.toLowerCase() == 'him' ? 'Father' : 'Mother';
+    return role.toLowerCase() == 'him' ? 'Him' : 'Her';
   }
 
   PartnerProfile copyWith({
@@ -156,7 +158,79 @@ class CoupleState {
 class CoupleNotifier extends Notifier<CoupleState> {
   @override
   CoupleState build() {
-    return const CoupleState();
+    try {
+      final snap = ref.read(onboardingPersistenceProvider).readSnapshot();
+      final isFather = snap.userRole?.trim().toLowerCase() == 'father';
+      final role = isFather ? UserRole.father : UserRole.mother;
+      final displayName = snap.displayName.trim();
+      final hasHydratedData =
+          snap.onboardingCompleted ||
+          snap.userRole != null ||
+          displayName.isNotEmpty;
+      if (!hasHydratedData) return const CoupleState();
+
+      final motherName = isFather ? '' : displayName;
+      final fatherName = isFather ? displayName : '';
+      return CoupleState(
+        coupleName: displayName,
+        role: role,
+        primaryPartner: PartnerProfile(
+          id: 'primary_user',
+          name: motherName,
+          role: 'Her',
+          initials: computeInitials(motherName, fallback: 'M'),
+        ),
+        secondaryPartner: PartnerProfile(
+          id: 'secondary_user',
+          name: fatherName,
+          role: 'Him',
+          initials: computeInitials(fatherName, fallback: 'F'),
+        ),
+        isOnboardingComplete: snap.onboardingCompleted,
+      );
+    } catch (_) {
+      return const CoupleState();
+    }
+  }
+
+  /// Updates the active user's display name and persists it immediately.
+  void setDisplayName(String name) {
+    final cleanName = name.trim();
+    if (state.role.isFather) {
+      state = state.copyWith(
+        coupleName: cleanName,
+        secondaryPartner: state.secondaryPartner.copyWith(
+          name: cleanName,
+          initials: computeInitials(cleanName, fallback: 'F'),
+        ),
+      );
+    } else {
+      state = state.copyWith(
+        coupleName: cleanName,
+        primaryPartner: state.primaryPartner.copyWith(
+          name: cleanName,
+          initials: computeInitials(cleanName, fallback: 'M'),
+        ),
+      );
+    }
+    try {
+      unawaited(
+        ref.read(onboardingPersistenceProvider).setDisplayName(cleanName),
+      );
+    } catch (_) {}
+  }
+
+  /// Updates the active device role and persists it immediately.
+  void setRole(UserRole role) {
+    state = state.copyWith(role: role);
+    try {
+      unawaited(ref.read(onboardingPersistenceProvider).setUserRole(role.name));
+    } catch (_) {}
+  }
+
+  /// Resets couple onboarding state back to defaults (used by Reset Onboarding).
+  void resetOnboardingState() {
+    state = const CoupleState();
   }
 
   /// Completes onboarding for the Mother (primary owner of stage & invite code).
@@ -164,9 +238,10 @@ class CoupleNotifier extends Notifier<CoupleState> {
     required String name,
     required String partnerCode,
     DateTime? keyDate,
+    bool persistCompleted = true,
   }) {
     final cleanName = name.trim();
-    final displayName = cleanName.isEmpty ? 'Mother' : cleanName;
+    final displayName = cleanName.isEmpty ? 'Her' : cleanName;
     final initials = computeInitials(displayName, fallback: 'M');
     final cleanCode = partnerCode.trim().toUpperCase();
 
@@ -181,13 +256,22 @@ class CoupleNotifier extends Notifier<CoupleState> {
         role: 'Her',
         initials: initials,
       ),
-      isOnboardingComplete: true,
+      isOnboardingComplete: persistCompleted,
       isPaired: false,
       hasLocalSyncMatch: false,
       partnerInviteCode: cleanCode,
       keyDate: keyDate,
       clearKeyDate: keyDate == null,
     );
+
+    try {
+      final persistence = ref.read(onboardingPersistenceProvider);
+      unawaited(persistence.setUserRole(UserRole.mother.name));
+      unawaited(persistence.setDisplayName(cleanName));
+      if (persistCompleted) {
+        unawaited(persistence.setOnboardingCompleted(true));
+      }
+    } catch (_) {}
   }
 
   /// Completes onboarding for the Father using Mother's 6-character code.
@@ -197,12 +281,13 @@ class CoupleNotifier extends Notifier<CoupleState> {
     required String partnerName,
     required String partnerCode,
     MotherSyncSnapshot? syncedMotherSnapshot,
+    bool persistCompleted = true,
   }) {
     final cleanName = partnerName.trim();
     final cleanCode = partnerCode.trim().toUpperCase();
-    final fatherDisplay = cleanName.isEmpty ? 'Father' : cleanName;
+    final fatherDisplay = cleanName.isEmpty ? 'Him' : cleanName;
     final motherName = syncedMotherSnapshot?.motherName.trim() ?? '';
-    final motherDisplay = motherName.isEmpty ? 'Mother' : motherName;
+    final motherDisplay = motherName.isEmpty ? 'Her' : motherName;
     final matched =
         syncedMotherSnapshot != null && syncedMotherSnapshot.inviteActive;
 
@@ -223,13 +308,22 @@ class CoupleNotifier extends Notifier<CoupleState> {
         role: 'Him',
         initials: computeInitials(cleanName, fallback: 'F'),
       ),
-      isOnboardingComplete: true,
+      isOnboardingComplete: persistCompleted,
       isPaired: matched,
       hasLocalSyncMatch: matched,
       partnerInviteCode: cleanCode,
       keyDate: syncedMotherSnapshot?.keyDate,
       clearKeyDate: syncedMotherSnapshot?.keyDate == null,
     );
+
+    try {
+      final persistence = ref.read(onboardingPersistenceProvider);
+      unawaited(persistence.setUserRole(UserRole.father.name));
+      unawaited(persistence.setDisplayName(cleanName));
+      if (persistCompleted) {
+        unawaited(persistence.setOnboardingCompleted(true));
+      }
+    } catch (_) {}
   }
 
   /// Marks this session as unpaired (e.g., when Mother revokes her pairing code).
@@ -247,6 +341,11 @@ class CoupleNotifier extends Notifier<CoupleState> {
 
   void clearPartnerInviteCode() {
     state = state.copyWith(clearPartnerInviteCode: true);
+  }
+
+  /// Updates the key milestone date (e.g. Pregnancy Due Date / LMP).
+  void setKeyDate(DateTime? date) {
+    state = state.copyWith(keyDate: date, clearKeyDate: date == null);
   }
 
   static String computeInitials(String name, {String fallback = 'U'}) {

@@ -26,13 +26,13 @@ class MedicineRemindersCard extends StatelessWidget {
     final complete = totalCount > 0 && takenCount == totalCount;
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: AppTheme.cardBg,
       shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         side: const BorderSide(color: AppTheme.borderLight),
       ),
       child: InkWell(
-        borderRadius: BorderRadius.circular(16),
+        borderRadius: BorderRadius.circular(AppTheme.radiusCard),
         onTap: () => context.push('/reminders'),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
@@ -45,12 +45,12 @@ class MedicineRemindersCard extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE0F2FE),
+                      color: AppTheme.tintLilac,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: const Icon(
                       Icons.medication_rounded,
-                      color: Color(0xFF0284C7),
+                      color: AppTheme.primaryTeal,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -86,8 +86,8 @@ class MedicineRemindersCard extends StatelessWidget {
                     ),
                     decoration: BoxDecoration(
                       color: complete
-                          ? const Color(0xFFDCFCE7)
-                          : const Color(0xFFF1F5F9),
+                          ? AppTheme.successGreenLight
+                          : AppTheme.surfaceMuted,
                       borderRadius: BorderRadius.circular(12),
                     ),
                     child: Text(
@@ -96,8 +96,8 @@ class MedicineRemindersCard extends StatelessWidget {
                         fontSize: 11,
                         fontWeight: FontWeight.bold,
                         color: complete
-                            ? const Color(0xFF15803D)
-                            : const Color(0xFF0284C7),
+                            ? AppTheme.successGreen
+                            : AppTheme.primaryTeal,
                       ),
                     ),
                   ),
@@ -105,7 +105,7 @@ class MedicineRemindersCard extends StatelessWidget {
                   const Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 14,
-                    color: Color(0xFF0284C7),
+                    color: AppTheme.primaryTeal,
                   ),
                 ],
               ),
@@ -115,9 +115,9 @@ class MedicineRemindersCard extends StatelessWidget {
                 child: LinearProgressIndicator(
                   value: progress,
                   minHeight: 5,
-                  backgroundColor: const Color(0xFFE2E8F0),
-                  valueColor: const AlwaysStoppedAnimation<Color>(
-                    Color(0xFF0284C7),
+                  backgroundColor: AppTheme.borderLight,
+                  valueColor: AlwaysStoppedAnimation<Color>(
+                    complete ? AppTheme.successGreen : AppTheme.primaryTeal,
                   ),
                 ),
               ),

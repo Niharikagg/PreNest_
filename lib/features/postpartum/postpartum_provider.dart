@@ -407,7 +407,7 @@ const List<BreastfeedingGuidanceItem> kBreastfeedingGuidanceList = [
   BreastfeedingGuidanceItem(
     id: 'bf_when_to_seek_help',
     title: 'When to Consult a Lactation Specialist or Doctor',
-    subtitle: 'Spotting nursing challenges early for mother & infant wellbeing',
+    subtitle: 'Spotting nursing challenges early for her & infant wellbeing',
     body:
         'Never hesitate to seek guidance from an International Board Certified Lactation Consultant (IBCLC) or pediatrician if you encounter:\n'
         '• Persistent sharp nipple pain or cracked, bleeding tissue beyond the first 10 seconds of latch.\n'
@@ -428,6 +428,9 @@ class PostpartumState {
   final DateTime? deliveryDate;
   final String birthType; // 'Vaginal Delivery' or 'C-Section'
   final String feedingStyle; // 'Exclusive Breastfeeding', 'Mixed', or 'Formula'
+  // Optional Baby Profile (blank until filled in)
+  final String babyName;
+  final String birthWeight;
   // Tailored recovery checklist completed IDs
   final Set<String> completedRecoveryTips;
 
@@ -437,6 +440,8 @@ class PostpartumState {
     this.deliveryDate,
     this.birthType = 'Vaginal Delivery',
     this.feedingStyle = 'Exclusive Breastfeeding',
+    this.babyName = '',
+    this.birthWeight = '',
     this.completedRecoveryTips = const {},
   });
 
@@ -459,7 +464,7 @@ class PostpartumState {
 
   /// Computed days elapsed since baby's delivery date.
   int get babyAgeInDays {
-    if (deliveryDate == null) return 21;
+    if (deliveryDate == null) return 0;
     final now = DateTime.now();
     final today = DateTime(now.year, now.month, now.day);
     final deliv = DateTime(
@@ -473,11 +478,13 @@ class PostpartumState {
 
   /// Computed postpartum week (1-indexed).
   int get postpartumWeek {
+    if (deliveryDate == null) return 0;
     return (babyAgeInDays / 7).floor() + 1;
   }
 
   /// Formatted baby age summary label.
   String get babyAgeLabel {
+    if (deliveryDate == null) return 'Delivery date not set yet';
     final days = babyAgeInDays;
     final dayStr = days == 1 ? '1 day' : '$days days';
     return 'Postpartum Week $postpartumWeek • Baby is $dayStr old';
@@ -494,6 +501,8 @@ class PostpartumState {
     DateTime? deliveryDate,
     String? birthType,
     String? feedingStyle,
+    String? babyName,
+    String? birthWeight,
     Set<String>? completedRecoveryTips,
   }) {
     return PostpartumState(
@@ -502,6 +511,8 @@ class PostpartumState {
       deliveryDate: deliveryDate ?? this.deliveryDate,
       birthType: birthType ?? this.birthType,
       feedingStyle: feedingStyle ?? this.feedingStyle,
+      babyName: babyName ?? this.babyName,
+      birthWeight: birthWeight ?? this.birthWeight,
       completedRecoveryTips:
           completedRecoveryTips ?? this.completedRecoveryTips,
     );
@@ -511,21 +522,13 @@ class PostpartumState {
 class PostpartumNotifier extends Notifier<PostpartumState> {
   @override
   PostpartumState build() {
-    final now = DateTime.now();
-    return PostpartumState(
-      // Pre-seed first 3 EPDS answers for smooth onboarding exploration
-      epdsAnswers: const {0: 0, 1: 1, 2: 0},
-      // Pre-seed birth doses for demo
-      vaccineRecords: {
-        'bcg': now.subtract(const Duration(days: 14)),
-        'opv_0': now.subtract(const Duration(days: 14)),
-        'hep_b_0': now.subtract(const Duration(days: 14)),
-      },
-      // Default to ~21 days ago for demo smoothness
-      deliveryDate: now.subtract(const Duration(days: 21)),
+    return const PostpartumState(
+      epdsAnswers: {},
+      vaccineRecords: {},
+      deliveryDate: null,
       birthType: 'Vaginal Delivery',
       feedingStyle: 'Exclusive Breastfeeding',
-      completedRecoveryTips: const {'vaginal_rest'},
+      completedRecoveryTips: {},
     );
   }
 
@@ -559,6 +562,13 @@ class PostpartumNotifier extends Notifier<PostpartumState> {
 
   void updateFeedingStyle(String style) {
     state = state.copyWith(feedingStyle: style);
+  }
+
+  void updateBabyProfile({String? babyName, String? birthWeight}) {
+    state = state.copyWith(
+      babyName: babyName ?? state.babyName,
+      birthWeight: birthWeight ?? state.birthWeight,
+    );
   }
 
   void toggleRecoveryTip(String tipId) {

@@ -13,9 +13,9 @@ import 'couple_hints_provider.dart';
 /// Data representation for an individual role-badged story card.
 class _StoryCardData {
   final String badgeText;
+  final Color tileColor;
   final Color badgeBg;
   final Color badgeTextCol;
-  final Color badgeBorder;
   final Color accentColor;
   final Color iconBg;
   final IconData icon;
@@ -26,9 +26,9 @@ class _StoryCardData {
 
   const _StoryCardData({
     required this.badgeText,
+    required this.tileColor,
     required this.badgeBg,
     required this.badgeTextCol,
-    required this.badgeBorder,
     required this.accentColor,
     required this.iconBg,
     required this.icon,
@@ -41,13 +41,13 @@ class _StoryCardData {
 
 /// A clean, reusable horizontal story card carousel for the PreNest partner dashboard.
 ///
-/// Renders ~165×190px rounded story cards with role badge pills (`You`, `Both`, `Her`)
-/// in distinct soft pastel containers, dynamically adapting to the active [PregnancyStage].
+/// Renders solid-tint story cards with role badge pills (`You`, `Both`, `Her`)
+/// at the top right, dynamically adapting to the active [PregnancyStage].
 class PartnerStoryCards extends ConsumerWidget {
-  static const _dark = Color(0xFFFF5C7C);
-  static const _deep = Color(0xFF52736D);
-  static const _light = Color(0xFFFFF0F4);
-  static const _border = Color(0xFFE7A8B6);
+  static const _dark = AppTheme.primaryTeal;
+  static const _deep = AppTheme.primaryTealDark;
+  static const _light = AppTheme.tintLilac;
+  static const _border = AppTheme.borderLight;
 
   final PregnancyStage? stage;
   final bool showHeader;
@@ -78,11 +78,11 @@ class PartnerStoryCards extends ConsumerWidget {
   static String _getStagePhaseTitle(PregnancyStage stage) {
     switch (stage) {
       case PregnancyStage.trying:
-        return 'Period & Cycle Tracking (Follicular)';
+        return 'Period & Cycle Tracking';
       case PregnancyStage.plan:
         return 'Preconception Readiness';
       case PregnancyStage.pregnancy:
-        return 'Second Trimester (Week 17)';
+        return 'Pregnancy Journey';
       case PregnancyStage.postpartum:
         return 'Fourth Trimester (Postnatal Recovery)';
     }
@@ -91,13 +91,13 @@ class PartnerStoryCards extends ConsumerWidget {
   static String _getStagePhaseDescription(PregnancyStage stage) {
     switch (stage) {
       case PregnancyStage.trying:
-        return 'Her cycle is currently in the follicular window. Energy levels are gentle; mutual comfort and nourishing meals help.';
+        return 'Synced calmly from Her logged cycle dates. Offer comfort, steady hydration, and gentle support.';
       case PregnancyStage.plan:
-        return 'Focusing on maternal and paternal nutritional baselines, daily folic acid/zinc habits, and lifestyle harmony.';
+        return 'Focusing on shared nutrition, sleep, hydration, and baseline health checks ahead of conception.';
       case PregnancyStage.pregnancy:
-        return 'Baby is growing actively. Focus on maternal hydration, restful sleep, and preparing together for clinical ANC milestones.';
+        return 'Focus on Her hydration, restful sleep, and preparing together for ANC visits and birth readiness.';
       case PregnancyStage.postpartum:
-        return 'Healing from delivery while caring for newborn. Sleep blocks, meal nutrition, and shared diaper/soothing shifts are essential.';
+        return 'Healing from delivery while caring for newborn. Sleep blocks, warm meals, and shared soothing shifts help most.';
     }
   }
 
@@ -112,22 +112,22 @@ class PartnerStoryCards extends ConsumerWidget {
         cues = const [
           (
             icon: Icons.coffee_rounded,
-            color: Color(0xFFE11D48),
-            bg: Color(0xFFFFF0F4),
+            color: AppTheme.warmRose,
+            bg: AppTheme.tintBlush,
             title: 'Comfort & Hydration',
             desc: 'Offer a warm caffeine-free herbal tea or soothing warm pack if she feels lower abdominal pressure.',
           ),
           (
             icon: Icons.restaurant_rounded,
-            color: Color(0xFFE83E62),
-            bg: Color(0xFFFFE9EF),
+            color: AppTheme.primaryTeal,
+            bg: AppTheme.tintLilac,
             title: 'Take Initiative on Meals',
             desc: 'Handle evening dinner prep and kitchen cleanup without waiting for her to ask.',
           ),
           (
             icon: Icons.nightlight_round,
-            color: Color(0xFF0284C7),
-            bg: Color(0xFFE0F2FE),
+            color: AppTheme.primaryTealDark,
+            bg: AppTheme.tintSky,
             title: 'Protect Calm Evening Time',
             desc: 'Keep evening plans relaxed and distraction-free so she can unwind and recharge.',
           ),
@@ -138,22 +138,22 @@ class PartnerStoryCards extends ConsumerWidget {
         cues = const [
           (
             icon: Icons.fitness_center_rounded,
-            color: Color(0xFFE83E62),
-            bg: Color(0xFFFFE9EF),
-            title: 'Consistent Paternal Habits',
-            desc: 'Stay true to your own sleep, hydration, and nutrition habits—paternal sperm health is 50% of the fertility journey.',
+            color: AppTheme.primaryTeal,
+            bg: AppTheme.tintLilac,
+            title: 'Consistent Habits for Him',
+            desc: 'Stay true to your own sleep, hydration, and nutrition habits—His health is 50% of the fertility journey.',
           ),
           (
             icon: Icons.directions_walk_rounded,
-            color: Color(0xFF0284C7),
-            bg: Color(0xFFE0F2FE),
+            color: AppTheme.primaryTealDark,
+            bg: AppTheme.tintSky,
             title: 'Screen-Free Decompression',
             desc: 'Invite her for a gentle 15–20 minute stroll after dinner to decompress and talk through shared hopes.',
           ),
           (
             icon: Icons.checklist_rounded,
-            color: Color(0xFFE11D48),
-            bg: Color(0xFFFFF0F4),
+            color: AppTheme.successGreen,
+            bg: AppTheme.tintMint,
             title: 'Preconception Question Check',
             desc: 'Review doctor questions and shared preconception checklists together ahead of your next consultation.',
           ),
@@ -164,22 +164,22 @@ class PartnerStoryCards extends ConsumerWidget {
         cues = const [
           (
             icon: Icons.spa_rounded,
-            color: Color(0xFF0284C7),
-            bg: Color(0xFFE0F2FE),
+            color: AppTheme.primaryTealDark,
+            bg: AppTheme.tintSky,
             title: 'Physical Relief & Gentle Rest',
             desc: 'Offer a gentle 10-minute foot or lower-back massage to ease postural strain and support circulation.',
           ),
           (
             icon: Icons.local_drink_rounded,
-            color: Color(0xFFE83E62),
-            bg: Color(0xFFFFE9EF),
+            color: AppTheme.successGreen,
+            bg: AppTheme.tintMint,
             title: 'Hydration & Nutrient Refill',
             desc: 'Keep her water bottle filled and offer a protein-rich or iron-nourishing snack without being asked.',
           ),
           (
             icon: Icons.event_available_rounded,
-            color: Color(0xFF7C3AED),
-            bg: Color(0xFFF3E8FF),
+            color: AppTheme.primaryTeal,
+            bg: AppTheme.tintLilac,
             title: 'ANC & Clinic Logistics',
             desc: 'Review upcoming ANC milestone dates, hospital transport options, and have the scan folder organized.',
           ),
@@ -190,22 +190,22 @@ class PartnerStoryCards extends ConsumerWidget {
         cues = const [
           (
             icon: Icons.bedtime_rounded,
-            color: Color(0xFFD97706),
-            bg: Color(0xFFFEF3C7),
+            color: AppTheme.warningAmber,
+            bg: AppTheme.tintPeach,
             title: 'Night Shift Ownership',
             desc: 'Take the next burping, soothing, or diaper change shift so she gets an unbroken 2–3 hour sleep block.',
           ),
           (
             icon: Icons.set_meal_rounded,
-            color: Color(0xFFE83E62),
-            bg: Color(0xFFFFE9EF),
+            color: AppTheme.primaryTeal,
+            bg: AppTheme.tintLilac,
             title: 'Hydration & Warm Meals',
             desc: 'Bring her tall glasses of water and nourishing warm meals while she nurses or rests in bed.',
           ),
           (
             icon: Icons.shield_outlined,
-            color: Color(0xFFE11D48),
-            bg: Color(0xFFFFF0F4),
+            color: AppTheme.warmRose,
+            bg: AppTheme.tintBlush,
             title: 'Gatekeep Visitor Energy',
             desc: 'Manage family phone calls and visitor boundaries kindly so her postnatal recovery space stays restful.',
           ),
@@ -218,8 +218,8 @@ class PartnerStoryCards extends ConsumerWidget {
         margin: const EdgeInsets.only(bottom: 10),
         padding: const EdgeInsets.all(12),
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(14),
+          color: AppTheme.cardBg,
+          borderRadius: BorderRadius.circular(AppTheme.radiusTile),
           border: Border.all(color: AppTheme.borderLight),
         ),
         child: Row(
@@ -282,7 +282,7 @@ class PartnerStoryCards extends ConsumerWidget {
             maxHeight: MediaQuery.of(modalContext).size.height * 0.85,
           ),
           decoration: const BoxDecoration(
-            color: Colors.white,
+            color: AppTheme.cardBg,
             borderRadius: BorderRadius.vertical(top: Radius.circular(24)),
           ),
           child: Column(
@@ -314,12 +314,12 @@ class PartnerStoryCards extends ConsumerWidget {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0F4),
+                              color: AppTheme.tintBlush,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
                               Icons.favorite_rounded,
-                              color: Color(0xFFE11D48),
+                              color: AppTheme.warmRose,
                               size: 22,
                             ),
                           ),
@@ -342,15 +342,17 @@ class PartnerStoryCards extends ConsumerWidget {
                                     const Icon(
                                       Icons.shield_outlined,
                                       size: 13,
-                                      color: Color(0xFFE83E62),
+                                      color: AppTheme.primaryTeal,
                                     ),
                                     const SizedBox(width: 4),
-                                    Text(
-                                      'Privacy-Safe • General Support Cues Only',
-                                      style: TextStyle(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w600,
-                                        color: Colors.grey.shade700,
+                                    Expanded(
+                                      child: Text(
+                                        'Privacy-Safe • General Support Cues Only',
+                                        style: const TextStyle(
+                                          fontSize: 11,
+                                          fontWeight: FontWeight.w600,
+                                          color: AppTheme.textMuted,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -371,9 +373,8 @@ class PartnerStoryCards extends ConsumerWidget {
                       Container(
                         padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: AppTheme.borderLight),
+                          color: AppTheme.surfaceMuted,
+                          borderRadius: BorderRadius.circular(AppTheme.radiusTile),
                         ),
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
@@ -383,7 +384,7 @@ class PartnerStoryCards extends ConsumerWidget {
                                 Icon(
                                   _getStageIcon(stage),
                                   size: 16,
-                                  color: const Color(0xFFE83E62),
+                                  color: AppTheme.primaryTeal,
                                 ),
                                 const SizedBox(width: 6),
                                 Expanded(
@@ -418,9 +419,8 @@ class PartnerStoryCards extends ConsumerWidget {
                         Container(
                           padding: const EdgeInsets.all(14),
                           decoration: BoxDecoration(
-                            color: const Color(0xFFFFF1F2),
-                            borderRadius: BorderRadius.circular(14),
-                            border: Border.all(color: const Color(0xFFFDA4AF)),
+                            color: AppTheme.tintBlush,
+                            borderRadius: BorderRadius.circular(AppTheme.radiusTile),
                           ),
                           child: Row(
                             crossAxisAlignment: CrossAxisAlignment.start,
@@ -428,7 +428,7 @@ class PartnerStoryCards extends ConsumerWidget {
                               const Icon(
                                 Icons.lightbulb_rounded,
                                 size: 18,
-                                color: Color(0xFFE11D48),
+                                color: AppTheme.warmRose,
                               ),
                               const SizedBox(width: 10),
                               Expanded(
@@ -440,7 +440,7 @@ class PartnerStoryCards extends ConsumerWidget {
                                       style: const TextStyle(
                                         fontSize: 12,
                                         fontWeight: FontWeight.bold,
-                                        color: Color(0xFFBE123C),
+                                        color: AppTheme.warmRoseDark,
                                       ),
                                     ),
                                     const SizedBox(height: 3),
@@ -448,7 +448,7 @@ class PartnerStoryCards extends ConsumerWidget {
                                       activeHint.hintText,
                                       style: const TextStyle(
                                         fontSize: 12,
-                                        color: Color(0xFF881337),
+                                        color: AppTheme.textDark,
                                         height: 1.35,
                                       ),
                                     ),
@@ -481,11 +481,11 @@ class PartnerStoryCards extends ConsumerWidget {
                         width: double.infinity,
                         child: FilledButton.icon(
                           style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFE83E62),
-                            foregroundColor: Colors.white,
+                            backgroundColor: AppTheme.primaryTeal,
+                            foregroundColor: AppTheme.cardBg,
                             padding: const EdgeInsets.symmetric(vertical: 14),
                             shape: RoundedRectangleBorder(
-                              borderRadius: BorderRadius.circular(14),
+                              borderRadius: BorderRadius.circular(AppTheme.radiusTile),
                             ),
                           ),
                           onPressed: () {
@@ -525,19 +525,19 @@ class PartnerStoryCards extends ConsumerWidget {
     BuildContext context,
     PregnancyStage stage,
   ) {
-    const badgeBg = Color(0xFFFFE9EF);
-    const badgeTextCol = Color(0xFFE83E62);
-    const badgeBorder = Color(0xFF99F6E4);
-    const accentColor = Color(0xFFE83E62);
-    const iconBg = Color(0xFFFFE9EF);
+    const tileColor = AppTheme.tintLilac;
+    const badgeBg = AppTheme.cardBg;
+    const badgeTextCol = AppTheme.primaryTealDark;
+    const accentColor = AppTheme.primaryTeal;
+    const iconBg = AppTheme.cardBg;
 
     switch (stage) {
       case PregnancyStage.trying:
         return _StoryCardData(
           badgeText: 'You',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.spa_rounded,
@@ -549,9 +549,9 @@ class PartnerStoryCards extends ConsumerWidget {
       case PregnancyStage.plan:
         return _StoryCardData(
           badgeText: 'You',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.fitness_center_rounded,
@@ -564,9 +564,9 @@ class PartnerStoryCards extends ConsumerWidget {
       case PregnancyStage.pregnancy:
         return _StoryCardData(
           badgeText: 'You',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.directions_car_filled_rounded,
@@ -578,9 +578,9 @@ class PartnerStoryCards extends ConsumerWidget {
       case PregnancyStage.postpartum:
         return _StoryCardData(
           badgeText: 'You',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.bedtime_rounded,
@@ -597,19 +597,19 @@ class PartnerStoryCards extends ConsumerWidget {
     BuildContext context,
     PregnancyStage stage,
   ) {
-    const badgeBg = Color(0xFFE0F2FE);
-    const badgeTextCol = Color(0xFF0369A1);
-    const badgeBorder = Color(0xFFBAE6FD);
-    const accentColor = Color(0xFF0284C7);
-    const iconBg = Color(0xFFE0F2FE);
+    const tileColor = AppTheme.tintSky;
+    const badgeBg = AppTheme.cardBg;
+    const badgeTextCol = AppTheme.primaryTealDark;
+    const accentColor = AppTheme.primaryTealDark;
+    const iconBg = AppTheme.cardBg;
 
     switch (stage) {
       case PregnancyStage.trying:
         return _StoryCardData(
           badgeText: 'Both',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.quiz_rounded,
@@ -621,9 +621,9 @@ class PartnerStoryCards extends ConsumerWidget {
       case PregnancyStage.plan:
         return _StoryCardData(
           badgeText: 'Both',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.handshake_rounded,
@@ -635,9 +635,9 @@ class PartnerStoryCards extends ConsumerWidget {
       case PregnancyStage.pregnancy:
         return _StoryCardData(
           badgeText: 'Both',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.event_available_rounded,
@@ -649,9 +649,9 @@ class PartnerStoryCards extends ConsumerWidget {
       case PregnancyStage.postpartum:
         return _StoryCardData(
           badgeText: 'Both',
+          tileColor: tileColor,
           badgeBg: badgeBg,
           badgeTextCol: badgeTextCol,
-          badgeBorder: badgeBorder,
           accentColor: accentColor,
           iconBg: iconBg,
           icon: Icons.vaccines_rounded,
@@ -670,11 +670,11 @@ class PartnerStoryCards extends ConsumerWidget {
     required String herName,
     required SmartPartnerHint? activeHint,
   }) {
-    const badgeBg = Color(0xFFFFF0F4);
-    const badgeTextCol = Color(0xFFBE123C);
-    const badgeBorder = Color(0xFFFECDD3);
-    const accentColor = Color(0xFFE11D48);
-    const iconBg = Color(0xFFFFF0F4);
+    const tileColor = AppTheme.tintPeach;
+    const badgeBg = AppTheme.cardBg;
+    const badgeTextCol = AppTheme.warmRoseDark;
+    const accentColor = AppTheme.warmRose;
+    const iconBg = AppTheme.cardBg;
 
     final String title = "$herName's Snapshot";
     final String subtitle;
@@ -684,15 +684,13 @@ class PartnerStoryCards extends ConsumerWidget {
     } else {
       switch (stage) {
         case PregnancyStage.trying:
-          subtitle = 'Cycle Day 12 • Follicular Phase: Gentle energy & comfort';
+          subtitle = 'Synced cycle phase • Calm support & comfort cues';
           break;
         case PregnancyStage.plan:
-          subtitle =
-              'Preconception Baselines: Mutual wellness & folic acid habits';
+          subtitle = 'Preconception Baselines: Shared wellness & daily habits';
           break;
         case PregnancyStage.pregnancy:
-          subtitle =
-              'Week 17 • Second Trimester: Baby active; hydration & rest';
+          subtitle = 'Pregnancy Snapshot: Hydration, rest & shared ANC prep';
           break;
         case PregnancyStage.postpartum:
           subtitle =
@@ -703,9 +701,9 @@ class PartnerStoryCards extends ConsumerWidget {
 
     return _StoryCardData(
       badgeText: 'Her',
+      tileColor: tileColor,
       badgeBg: badgeBg,
       badgeTextCol: badgeTextCol,
-      badgeBorder: badgeBorder,
       accentColor: accentColor,
       iconBg: iconBg,
       icon: Icons.favorite_rounded,
@@ -723,104 +721,107 @@ class PartnerStoryCards extends ConsumerWidget {
   }
 
   Widget _buildCard(_StoryCardData card) {
-    return InkWell(
-      onTap: card.onTap,
+    return Material(
+      color: card.tileColor,
       borderRadius: BorderRadius.circular(18),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(18),
-          border: Border.all(color: _border, width: 1.1),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            // Top Row: Corner Badge Pill on top-left, matching icon on top-right
-            Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(
-                    horizontal: 8,
-                    vertical: 3,
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: card.onTap,
+        borderRadius: BorderRadius.circular(18),
+        child: Padding(
+          padding: const EdgeInsets.all(14),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            mainAxisAlignment: MainAxisAlignment.spaceBetween,
+            children: [
+              // Top Row: icon on top-left, role chip (You / Both / Her) on top-right
+              Row(
+                mainAxisAlignment: MainAxisAlignment.spaceBetween,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.all(7),
+                    decoration: BoxDecoration(
+                      color: card.iconBg.withValues(alpha: 0.8),
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Icon(card.icon, size: 16, color: card.accentColor),
                   ),
-                  decoration: BoxDecoration(
-                    color: _light,
-                    borderRadius: BorderRadius.circular(8),
-                    border: Border.all(color: _border, width: 0.8),
-                  ),
-                  child: Text(
-                    card.badgeText,
-                    style: TextStyle(
-                      fontSize: 11,
-                      fontWeight: FontWeight.bold,
-                      color: _dark,
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 10,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: card.badgeBg,
+                      borderRadius: BorderRadius.circular(999),
+                    ),
+                    child: Text(
+                      card.badgeText,
+                      style: TextStyle(
+                        fontSize: 11,
+                        fontWeight: FontWeight.w700,
+                        color: card.badgeTextCol,
+                      ),
                     ),
                   ),
-                ),
-                Container(
-                  padding: const EdgeInsets.all(6),
-                  decoration: BoxDecoration(
-                    color: _light,
-                    borderRadius: BorderRadius.circular(8),
-                  ),
-                  child: Icon(card.icon, size: 16, color: _deep),
-                ),
-              ],
-            ),
+                ],
+              ),
 
-            // Middle: Bold Title & 2-Line Subtitle
-            Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  card.title,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 13,
-                    fontWeight: FontWeight.bold,
-                    color: AppTheme.textDark,
-                    height: 1.25,
-                  ),
-                ),
-                const SizedBox(height: 4),
-                Text(
-                  card.subtitle,
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    fontSize: 11,
-                    color: AppTheme.textMuted,
-                    height: 1.25,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 8),
-
-            // Bottom: Action Cue with Right Chevron
-            Row(
-              children: [
-                Expanded(
-                  child: Text(
-                    card.actionLabel,
-                    maxLines: 1,
+              // Middle: Short Title & 2-Line Subtitle
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Text(
+                    card.title,
+                    maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(
-                      fontSize: 11,
+                    style: const TextStyle(
+                      fontSize: 14,
                       fontWeight: FontWeight.w700,
-                      color: _deep,
+                      color: AppTheme.textDark,
+                      height: 1.25,
                     ),
                   ),
-                ),
-                const SizedBox(width: 4),
-                Icon(Icons.arrow_forward_ios_rounded, size: 10, color: _deep),
-              ],
-            ),
-          ],
+                  const SizedBox(height: 4),
+                  Text(
+                    card.subtitle,
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: const TextStyle(
+                      fontSize: 11.5,
+                      color: AppTheme.textMuted,
+                      height: 1.25,
+                    ),
+                  ),
+                ],
+              ),
+
+              // Bottom: Action Cue with Right Chevron
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      card.actionLabel,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: card.badgeTextCol,
+                      ),
+                    ),
+                  ),
+                  const SizedBox(width: 4),
+                  Icon(
+                    Icons.arrow_forward_ios_rounded,
+                    size: 10,
+                    color: card.badgeTextCol,
+                  ),
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -911,6 +912,9 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
 
   @override
   Widget build(BuildContext context) {
+    final textScale = MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.5);
+    final cardHeight = (130.0 * textScale) + 34.0;
+
     return Padding(
       padding: widget.padding,
       child: Column(
@@ -934,12 +938,16 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(
-                    widget.headerTitle,
-                    style: const TextStyle(
-                      fontSize: 14.5,
-                      fontWeight: FontWeight.bold,
-                      color: PartnerStoryCards._dark,
+                  Expanded(
+                    child: Text(
+                      widget.headerTitle,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: const TextStyle(
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.bold,
+                        color: PartnerStoryCards._dark,
+                      ),
                     ),
                   ),
                 ],
@@ -947,8 +955,8 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
             ),
             const SizedBox(height: 10),
           ],
-          AspectRatio(
-            aspectRatio: 1.55,
+          SizedBox(
+            height: cardHeight,
             child: Row(
               children: [
                 SizedBox(
@@ -972,8 +980,7 @@ class _PartnerStoryCarouselState extends State<_PartnerStoryCarousel> {
                     itemCount: widget.cards.length,
                     onPageChanged: (page) =>
                         setState(() => _currentPage = page),
-                    itemBuilder: (context, index) =>
-                        Center(child: widget.cards[index]),
+                    itemBuilder: (context, index) => widget.cards[index],
                   ),
                 ),
                 SizedBox(

@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-import '../../app/theme.dart';
+import '../onboarding/entry_state.dart';
 import '../profile/profile_provider.dart';
 import '../stage/stage.dart';
 import '../stage/stage_provider.dart';
@@ -16,9 +16,8 @@ class CoupleQuizzesScreen extends ConsumerStatefulWidget {
 }
 
 class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
-  // Check-in state
-  String? _selectedSupportOption;
-  bool _optInToSendHint = true;
+  // Check-in quiz state (10-question opt-in hints quiz starts empty)
+  bool _optInToSendHint = false;
   bool _justSubmittedCheckIn = false;
 
   // Selected stage filter for quizzes
@@ -46,24 +45,29 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
       return c.stage == null || c.stage == currentStage;
     }).toList();
 
+    final colorScheme = theme.colorScheme;
+
     return Scaffold(
-      backgroundColor: const Color(0xFFFFF8FA),
+      backgroundColor: colorScheme.surfaceContainerLow,
       appBar: AppBar(
-        backgroundColor: const Color(0xFFFFF8FA),
+        backgroundColor: colorScheme.surfaceContainerLow,
         elevation: 0,
-        foregroundColor: AppTheme.textDark,
-        surfaceTintColor: Colors.transparent,
+        foregroundColor: colorScheme.onSurface,
+        surfaceTintColor: colorScheme.surface.withValues(alpha: 0),
         title: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Text(
+            Text(
               'Couple Quizzes & Smart Hints',
-              style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+              style: theme.textTheme.titleMedium?.copyWith(
+                fontWeight: FontWeight.w700,
+                color: colorScheme.onSurface,
+              ),
             ),
             Text(
               '${activePartner.displayName(fallback: couple.role.label)} (${couple.role.label}) • ${couple.coupleName}',
               style: theme.textTheme.bodySmall?.copyWith(
-                color: theme.colorScheme.onSurfaceVariant,
+                color: colorScheme.onSurfaceVariant,
               ),
             ),
           ],
@@ -86,257 +90,24 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
                 const SizedBox(height: 14),
               ],
 
-              // 2. Daily Partner Support Check-In Card
-              Card(
-                elevation: 0,
-                color: Colors.white,
-                shape: RoundedRectangleBorder(
-                  borderRadius: BorderRadius.circular(16),
-                  side: BorderSide(
-                    color: const Color(0xFFE11D48).withValues(alpha: 0.3),
-                    width: 1.2,
-                  ),
-                ),
-                child: Padding(
-                  padding: const EdgeInsets.all(16.0),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          Container(
-                            width: 42,
-                            height: 42,
-                            decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0F4),
-                              borderRadius: BorderRadius.circular(12),
-                            ),
-                            child: const Icon(
-                              Icons.favorite_rounded,
-                              size: 20,
-                              color: Color(0xFFE11D48),
-                            ),
-                          ),
-                          const SizedBox(width: 10),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  "Support Check-In for ${activePartner.name}",
-                                  style: theme.textTheme.titleSmall?.copyWith(
-                                    fontWeight: FontWeight.bold,
-                                  ),
-                                ),
-                                Text(
-                                  "What would support you most right now?",
-                                  style: TextStyle(
-                                    fontSize: 13,
-                                    color: Colors.grey.shade700,
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 14),
-
-                      // 4 Support Options
-                      ...[
-                        'Quiet rest',
-                        'Help with meals/chores',
-                        'Talking it through',
-                        'A calm walk together',
-                      ].map((opt) {
-                        final isSelected = _selectedSupportOption == opt;
-                        return Container(
-                          margin: const EdgeInsets.only(bottom: 8),
-                          decoration: BoxDecoration(
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(
-                              color: isSelected
-                                  ? const Color(0xFFE11D48)
-                                  : theme.colorScheme.outlineVariant,
-                              width: isSelected ? 1.5 : 1,
-                            ),
-                            color: isSelected
-                                ? const Color(0xFFFFF1F2)
-                                : Colors.white,
-                          ),
-                          child: RadioGroup<String>(
-                            groupValue: _selectedSupportOption,
-                            onChanged: (val) {
-                              setState(() {
-                                _selectedSupportOption = val;
-                                _justSubmittedCheckIn = false;
-                              });
-                            },
-                            child: RadioListTile<String>(
-                              dense: true,
-                              value: opt,
-                              title: Text(
-                                opt,
-                                style: TextStyle(
-                                  fontSize: 13.5,
-                                  fontWeight: isSelected
-                                      ? FontWeight.w600
-                                      : FontWeight.normal,
-                                  color: isSelected
-                                      ? const Color(0xFFBE123C)
-                                      : const Color(0xFF0F172A),
-                                ),
-                              ),
-                            ),
-                          ),
-                        );
-                      }),
-
-                      const SizedBox(height: 10),
-
-                      // Opt-in toggle to send hint
-                      Container(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 12,
-                          vertical: 8,
-                        ),
-                        decoration: BoxDecoration(
-                          color: const Color(0xFFF8FAFC),
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: const Color(0xFFE2E8F0)),
-                        ),
-                        child: Row(
-                          children: [
-                            Icon(
-                              _optInToSendHint
-                                  ? Icons.share_rounded
-                                  : Icons.lock_outline_rounded,
-                              size: 16,
-                              color: _optInToSendHint
-                                  ? const Color(0xFFE83E62)
-                                  : Colors.grey,
-                            ),
-                            const SizedBox(width: 8),
-                            Expanded(
-                              child: Column(
-                                crossAxisAlignment: CrossAxisAlignment.start,
-                                children: [
-                                  const Text(
-                                    'Send a gentle hint to my partner?',
-                                    style: TextStyle(
-                                      fontSize: 12.5,
-                                      fontWeight: FontWeight.bold,
-                                      color: Color(0xFF0F172A),
-                                    ),
-                                  ),
-                                  Text(
-                                    _optInToSendHint
-                                        ? 'Converts into a supportive, gentle nudge for $otherPartnerLabel'
-                                        : 'Stays completely private in your personal reflection log',
-                                    style: TextStyle(
-                                      fontSize: 11,
-                                      color: Colors.grey.shade600,
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                            Switch(
-                              value: _optInToSendHint,
-                              activeThumbColor: const Color(0xFFE83E62),
-                              onChanged: (val) {
-                                setState(() {
-                                  _optInToSendHint = val;
-                                });
-                              },
-                            ),
-                          ],
-                        ),
-                      ),
-
-                      const SizedBox(height: 14),
-
-                      SizedBox(
-                        width: double.infinity,
-                        child: FilledButton.icon(
-                          onPressed: _selectedSupportOption == null
-                              ? null
-                              : () {
-                                  ref
-                                      .read(coupleHintsProvider.notifier)
-                                      .submitSupportCheckIn(
-                                        fromPartnerId: activePartner.id,
-                                        fromPartnerName: activePartner.name,
-                                        selectedOption: _selectedSupportOption!,
-                                        optInToSendHint: _optInToSendHint,
-                                        role: activePartner.role,
-                                      );
-
-                                  setState(() {
-                                    _justSubmittedCheckIn = true;
-                                  });
-
-                                  ScaffoldMessenger.of(context).showSnackBar(
-                                    SnackBar(
-                                      behavior: SnackBarBehavior.floating,
-                                      backgroundColor: const Color(0xFFE83E62),
-                                      content: Text(
-                                        _optInToSendHint
-                                            ? 'Gentle hint shared with $otherPartnerLabel!'
-                                            : 'Check-in saved privately for yourself.',
-                                      ),
-                                    ),
-                                  );
-                                },
-                          icon: const Icon(Icons.send_rounded, size: 16),
-                          label: Text(
-                            _optInToSendHint
-                                ? 'Submit & Share Gentle Hint'
-                                : 'Save Privately',
-                          ),
-                          style: FilledButton.styleFrom(
-                            backgroundColor: const Color(0xFFE11D48),
-                          ),
-                        ),
-                      ),
-
-                      if (_justSubmittedCheckIn) ...[
-                        const SizedBox(height: 10),
-                        Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(
-                            color: const Color(0xFFF0FDF4),
-                            borderRadius: BorderRadius.circular(8),
-                            border: Border.all(color: const Color(0xFFBBF7D0)),
-                          ),
-                          child: Row(
-                            children: [
-                              const Icon(
-                                Icons.check_circle_rounded,
-                                size: 16,
-                                color: Color(0xFF16A34A),
-                              ),
-                              const SizedBox(width: 8),
-                              Expanded(
-                                child: Text(
-                                  _optInToSendHint
-                                      ? 'Smart hint generated! It will appear on $otherPartnerLabel\'s dashboard & AI Advisor.'
-                                      : 'Saved as private. Your partner will not see this hint.',
-                                  style: const TextStyle(
-                                    fontSize: 11.5,
-                                    color: Color(0xFF15803D),
-                                    fontWeight: FontWeight.w500,
-                                  ),
-                                ),
-                              ),
-                            ],
-                          ),
-                        ),
-                      ],
-                    ],
-                  ),
-                ),
+              // 2. Interactive 10-Question Daily Opt-In Couple Hints Quiz
+              _buildOptInHintsQuizCard(
+                context: context,
+                hintsState: hintsState,
+                activePartner: activePartner,
+                otherPartnerLabel: otherPartnerLabel,
+                otherRolePronoun: couple.role.isMother ? 'him' : 'her',
+                theme: theme,
               ),
+
+              if (hintsState.sentHintsHistory.isNotEmpty) ...[
+                const SizedBox(height: 14),
+                _buildSentHintsHistoryCard(
+                  hintsHistory: hintsState.sentHintsHistory,
+                  otherPartnerLabel: otherPartnerLabel,
+                  theme: theme,
+                ),
+              ],
 
               const SizedBox(height: 18),
 
@@ -474,16 +245,50 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
 
               const SizedBox(height: 18),
 
-              // 4. Stage-Matched Couple Quizzes & Myth-Busters
+              // 4. Stage-Matched Couple Quizzes & Myth-Busters (10 Questions, Redoable)
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Text(
-                    'Stage Quizzes & Myth-Busters',
-                    style: theme.textTheme.titleMedium?.copyWith(
-                      fontWeight: FontWeight.bold,
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Mode-Curated Quiz (10 Questions)',
+                          style: theme.textTheme.titleMedium?.copyWith(
+                            fontWeight: FontWeight.bold,
+                            color: theme.colorScheme.onSurface,
+                          ),
+                        ),
+                        Text(
+                          '${stageQuestions.where((q) => hintsState.quizAnswers.containsKey(q.id)).length} of ${stageQuestions.length} answered • Redoable daily',
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: theme.colorScheme.onSurfaceVariant,
+                          ),
+                        ),
+                      ],
                     ),
                   ),
+                  if (stageQuestions.any(
+                    (q) => hintsState.quizAnswers.containsKey(q.id),
+                  ))
+                    TextButton.icon(
+                      key: const ValueKey('mode-quiz-reset-button'),
+                      onPressed: () {
+                        ref
+                            .read(coupleHintsProvider.notifier)
+                            .resetStageQuiz(effectiveStage);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          const SnackBar(
+                            behavior: SnackBarBehavior.floating,
+                            duration: Duration(seconds: 2),
+                            content: Text('Quiz reset — ready to retake!'),
+                          ),
+                        );
+                      },
+                      icon: const Icon(Icons.refresh_rounded, size: 16),
+                      label: const Text('Retake'),
+                    ),
                   DropdownButton<PregnancyStage>(
                     value: effectiveStage,
                     underline: const SizedBox(),
@@ -521,20 +326,486 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
     );
   }
 
+  Widget _buildOptInHintsQuizCard({
+    required BuildContext context,
+    required CoupleHintsState hintsState,
+    required PartnerProfile activePartner,
+    required String otherPartnerLabel,
+    required String otherRolePronoun,
+    required ThemeData theme,
+  }) {
+    final colorScheme = theme.colorScheme;
+    final answeredCount = hintsState.hintQuizAnswers.length;
+    final totalCount = kOptInHintsQuizCatalog.length;
+    final progress = totalCount == 0 ? 0.0 : answeredCount / totalCount;
+    final completedToday = hintsState.isDailyQuizCompletedToday;
+    final statusBadgeText = completedToday
+        ? 'Completed today — Retake anytime'
+        : "Today's quiz ready";
+    final previewText = ref
+        .read(coupleHintsProvider.notifier)
+        .buildHintPreview(
+          answers: hintsState.hintQuizAnswers,
+          role: activePartner.role,
+        );
+
+    return Card(
+      key: const ValueKey('opt-in-hints-10q-card'),
+      elevation: 0,
+      color: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(18),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(16),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Wrap(
+              spacing: 8,
+              runSpacing: 6,
+              children: [
+                Container(
+                  key: const ValueKey('daily-checkin-quiz-badge'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    'Daily Check-In Quiz',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: colorScheme.onPrimaryContainer,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+                Container(
+                  key: const ValueKey('daily-checkin-quiz-status'),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 4,
+                  ),
+                  decoration: BoxDecoration(
+                    color: completedToday
+                        ? colorScheme.secondaryContainer
+                        : colorScheme.surfaceContainerHighest,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Text(
+                    statusBadgeText,
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      color: completedToday
+                          ? colorScheme.onSecondaryContainer
+                          : colorScheme.onSurfaceVariant,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Row(
+              children: [
+                Container(
+                  width: 42,
+                  height: 42,
+                  decoration: BoxDecoration(
+                    color: colorScheme.primaryContainer,
+                    borderRadius: BorderRadius.circular(12),
+                  ),
+                  child: Icon(
+                    Icons.volunteer_activism_outlined,
+                    size: 20,
+                    color: colorScheme.onPrimaryContainer,
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        'Opt-in Couple Hints Quiz (10 Questions)',
+                        style: theme.textTheme.titleSmall?.copyWith(
+                          color: colorScheme.onSurface,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                      Text(
+                        '$answeredCount of $totalCount answered • Redo anytime to send a fresh hint',
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+                if (answeredCount > 0 || completedToday)
+                  TextButton.icon(
+                    key: const ValueKey('daily-quiz-retake-button'),
+                    onPressed: () {
+                      ref
+                          .read(coupleHintsProvider.notifier)
+                          .startFreshDailyQuiz();
+                      setState(() {
+                        _justSubmittedCheckIn = false;
+                        _optInToSendHint = false;
+                      });
+                    },
+                    icon: const Icon(Icons.refresh_rounded, size: 16),
+                    label: Text(completedToday ? 'Retake Quiz' : 'Reset'),
+                  ),
+              ],
+            ),
+            const SizedBox(height: 10),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(8),
+              child: LinearProgressIndicator(
+                value: progress,
+                minHeight: 7,
+                backgroundColor: colorScheme.surfaceContainerHighest,
+                valueColor: AlwaysStoppedAnimation<Color>(colorScheme.primary),
+              ),
+            ),
+            const SizedBox(height: 14),
+            ...kOptInHintsQuizCatalog.map((q) {
+              final selectedIdx = hintsState.hintQuizAnswers[q.id];
+              return Padding(
+                padding: const EdgeInsets.only(bottom: 12),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      q.question,
+                      style: theme.textTheme.labelLarge?.copyWith(
+                        color: colorScheme.onSurface,
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 6),
+                    Wrap(
+                      spacing: 8,
+                      runSpacing: 6,
+                      children: List.generate(q.options.length, (idx) {
+                        final isSelected = selectedIdx == idx;
+                        return ChoiceChip(
+                          label: Text(q.options[idx]),
+                          selected: isSelected,
+                          selectedColor: colorScheme.primaryContainer,
+                          backgroundColor: colorScheme.surfaceContainerLow,
+                          side: BorderSide(
+                            color: isSelected
+                                ? colorScheme.primary
+                                : colorScheme.outlineVariant,
+                          ),
+                          labelStyle: theme.textTheme.bodySmall?.copyWith(
+                            color: isSelected
+                                ? colorScheme.onPrimaryContainer
+                                : colorScheme.onSurface,
+                            fontWeight: isSelected
+                                ? FontWeight.w700
+                                : FontWeight.w500,
+                          ),
+                          onSelected: (_) {
+                            ref
+                                .read(coupleHintsProvider.notifier)
+                                .answerHintQuizQuestion(q.id, idx);
+                            setState(() => _justSubmittedCheckIn = false);
+                          },
+                        );
+                      }),
+                    ),
+                  ],
+                ),
+              );
+            }),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+              decoration: BoxDecoration(
+                color: colorScheme.surfaceContainerLow,
+                borderRadius: BorderRadius.circular(12),
+                border: Border.all(color: colorScheme.outlineVariant),
+              ),
+              child: SwitchListTile(
+                key: const ValueKey('send-gentle-hint-switch'),
+                contentPadding: EdgeInsets.zero,
+                secondary: Icon(
+                  _optInToSendHint
+                      ? Icons.share_outlined
+                      : Icons.lock_outline_rounded,
+                  size: 18,
+                  color: _optInToSendHint
+                      ? colorScheme.primary
+                      : colorScheme.onSurfaceVariant,
+                ),
+                title: Text(
+                  'Send a gentle hint to $otherRolePronoun?',
+                  style: theme.textTheme.labelLarge?.copyWith(
+                    color: colorScheme.onSurface,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                subtitle: Text(
+                  _optInToSendHint
+                      ? 'Opted in: shares a supportive cue in $otherPartnerLabel\'s Notifications → Hints without exposing raw answers.'
+                      : 'Private: answers stay on your device only.',
+                  style: theme.textTheme.bodySmall?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+                value: _optInToSendHint,
+                onChanged: (val) => setState(() => _optInToSendHint = val),
+              ),
+            ),
+            if (_optInToSendHint && answeredCount > 0) ...[
+              const SizedBox(height: 10),
+              Container(
+                key: const ValueKey('hint-cue-preview-card'),
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: colorScheme.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.visibility_outlined,
+                          size: 15,
+                          color: colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 6),
+                        Text(
+                          'Preview of supportive cue (raw answers stay private)',
+                          style: theme.textTheme.labelSmall?.copyWith(
+                            color: colorScheme.onSecondaryContainer,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      previewText,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSecondaryContainer,
+                        height: 1.35,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            const SizedBox(height: 12),
+            SizedBox(
+              width: double.infinity,
+              child: FilledButton.icon(
+                key: const ValueKey('submit-daily-hints-quiz-button'),
+                onPressed: answeredCount == 0
+                    ? null
+                    : () {
+                        final savedHint = ref
+                            .read(coupleHintsProvider.notifier)
+                            .submitHintsQuiz(
+                              fromPartnerId: activePartner.id,
+                              fromPartnerName: activePartner.name,
+                              optInToSendHint: _optInToSendHint,
+                              role: activePartner.role,
+                            );
+                        if (savedHint != null) {
+                          ref
+                              .read(entryProvider.notifier)
+                              .syncCurrentMotherSnapshot();
+                        }
+                        setState(() => _justSubmittedCheckIn = true);
+                        ScaffoldMessenger.of(context).showSnackBar(
+                          SnackBar(
+                            behavior: SnackBarBehavior.floating,
+                            content: Text(
+                              _optInToSendHint
+                                  ? 'Gentle cue sent to $otherPartnerLabel\'s Notifications → Hints!'
+                                  : 'Quiz answers saved privately on this device.',
+                            ),
+                          ),
+                        );
+                      },
+                icon: const Icon(Icons.send_rounded, size: 16),
+                label: Text(
+                  _optInToSendHint
+                      ? 'Submit & Send Gentle Hint ($answeredCount/$totalCount)'
+                      : 'Save Privately ($answeredCount/$totalCount)',
+                ),
+              ),
+            ),
+            if (_justSubmittedCheckIn) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colorScheme.secondaryContainer,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colorScheme.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        Icon(
+                          Icons.check_circle_outline_rounded,
+                          size: 16,
+                          color: colorScheme.onSecondaryContainer,
+                        ),
+                        const SizedBox(width: 8),
+                        Expanded(
+                          child: Text(
+                            _optInToSendHint
+                                ? 'Smart cue saved & synced to $otherPartnerLabel\'s Notifications → Hints.'
+                                : 'Saved privately — your partner will not see these answers.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSecondaryContainer,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 8),
+                    Align(
+                      alignment: Alignment.centerLeft,
+                      child: OutlinedButton.icon(
+                        key: const ValueKey('redo-to-send-hint-button'),
+                        onPressed: () {
+                          ref
+                              .read(coupleHintsProvider.notifier)
+                              .startFreshDailyQuiz();
+                          setState(() {
+                            _justSubmittedCheckIn = false;
+                            _optInToSendHint = true;
+                          });
+                        },
+                        icon: const Icon(Icons.replay_rounded, size: 16),
+                        label: const Text('Redo to Send a Hint'),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+          ],
+        ),
+      ),
+    );
+  }
+
+  Widget _buildSentHintsHistoryCard({
+    required List<SmartPartnerHint> hintsHistory,
+    required String otherPartnerLabel,
+    required ThemeData theme,
+  }) {
+    final colorScheme = theme.colorScheme;
+    return Card(
+      key: const ValueKey('sent-hints-history-card'),
+      elevation: 0,
+      color: colorScheme.surface,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(16),
+        side: BorderSide(color: colorScheme.outlineVariant),
+      ),
+      child: Padding(
+        padding: const EdgeInsets.all(14),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
+              children: [
+                Icon(
+                  Icons.history_rounded,
+                  size: 18,
+                  color: colorScheme.primary,
+                ),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    'Sent Opt-In Hints (${hintsHistory.length})',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      color: colorScheme.onSurface,
+                      fontWeight: FontWeight.w700,
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              'Preserved when you retake the quiz so $otherPartnerLabel never misses a cue.',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: colorScheme.onSurfaceVariant,
+              ),
+            ),
+            const SizedBox(height: 10),
+            ...hintsHistory.take(5).map((hint) {
+              final timeStr = TimeOfDay.fromDateTime(hint.createdAt)
+                  .format(context);
+              return Container(
+                margin: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.all(10),
+                decoration: BoxDecoration(
+                  color: colorScheme.surfaceContainerLow,
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: colorScheme.outlineVariant),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      hint.hintText,
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: colorScheme.onSurface,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${hint.createdAt.day}/${hint.createdAt.month}/${hint.createdAt.year} • $timeStr • ${hint.isAcknowledged ? 'Read' : 'Sent'}',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ],
+                ),
+              );
+            }),
+          ],
+        ),
+      ),
+    );
+  }
+
   Widget _buildActiveHintBanner(
     BuildContext context,
     SmartPartnerHint activeHint,
     PartnerProfile activePartner,
     ThemeData theme,
   ) {
+    final colorScheme = theme.colorScheme;
     final isFromSelf = activeHint.fromPartnerId == activePartner.id;
 
     return Card(
       elevation: 0,
-      color: const Color(0xFFFFF1F2),
+      color: colorScheme.primaryContainer,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: Color(0xFFFDA4AF), width: 1.2),
+        side: BorderSide(color: colorScheme.primary, width: 1.2),
       ),
       child: Padding(
         padding: const EdgeInsets.all(14.0),
@@ -543,26 +814,26 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
           children: [
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.auto_awesome_rounded,
                   size: 18,
-                  color: Color(0xFFE11D48),
+                  color: colorScheme.onPrimaryContainer,
                 ),
                 const SizedBox(width: 8),
-                Text(
-                  isFromSelf
-                      ? 'Your Active Smart Hint for Partner'
-                      : 'Gentle Hint from ${activeHint.fromPartnerName}',
-                  style: const TextStyle(
-                    fontSize: 13.5,
-                    fontWeight: FontWeight.bold,
-                    color: Color(0xFFBE123C),
+                Expanded(
+                  child: Text(
+                    isFromSelf
+                        ? 'Your Active Smart Hint for Partner'
+                        : 'Gentle Hint from ${activeHint.fromPartnerName}',
+                    style: theme.textTheme.titleSmall?.copyWith(
+                      fontWeight: FontWeight.w700,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
-                const Spacer(),
                 IconButton(
                   icon: const Icon(Icons.close, size: 16),
-                  color: const Color(0xFFBE123C),
+                  color: colorScheme.onPrimaryContainer,
                   tooltip: 'Dismiss hint',
                   onPressed: () {
                     ref.read(coupleHintsProvider.notifier).clearActiveHint();
@@ -573,29 +844,29 @@ class _CoupleQuizzesScreenState extends ConsumerState<CoupleQuizzesScreen> {
             const SizedBox(height: 6),
             Text(
               activeHint.hintText,
-              style: const TextStyle(
-                fontSize: 13,
+              style: theme.textTheme.bodyMedium?.copyWith(
                 height: 1.4,
-                color: Color(0xFF881337),
+                color: colorScheme.onPrimaryContainer,
               ),
             ),
             const SizedBox(height: 8),
             Row(
               children: [
-                const Icon(
+                Icon(
                   Icons.privacy_tip_outlined,
                   size: 12,
-                  color: Color(0xFFBE123C),
+                  color: colorScheme.onPrimaryContainer,
                 ),
                 const SizedBox(width: 4),
-                Text(
-                  isFromSelf
-                      ? 'Derived from your opt-in check-in to guide your partner gently'
-                      : 'Opted-in supportive nudge to make caring effortless',
-                  style: const TextStyle(
-                    fontSize: 11,
-                    fontStyle: FontStyle.italic,
-                    color: Color(0xFF9F1239),
+                Expanded(
+                  child: Text(
+                    isFromSelf
+                        ? 'Derived from your opt-in check-in to guide your partner gently'
+                        : 'Opted-in supportive nudge to make caring effortless',
+                    style: theme.textTheme.labelSmall?.copyWith(
+                      fontStyle: FontStyle.italic,
+                      color: colorScheme.onPrimaryContainer,
+                    ),
                   ),
                 ),
               ],

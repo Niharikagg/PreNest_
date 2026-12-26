@@ -49,26 +49,12 @@ class KickCounterState {
 class KickCounterNotifier extends Notifier<KickCounterState> {
   @override
   KickCounterState build() {
-    final now = DateTime.now();
-    return KickCounterState(
+    return const KickCounterState(
       isActive: false,
       startTime: null,
       kickCount: 0,
-      kickTimestamps: const [],
-      sessions: [
-        KickSession(
-          id: 'kick_session_002',
-          date: now.subtract(const Duration(days: 1, hours: 3)),
-          duration: const Duration(minutes: 34),
-          count: 10,
-        ),
-        KickSession(
-          id: 'kick_session_001',
-          date: now.subtract(const Duration(days: 2, hours: 6)),
-          duration: const Duration(minutes: 42),
-          count: 10,
-        ),
-      ],
+      kickTimestamps: [],
+      sessions: [],
     );
   }
 

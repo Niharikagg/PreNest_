@@ -5,9 +5,11 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
 import 'entry_state.dart';
 import 'mode_selection_state.dart';
+import 'onboarding_persistence.dart';
 
 /// Two-phase onboarding finale micro-interaction screen before entering /today:
 /// Phase 1: Automated 3-step checklist animation (~2.5s) setting up the app.
@@ -52,9 +54,7 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
         try {
           HapticFeedback.heavyImpact();
         } catch (_) {}
-        if (mounted) {
-          context.go('/today');
-        }
+        _completeAndGoHome();
       }
     });
 
@@ -112,7 +112,19 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
   void _proceedDirectly() {
     if (!_navigated) {
       _navigated = true;
-      context.go('/today');
+      _completeAndGoHome();
+    }
+  }
+
+  Future<void> _completeAndGoHome() async {
+    try {
+      await ref
+          .read(onboardingPersistenceProvider)
+          .setOnboardingCompleted(true);
+    } catch (_) {}
+    setOnboardingCompletedForRouter(true);
+    if (mounted) {
+      context.go('/timeline');
     }
   }
 
@@ -281,8 +293,8 @@ class _OnboardingFinaleScreenState extends ConsumerState<OnboardingFinaleScreen>
                                     AppTheme.primaryTealDark,
                                   ]
                                 : [
-                                    const Color(0xFFE83E62),
-                                    const Color(0xFFC43255),
+                                    AppTheme.primaryTeal,
+                                    AppTheme.primaryTealDark,
                                   ],
                           ),
                           boxShadow: [

@@ -4,37 +4,58 @@ import 'package:flutter/material.dart';
 class AppTheme {
   AppTheme._();
 
-  // Flo-inspired soft, calm & cozy palette (whites, blush pinks, coral-reds)
-  static const Color primaryTeal = Color(0xFFFF5C7C); // Flo coral-pink primary
-  static const Color primaryTealLight = Color(0xFFFFE9EF); // Soft blush pill
-  static const Color primaryTealDark = Color(0xFFC43255); // Deep berry rose
+  // Calm plum, lilac & soft lavender palette
+  static const Color primaryTeal = Color(0xFF6B3FA0); // Plum primary
+  static const Color primaryTealLight = Color(0xFFEDE6FA); // Soft lilac pill
+  static const Color primaryTealDark = Color(0xFF4A2673); // Deep plum
 
-  static const Color warmRose = Color(0xFFE56B84); // Soft cozy rose
-  static const Color warmRoseLight = Color(0xFFFFF1F4); // Petal blush
-  static const Color warmRoseDark = Color(0xFF8B3148); // Deep plum rose
+  static const Color warmRose = Color(0xFF9C4F86); // Muted mauve-berry
+  static const Color warmRoseLight = Color(0xFFF7EAF4); // Soft orchid blush
+  static const Color warmRoseDark = Color(0xFF6E2F5C); // Deep mauve
 
-  static const Color scaffoldBg = Color(0xFFFFF8FA); // Warm blush-white canvas
+  static const Color scaffoldBg = Color(0xFFF5F3F8); // Soft lavender-white canvas
   static const Color cardBg = Color(0xFFFFFFFF); // Pure soft white cards
   static const Color borderLight = Color(
-    0xFFF5DCE3,
-  ); // Whisper-soft blush border
-  static const Color textDark = Color(0xFF2E1F27); // Warm deep plum-charcoal
-  static const Color textMuted = Color(0xFF7D6670); // Soft mauve-grey
-  static const Color surfaceMuted = Color(0xFFFFF0F4); // Soft petal surface
+    0xFFE8E3EF,
+  ); // Whisper-soft lavender border
+  static const Color textDark = Color(0xFF24182F); // Deep plum-charcoal
+  static const Color textMuted = Color(0xFF6B6275); // Muted plum-grey
+  static const Color surfaceMuted = Color(0xFFF1EDF8); // Soft lilac surface
+
+  // Pastel surface tints
+  static const Color tintLilac = Color(0xFFEDE6FA);
+  static const Color tintPeach = Color(0xFFFCEBDD);
+  static const Color tintMint = Color(0xFFE2F3EC);
+  static const Color tintSky = Color(0xFFE3EFFB);
+  static const Color tintBlush = Color(0xFFFBE8F0);
+
+  // Layout tokens
+  static const double radiusCard = 16.0;
+  static const double radiusTile = 14.0;
+  static const double spacePage = 16.0;
+  static const double spaceSection = 24.0;
+
+  static const List<BoxShadow> softShadow = [
+    BoxShadow(
+      color: Color(0x1424182F),
+      blurRadius: 16,
+      offset: Offset(0, 6),
+    ),
+  ];
 
   // Semantic Flo aliases
   static const Color floPink = primaryTeal;
   static const Color floBlush = primaryTealLight;
   static const Color floBerry = primaryTealDark;
-  static const Color floRed = Color(0xFFE83E62);
+  static const Color floRed = Color(0xFFB03A66); // Period and cycle use only
 
   // Status Colors
-  static const Color successGreen = Color(0xFF10B981);
-  static const Color successGreenLight = Color(0xFFECFDF5);
-  static const Color warningAmber = Color(0xFFE0822D);
-  static const Color warningAmberLight = Color(0xFFFFF7ED);
-  static const Color errorRed = Color(0xFFE11D48);
-  static const Color errorRedLight = Color(0xFFFFF1F2);
+  static const Color successGreen = Color(0xFF176E4E);
+  static const Color successGreenLight = Color(0xFFE6F5EE);
+  static const Color warningAmber = Color(0xFF935306);
+  static const Color warningAmberLight = Color(0xFFFFF4E0);
+  static const Color errorRed = Color(0xFFB8243D);
+  static const Color errorRedLight = Color(0xFFFDECEF);
 
   static ThemeData get lightTheme {
     final colorScheme = ColorScheme(
@@ -47,18 +68,18 @@ class AppTheme {
       onSecondary: Colors.white,
       secondaryContainer: warmRoseLight,
       onSecondaryContainer: warmRoseDark,
-      tertiary: const Color(0xFFF28CA3),
+      tertiary: const Color(0xFFB572A8),
       onTertiary: Colors.white,
-      tertiaryContainer: const Color(0xFFFFEDF1),
-      onTertiaryContainer: const Color(0xFF9E334E),
+      tertiaryContainer: const Color(0xFFF8ECF5),
+      onTertiaryContainer: const Color(0xFF6B2D5C),
       error: errorRed,
       onError: Colors.white,
       errorContainer: errorRedLight,
-      onErrorContainer: const Color(0xFF9F1239),
+      onErrorContainer: const Color(0xFF7D1426),
       surface: cardBg,
       onSurface: textDark,
       onSurfaceVariant: textMuted,
-      outline: const Color(0xFFE8C6D0),
+      outline: const Color(0xFFD6CEE3),
       outlineVariant: borderLight,
       surfaceContainerHighest: surfaceMuted,
       surfaceContainerLow: scaffoldBg,
@@ -71,44 +92,47 @@ class AppTheme {
       fontFamily: null,
       textTheme: const TextTheme(
         headlineMedium: TextStyle(
-          fontSize: 24,
-          fontWeight: FontWeight.bold,
+          fontSize: 26,
+          fontWeight: FontWeight.w700,
           color: textDark,
           letterSpacing: -0.4,
         ),
         titleLarge: TextStyle(
           fontSize: 20,
-          fontWeight: FontWeight.bold,
+          fontWeight: FontWeight.w700,
           color: textDark,
           letterSpacing: -0.2,
         ),
         titleMedium: TextStyle(
-          fontSize: 16,
-          fontWeight: FontWeight.w700,
+          fontSize: 17,
+          fontWeight: FontWeight.w600,
           color: textDark,
         ),
         titleSmall: TextStyle(
           fontSize: 14,
-          fontWeight: FontWeight.w700,
+          fontWeight: FontWeight.w600,
           color: textDark,
         ),
         bodyLarge: TextStyle(
-          fontSize: 15,
+          fontSize: 16,
           fontWeight: FontWeight.w400,
           color: textDark,
           height: 1.45,
+          letterSpacing: 0,
         ),
         bodyMedium: TextStyle(
-          fontSize: 13.5,
+          fontSize: 14,
           fontWeight: FontWeight.w400,
           color: textDark,
           height: 1.4,
+          letterSpacing: 0,
         ),
         bodySmall: TextStyle(
-          fontSize: 12,
+          fontSize: 12.5,
           fontWeight: FontWeight.w400,
           color: textMuted,
           height: 1.35,
+          letterSpacing: 0,
         ),
         labelLarge: TextStyle(
           fontSize: 13,
@@ -133,7 +157,7 @@ class AppTheme {
         elevation: 0,
         scrolledUnderElevation: 0,
         surfaceTintColor: Colors.transparent,
-        centerTitle: false,
+        centerTitle: true,
         titleTextStyle: TextStyle(
           color: textDark,
           fontSize: 19,
@@ -147,8 +171,7 @@ class AppTheme {
         color: cardBg,
         elevation: 0,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(20),
-          side: const BorderSide(color: borderLight, width: 1),
+          borderRadius: BorderRadius.circular(radiusCard),
         ),
         margin: EdgeInsets.zero,
         clipBehavior: Clip.antiAlias,
@@ -156,26 +179,27 @@ class AppTheme {
 
       navigationBarTheme: NavigationBarThemeData(
         backgroundColor: cardBg,
+        height: 68,
         elevation: 0,
         shadowColor: Colors.transparent,
         surfaceTintColor: Colors.transparent,
-        indicatorColor: primaryTealLight,
+        indicatorColor: Colors.transparent,
         iconTheme: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
-            return const IconThemeData(color: floRed, size: 24);
+            return const IconThemeData(color: primaryTeal, size: 24);
           }
           return const IconThemeData(color: textMuted, size: 24);
         }),
         labelTextStyle: WidgetStateProperty.resolveWith((states) {
           if (states.contains(WidgetState.selected)) {
             return const TextStyle(
-              fontSize: 12,
+              fontSize: 11.5,
               fontWeight: FontWeight.w700,
-              color: floRed,
+              color: primaryTeal,
             );
           }
           return const TextStyle(
-            fontSize: 12,
+            fontSize: 11.5,
             fontWeight: FontWeight.w500,
             color: textMuted,
           );
@@ -186,9 +210,8 @@ class AppTheme {
         style: FilledButton.styleFrom(
           backgroundColor: primaryTeal,
           foregroundColor: Colors.white,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
+          minimumSize: const Size(0, 48),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
           elevation: 0,
@@ -199,10 +222,9 @@ class AppTheme {
         style: ElevatedButton.styleFrom(
           backgroundColor: primaryTeal,
           foregroundColor: Colors.white,
+          minimumSize: const Size(0, 48),
           elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 13),
         ),
       ),
@@ -210,43 +232,41 @@ class AppTheme {
       outlinedButtonTheme: OutlinedButtonThemeData(
         style: OutlinedButton.styleFrom(
           foregroundColor: primaryTealDark,
-          side: const BorderSide(color: Color(0xFFF2C6D2), width: 1.2),
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(28),
-          ),
+          side: const BorderSide(color: Color(0xFFD6CEE3), width: 1.2),
+          shape: const StadiumBorder(),
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           textStyle: const TextStyle(fontWeight: FontWeight.w600, fontSize: 14),
         ),
       ),
 
-      floatingActionButtonTheme: FloatingActionButtonThemeData(
+      floatingActionButtonTheme: const FloatingActionButtonThemeData(
         backgroundColor: primaryTeal,
         foregroundColor: Colors.white,
         elevation: 3,
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        shape: StadiumBorder(),
       ),
 
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
-        fillColor: const Color(0xFFFFFAFB),
+        fillColor: surfaceMuted,
         contentPadding: const EdgeInsets.symmetric(
           horizontal: 16,
           vertical: 14,
         ),
         border: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: borderLight, width: 1),
+          borderRadius: BorderRadius.circular(radiusTile),
+          borderSide: BorderSide.none,
         ),
         enabledBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
-          borderSide: const BorderSide(color: borderLight, width: 1),
+          borderRadius: BorderRadius.circular(radiusTile),
+          borderSide: BorderSide.none,
         ),
         focusedBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusTile),
           borderSide: const BorderSide(color: primaryTeal, width: 1.5),
         ),
         errorBorder: OutlineInputBorder(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(radiusTile),
           borderSide: const BorderSide(color: errorRed, width: 1),
         ),
         labelStyle: const TextStyle(color: textMuted, fontSize: 13),
@@ -258,23 +278,27 @@ class AppTheme {
           selectedBackgroundColor: primaryTealLight,
           selectedForegroundColor: primaryTealDark,
           foregroundColor: textMuted,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(24),
-          ),
-          side: const BorderSide(color: borderLight, width: 1),
+          shape: const StadiumBorder(),
+          side: BorderSide.none,
           textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
         ),
       ),
 
       chipTheme: ChipThemeData(
-        backgroundColor: surfaceMuted,
-        selectedColor: primaryTealLight,
-        side: const BorderSide(color: borderLight, width: 1),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(20)),
+        backgroundColor: tintLilac,
+        selectedColor: primaryTeal,
+        checkmarkColor: Colors.white,
+        side: BorderSide.none,
+        shape: const StadiumBorder(),
         labelStyle: const TextStyle(
           fontSize: 12.5,
           fontWeight: FontWeight.w600,
           color: textDark,
+        ),
+        secondaryLabelStyle: const TextStyle(
+          fontSize: 12.5,
+          fontWeight: FontWeight.w600,
+          color: Colors.white,
         ),
       ),
 

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../app/theme.dart';
 import '../couple/couple_hints_provider.dart';
 import '../onboarding/mode_selection_state.dart';
 import '../profile/profile_provider.dart';
@@ -9,7 +10,9 @@ import '../stage/stage_provider.dart';
 import 'ai_provider.dart';
 
 class ChatScreen extends ConsumerStatefulWidget {
-  const ChatScreen({super.key});
+  final bool embedded;
+
+  const ChatScreen({super.key, this.embedded = false});
 
   @override
   ConsumerState<ChatScreen> createState() => _ChatScreenState();
@@ -93,6 +96,247 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
 
     final itemCount = chatState.messages.length + (chatState.isLoading ? 1 : 0);
 
+    final bodyContent = SafeArea(
+      top: !widget.embedded,
+      bottom: !widget.embedded,
+      child: Column(
+        children: [
+          // Clinical safety disclaimer banner
+          Container(
+            width: double.infinity,
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
+            decoration: BoxDecoration(
+              color: theme.colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.55,
+              ),
+              border: Border(
+                bottom: BorderSide(
+                  color: theme.colorScheme.outlineVariant,
+                  width: 1,
+                ),
+              ),
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Row(
+                  mainAxisAlignment: MainAxisAlignment.center,
+                  children: [
+                    Icon(
+                      Icons.shield_outlined,
+                      size: 14,
+                      color: theme.colorScheme.primary,
+                    ),
+                    const SizedBox(width: 8),
+                    Flexible(
+                      child: Text(
+                        'Support & reassurance only — consult your doctor for medical advice or symptoms.',
+                        style: TextStyle(
+                          fontSize: 11.5,
+                          fontWeight: FontWeight.w500,
+                          color: theme.colorScheme.onSurfaceVariant,
+                        ),
+                        maxLines: 2,
+                        softWrap: true,
+                        textAlign: TextAlign.center,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+
+          // Active Opted-in Partner Hint Banner (if active)
+          if (activeHint != null) ...[
+            Container(
+              width: double.infinity,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              decoration: const BoxDecoration(
+                color: AppTheme.tintBlush,
+                border: Border(
+                  bottom: BorderSide(color: AppTheme.borderLight, width: 1),
+                ),
+              ),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 640),
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      const Icon(
+                        Icons.favorite_rounded,
+                        size: 15,
+                        color: AppTheme.warmRose,
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: Text(
+                          'Smart Hint from ${activeHint.fromPartnerName}: "${activeHint.hintText}"',
+                          style: const TextStyle(
+                            fontSize: 11.5,
+                            fontWeight: FontWeight.w500,
+                            color: AppTheme.warmRoseDark,
+                          ),
+                          maxLines: 2,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+          ],
+
+          // Chat Messages List
+          Expanded(
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: ListView.builder(
+                  controller: _scrollController,
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 16,
+                    vertical: 16,
+                  ),
+                  itemCount: itemCount,
+                  itemBuilder: (context, index) {
+                    if (index == chatState.messages.length) {
+                      return _buildLoadingBubble(theme);
+                    }
+
+                    final message = chatState.messages[index];
+                    return _buildMessageBubble(context, message, theme);
+                  },
+                ),
+              ),
+            ),
+          ),
+
+          // Quick Starter Prompt Chips Carousel
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+            color: AppTheme.scaffoldBg,
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: SizedBox(
+                  height:
+                      38 *
+                      MediaQuery.textScalerOf(context).scale(1.0).clamp(1.0, 1.4),
+                  child: ListView.separated(
+                    scrollDirection: Axis.horizontal,
+                    itemCount: quickPrompts.length,
+                    separatorBuilder: (_, _) => const SizedBox(width: 8),
+                    itemBuilder: (context, idx) {
+                      final prompt = quickPrompts[idx];
+                      return ActionChip(
+                        visualDensity: VisualDensity.compact,
+                        shape: const StadiumBorder(),
+                        backgroundColor: AppTheme.cardBg,
+                        side: BorderSide.none,
+                        label: Text(
+                          prompt,
+                          style: TextStyle(
+                            fontSize: 11.5,
+                            color: theme.colorScheme.primary,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                        onPressed: chatState.isLoading
+                            ? null
+                            : () => _handleSubmitted(prompt),
+                      );
+                    },
+                  ),
+                ),
+              ),
+            ),
+          ),
+
+          // Bottom Input Bar
+          Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+            decoration: BoxDecoration(
+              color: AppTheme.cardBg,
+              border: Border(
+                top: BorderSide(
+                  color: theme.colorScheme.outlineVariant,
+                  width: 1,
+                ),
+              ),
+            ),
+            child: Center(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 640),
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: TextField(
+                        controller: _textController,
+                        focusNode: _focusNode,
+                        textCapitalization: TextCapitalization.sentences,
+                        maxLines: 4,
+                        minLines: 1,
+                        decoration: InputDecoration(
+                          hintText: 'Ask PreNest anything...',
+                          filled: true,
+                          fillColor: theme.colorScheme.surfaceContainerHighest
+                              .withValues(alpha: 0.4),
+                          contentPadding: const EdgeInsets.symmetric(
+                            horizontal: 16,
+                            vertical: 10,
+                          ),
+                          border: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                          enabledBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.outlineVariant,
+                            ),
+                          ),
+                          focusedBorder: OutlineInputBorder(
+                            borderRadius: BorderRadius.circular(24),
+                            borderSide: BorderSide(
+                              color: theme.colorScheme.primary,
+                              width: 1.5,
+                            ),
+                          ),
+                        ),
+                        onSubmitted: (_) => _handleSubmitted(),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    IconButton.filled(
+                      onPressed: chatState.isLoading
+                          ? null
+                          : () => _handleSubmitted(),
+                      icon: const Icon(Icons.send_rounded, size: 20),
+                      tooltip: 'Send message',
+                      style: IconButton.styleFrom(
+                        backgroundColor: theme.colorScheme.primary,
+                        foregroundColor: theme.colorScheme.onPrimary,
+                        padding: const EdgeInsets.all(12),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+
+    if (widget.embedded) {
+      return bodyContent;
+    }
+
     return Scaffold(
       appBar: AppBar(
         title: Column(
@@ -121,242 +365,7 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           const SizedBox(width: 4),
         ],
       ),
-      body: SafeArea(
-        child: Column(
-          children: [
-            // Clinical safety disclaimer banner
-            Container(
-              width: double.infinity,
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 7),
-              decoration: BoxDecoration(
-                color: theme.colorScheme.surfaceContainerHighest.withValues(
-                  alpha: 0.55,
-                ),
-                border: Border(
-                  bottom: BorderSide(
-                    color: theme.colorScheme.outlineVariant,
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: Row(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Icon(
-                        Icons.shield_outlined,
-                        size: 14,
-                        color: theme.colorScheme.primary,
-                      ),
-                      const SizedBox(width: 8),
-                      Flexible(
-                        child: Text(
-                          'Support & reassurance only — consult your doctor for medical advice or symptoms.',
-                          style: TextStyle(
-                            fontSize: 11.5,
-                            fontWeight: FontWeight.w500,
-                            color: theme.colorScheme.onSurfaceVariant,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-
-            // Active Opted-in Partner Hint Banner (if active)
-            if (activeHint != null) ...[
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 8,
-                ),
-                decoration: const BoxDecoration(
-                  color: Color(0xFFFFF1F2),
-                  border: Border(
-                    bottom: BorderSide(color: Color(0xFFFDA4AF), width: 1),
-                  ),
-                ),
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 640),
-                    child: Row(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Icon(
-                          Icons.favorite_rounded,
-                          size: 15,
-                          color: Color(0xFFE11D48),
-                        ),
-                        const SizedBox(width: 8),
-                        Expanded(
-                          child: Text(
-                            'Smart Hint from ${activeHint.fromPartnerName}: "${activeHint.hintText}"',
-                            style: const TextStyle(
-                              fontSize: 11.5,
-                              fontWeight: FontWeight.w500,
-                              color: Color(0xFF9F1239),
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ),
-              ),
-            ],
-
-            // Chat Messages List
-            Expanded(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: ListView.builder(
-                    controller: _scrollController,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 16,
-                      vertical: 16,
-                    ),
-                    itemCount: itemCount,
-                    itemBuilder: (context, index) {
-                      if (index == chatState.messages.length) {
-                        return _buildLoadingBubble(theme);
-                      }
-
-                      final message = chatState.messages[index];
-                      return _buildMessageBubble(context, message, theme);
-                    },
-                  ),
-                ),
-              ),
-            ),
-
-            // Quick Starter Prompt Chips Carousel
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-              color: const Color(0xFFF8FAFC),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: SizedBox(
-                    height: 36,
-                    child: ListView.separated(
-                      scrollDirection: Axis.horizontal,
-                      itemCount: quickPrompts.length,
-                      separatorBuilder: (_, _) => const SizedBox(width: 8),
-                      itemBuilder: (context, idx) {
-                        final prompt = quickPrompts[idx];
-                        return ActionChip(
-                          visualDensity: VisualDensity.compact,
-                          backgroundColor: Colors.white,
-                          side: BorderSide(
-                            color: theme.colorScheme.outlineVariant,
-                            width: 1,
-                          ),
-                          label: Text(
-                            prompt,
-                            style: TextStyle(
-                              fontSize: 11.5,
-                              color: theme.colorScheme.primary,
-                              fontWeight: FontWeight.w600,
-                            ),
-                          ),
-                          onPressed: chatState.isLoading
-                              ? null
-                              : () => _handleSubmitted(prompt),
-                        );
-                      },
-                    ),
-                  ),
-                ),
-              ),
-            ),
-
-            // Bottom Input Bar
-            Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-              decoration: BoxDecoration(
-                color: Colors.white,
-                border: Border(
-                  top: BorderSide(
-                    color: theme.colorScheme.outlineVariant,
-                    width: 1,
-                  ),
-                ),
-              ),
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 640),
-                  child: Row(
-                    children: [
-                      Expanded(
-                        child: TextField(
-                          controller: _textController,
-                          focusNode: _focusNode,
-                          textCapitalization: TextCapitalization.sentences,
-                          maxLines: 4,
-                          minLines: 1,
-                          decoration: InputDecoration(
-                            hintText: 'Ask PreNest anything...',
-                            filled: true,
-                            fillColor: theme.colorScheme.surfaceContainerHighest
-                                .withValues(alpha: 0.4),
-                            contentPadding: const EdgeInsets.symmetric(
-                              horizontal: 16,
-                              vertical: 10,
-                            ),
-                            border: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.outlineVariant,
-                              ),
-                            ),
-                            enabledBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.outlineVariant,
-                              ),
-                            ),
-                            focusedBorder: OutlineInputBorder(
-                              borderRadius: BorderRadius.circular(24),
-                              borderSide: BorderSide(
-                                color: theme.colorScheme.primary,
-                                width: 1.5,
-                              ),
-                            ),
-                          ),
-                          onSubmitted: (_) => _handleSubmitted(),
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      IconButton.filled(
-                        onPressed: chatState.isLoading
-                            ? null
-                            : () => _handleSubmitted(),
-                        icon: const Icon(Icons.send_rounded, size: 20),
-                        tooltip: 'Send message',
-                        style: IconButton.styleFrom(
-                          backgroundColor: theme.colorScheme.primary,
-                          foregroundColor: Colors.white,
-                          padding: const EdgeInsets.all(12),
-                        ),
-                      ),
-                    ],
-                  ),
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
+      body: bodyContent,
     );
   }
 
@@ -418,19 +427,13 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
             ),
             child: Container(
               decoration: BoxDecoration(
-                color: isUser ? theme.colorScheme.primary : Colors.white,
+                color: isUser ? theme.colorScheme.primary : AppTheme.cardBg,
                 borderRadius: BorderRadius.only(
-                  topLeft: const Radius.circular(16),
-                  topRight: const Radius.circular(16),
-                  bottomLeft: Radius.circular(isUser ? 16 : 4),
-                  bottomRight: Radius.circular(isUser ? 4 : 16),
+                  topLeft: const Radius.circular(18),
+                  topRight: const Radius.circular(18),
+                  bottomLeft: Radius.circular(isUser ? 18 : 4),
+                  bottomRight: Radius.circular(isUser ? 4 : 18),
                 ),
-                border: isUser
-                    ? null
-                    : Border.all(
-                        color: theme.colorScheme.outlineVariant,
-                        width: 1,
-                      ),
                 boxShadow: isUser
                     ? [
                         BoxShadow(
@@ -441,19 +444,15 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
                           offset: const Offset(0, 2),
                         ),
                       ]
-                    : [
-                        BoxShadow(
-                          color: Colors.black.withValues(alpha: 0.03),
-                          blurRadius: 4,
-                          offset: const Offset(0, 1),
-                        ),
-                      ],
+                    : AppTheme.softShadow,
               ),
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
               child: Text(
                 message.text,
                 style: theme.textTheme.bodyMedium?.copyWith(
-                  color: isUser ? Colors.white : const Color(0xFF0F172A),
+                  color: isUser
+                      ? theme.colorScheme.onPrimary
+                      : AppTheme.textDark,
                   height: 1.45,
                 ),
               ),
@@ -495,17 +494,14 @@ class _ChatScreenState extends ConsumerState<ChatScreen> {
           const SizedBox(height: 4),
           Container(
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: AppTheme.cardBg,
               borderRadius: const BorderRadius.only(
-                topLeft: Radius.circular(16),
-                topRight: Radius.circular(16),
+                topLeft: Radius.circular(18),
+                topRight: Radius.circular(18),
                 bottomLeft: Radius.circular(4),
-                bottomRight: Radius.circular(16),
+                bottomRight: Radius.circular(18),
               ),
-              border: Border.all(
-                color: theme.colorScheme.outlineVariant,
-                width: 1,
-              ),
+              boxShadow: AppTheme.softShadow,
             ),
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(

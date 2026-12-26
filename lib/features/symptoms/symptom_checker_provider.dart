@@ -486,7 +486,7 @@ const List<StageSymptomItem> kSymptomCatalog = [
     isRedFlag: true,
     icon: Icons.psychology_rounded,
     description: 'Overwhelming despair, severe thoughts of self-harm or harming baby, detachment from reality, or intense insomnia.',
-    comfortTips: 'Ensure a family member stays with mother and baby at all times. Call Tele-MANAS (14416) or doctor immediately.',
+    comfortTips: 'Ensure a family member stays with her and baby at all times. Call Tele-MANAS (14416) or doctor immediately.',
     whenToConsultDoctor:
         'Immediate psychiatric and medical evaluation required.',
     clinicalRationale: 'Postpartum depression or rare postpartum psychosis requiring urgent psychiatric support and safe intervention.',

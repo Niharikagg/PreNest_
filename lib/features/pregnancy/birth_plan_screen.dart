@@ -91,7 +91,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
       'key': 'aadhaar_id',
       'title': 'Aadhaar Card / Government Photo ID',
       'subtitle':
-          'Original & copies for mother and partner for identity verification.',
+          'Original & copies for her and partner for identity verification.',
       'icon': Icons.credit_card_outlined,
     },
     {
@@ -102,7 +102,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
     },
     {
       'key': 'hospital_bag',
-      'title': 'Hospital Bag (Mother & Newborn)',
+      'title': 'Hospital Bag (Her & Newborn)',
       'subtitle': 'Maternity clothes, sanitary pads, newborn swaddles, warm clothes & caps.',
       'icon': Icons.luggage_outlined,
     },
@@ -150,7 +150,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                   // Header Overview Banner
                   Card(
                     elevation: 0,
-                    color: const Color(0xFFFFF5F7),
+                    color: AppTheme.surfaceMuted,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(16),
                       side: const BorderSide(color: Color(0xFF99F6E4)),
@@ -162,7 +162,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                           Container(
                             padding: const EdgeInsets.all(10),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE9EF),
+                              color: AppTheme.primaryTealLight,
                               borderRadius: BorderRadius.circular(12),
                             ),
                             child: const Icon(
@@ -198,7 +198,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                                   child: LinearProgressIndicator(
                                     value: progress,
                                     minHeight: 6,
-                                    backgroundColor: const Color(0xFFFFE9EF),
+                                    backgroundColor: AppTheme.primaryTealLight,
                                     valueColor:
                                         const AlwaysStoppedAnimation<Color>(
                                           AppTheme.primaryTeal,

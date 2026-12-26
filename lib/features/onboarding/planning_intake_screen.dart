@@ -205,7 +205,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFE9EF).withValues(alpha: 0.4),
+                      color: AppTheme.primaryTealLight.withValues(alpha: 0.4),
                       borderRadius: BorderRadius.circular(16),
                       border: Border.all(
                         color: AppTheme.primaryTeal.withValues(alpha: 0.2),
@@ -244,7 +244,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                                 'Help us personalize your pre-pregnancy checklists, nutrition baselines, and doctor questions.',
                                 style: TextStyle(
                                   fontSize: 12.5,
-                                  color: Color(0xFFE83E62),
+                                  color: AppTheme.primaryTeal,
                                   height: 1.35,
                                 ),
                               ),
@@ -306,7 +306,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? const Color(0xFFFFF5F7)
+                                        ? AppTheme.surfaceMuted
                                         : Colors.white,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(
@@ -376,7 +376,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                               Icon(
                                 Icons.medication_rounded,
                                 size: 20,
-                                color: Color(0xFFE83E62),
+                                color: AppTheme.primaryTeal,
                               ),
                               SizedBox(width: 8),
                               Expanded(
@@ -657,7 +657,7 @@ class _PlanningIntakeScreenState extends ConsumerState<PlanningIntakeScreen> {
                                   ),
                                   decoration: BoxDecoration(
                                     color: isSelected
-                                        ? const Color(0xFFFFF1F2)
+                                        ? AppTheme.warmRoseLight
                                         : Colors.white,
                                     borderRadius: BorderRadius.circular(12),
                                     border: Border.all(

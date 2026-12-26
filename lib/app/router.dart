@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../features/advisor/chat_screen.dart';
+import '../features/advisor/advisor_hub_screen.dart';
 import '../features/calendar/shared_calendar_screen.dart';
 import '../features/care/care_screen.dart';
 import '../features/couple/couple_quizzes_screen.dart';
@@ -9,6 +9,7 @@ import '../features/cycle/cycle_tracker_screen.dart';
 import '../features/cycle/pcos_lab_panel_screen.dart';
 import '../features/cycle/pcos_self_check_screen.dart';
 import '../features/guides/guides_screen.dart';
+import '../features/labs/labs_hub_screen.dart';
 import '../features/learn/learn_screen.dart';
 import '../features/onboarding/entry_choice_screen.dart';
 import '../features/onboarding/mode_select_screen.dart';
@@ -24,12 +25,13 @@ import '../features/pregnancy/anc_planner_screen.dart';
 import '../features/pregnancy/birth_plan_screen.dart';
 import '../features/pregnancy/contraction_timer_screen.dart';
 import '../features/pregnancy/kick_counter_screen.dart';
+import '../features/profile/profile_screen.dart';
 import '../features/records/reports_screen.dart';
 import '../features/records/records_screen.dart';
 import '../features/records/test_detail_screen.dart';
 import '../features/records/vitals_log_screen.dart';
 import '../features/reports/capture/scan_screen.dart';
-import '../features/reminders/medicine_reminders_screen.dart';
+import '../features/reminders/notifications_hub_screen.dart';
 import '../features/security/privacy_sync_screen.dart';
 import '../features/summary/doctor_summary_screen.dart';
 import '../features/symptoms/symptom_checker_screen.dart';
@@ -39,7 +41,6 @@ import '../features/together/partner_view_screen.dart';
 import '../features/together/together_screen.dart';
 import '../features/trends/trends_screen.dart';
 import '../features/validity/danger_sign_checker_screen.dart';
-import '../features/vault/media_vault_screen.dart';
 import '../features/vault/vault_screen.dart';
 import '../features/verify/verify_controller.dart';
 import '../features/verify/verify_screen.dart';
@@ -47,9 +48,30 @@ import 'app_shell.dart';
 
 final _rootNavigatorKey = GlobalKey<NavigatorState>(debugLabel: 'root');
 
+bool _onboardingCompletedCache = false;
+
+/// Synchronously hydrated onboarding completion flag read by [appRouter]
+/// before the first frame renders.
+bool get isOnboardingCompletedCached => _onboardingCompletedCache;
+
+/// Updates the router's cached onboarding completion flag.
+void setOnboardingCompletedForRouter(bool value) {
+  _onboardingCompletedCache = value;
+}
+
 final appRouter = GoRouter(
   navigatorKey: _rootNavigatorKey,
   initialLocation: '/splash',
+  redirect: (context, state) {
+    final location = state.matchedLocation;
+    if (location == '/splash' || location == '/') {
+      return _onboardingCompletedCache ? '/timeline' : '/onboarding';
+    }
+    if (location == '/onboarding' && _onboardingCompletedCache) {
+      return '/timeline';
+    }
+    return null;
+  },
   routes: [
     GoRoute(
       path: '/splash',
@@ -64,20 +86,20 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/today',
-              name: 'today',
+              path: '/timeline',
+              name: 'timeline',
               pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: TodayScreen()),
+                  const NoTransitionPage(child: TimelineScreen()),
             ),
           ],
         ),
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/care',
-              name: 'care',
+              path: '/labs',
+              name: 'labs',
               pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: CareScreen()),
+                  const NoTransitionPage(child: LabsHubScreen()),
             ),
           ],
         ),
@@ -94,72 +116,97 @@ final appRouter = GoRouter(
         StatefulShellBranch(
           routes: [
             GoRoute(
-              path: '/learn',
-              name: 'learn',
+              path: '/advisor',
+              name: 'advisor',
               pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: LearnScreen()),
-            ),
-          ],
-        ),
-        StatefulShellBranch(
-          routes: [
-            GoRoute(
-              path: '/vault-home',
-              name: 'vaultHome',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: VaultScreen()),
-            ),
-            GoRoute(
-              path: '/scan',
-              name: 'scan',
-              pageBuilder: (context, state) => NoTransitionPage(
-                child: ScanScreen(returnSelectionToCaller: state.extra == true),
-              ),
-            ),
-            GoRoute(
-              path: '/reports',
-              name: 'reports',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: ReportsScreen()),
-            ),
-            GoRoute(
-              path: '/records',
-              name: 'records',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: RecordsScreen()),
-              routes: [
-                GoRoute(
-                  path: 'detail/:testName',
-                  name: 'testDetail',
-                  parentNavigatorKey: _rootNavigatorKey,
-                  builder: (context, state) {
-                    final rawName = state.pathParameters['testName'] ?? '';
-                    final testName = Uri.decodeComponent(rawName);
-                    return TestDetailScreen(testName: testName);
-                  },
-                ),
-              ],
-            ),
-            GoRoute(
-              path: '/verify',
-              name: 'verify',
-              pageBuilder: (context, state) => NoTransitionPage(
-                child: VerifyScreen(
-                  initialDocument: state.extra is SelectedReportDocument
-                      ? state.extra! as SelectedReportDocument
-                      : null,
-                ),
-              ),
-            ),
-            GoRoute(
-              path: '/trends',
-              name: 'trends',
-              pageBuilder: (context, state) =>
-                  const NoTransitionPage(child: TrendsScreen()),
+                  const NoTransitionPage(child: AdvisorHubScreen()),
             ),
           ],
         ),
       ],
+    ),
+    GoRoute(
+      path: '/profile',
+      name: 'profile',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const ProfileScreen(),
+    ),
+    GoRoute(
+      path: '/today',
+      name: 'today',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const TodayScreen(),
+    ),
+    GoRoute(
+      path: '/care',
+      name: 'care',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const CareScreen(),
+    ),
+    GoRoute(
+      path: '/learn',
+      name: 'learn',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const LearnScreen(),
+    ),
+    GoRoute(
+      path: '/vault-home',
+      name: 'vaultHome',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const VaultScreen(),
+    ),
+    GoRoute(
+      path: '/scan',
+      name: 'scan',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) =>
+          ScanScreen(returnSelectionToCaller: state.extra == true),
+    ),
+    GoRoute(
+      path: '/reports',
+      name: 'reports',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => const ReportsScreen(),
+    ),
+    GoRoute(
+      path: '/records',
+      name: 'records',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(title: const Text('Verified Records')),
+        body: const RecordsScreen(),
+      ),
+      routes: [
+        GoRoute(
+          path: 'detail/:testName',
+          name: 'testDetail',
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (context, state) {
+            final rawName = state.pathParameters['testName'] ?? '';
+            final testName = Uri.decodeComponent(rawName);
+            return TestDetailScreen(testName: testName);
+          },
+        ),
+      ],
+    ),
+    GoRoute(
+      path: '/verify',
+      name: 'verify',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => VerifyScreen(
+        initialDocument: state.extra is SelectedReportDocument
+            ? state.extra! as SelectedReportDocument
+            : null,
+      ),
+    ),
+    GoRoute(
+      path: '/trends',
+      name: 'trends',
+      parentNavigatorKey: _rootNavigatorKey,
+      builder: (context, state) => Scaffold(
+        appBar: AppBar(title: const Text('Safe Trends')),
+        body: const TrendsScreen(),
+      ),
     ),
     GoRoute(
       path: '/partner-view',
@@ -167,13 +214,6 @@ final appRouter = GoRouter(
       parentNavigatorKey: _rootNavigatorKey,
       pageBuilder: (context, state) =>
           const NoTransitionPage(child: PartnerViewScreen()),
-    ),
-    GoRoute(
-      path: '/timeline',
-      name: 'timeline',
-      parentNavigatorKey: _rootNavigatorKey,
-      pageBuilder: (context, state) =>
-          const NoTransitionPage(child: TimelineScreen()),
     ),
     GoRoute(
       path: '/danger-signs',
@@ -200,16 +240,10 @@ final appRouter = GoRouter(
       builder: (context, state) => const VitalsLogScreen(),
     ),
     GoRoute(
-      path: '/advisor',
-      name: 'advisor',
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const ChatScreen(),
-    ),
-    GoRoute(
       path: '/reminders',
       name: 'reminders',
       parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const MedicineRemindersScreen(),
+      builder: (context, state) => const NotificationsHubScreen(),
     ),
     GoRoute(
       path: '/couple-quizzes',
@@ -284,12 +318,6 @@ final appRouter = GoRouter(
       builder: (context, state) => const GuidesScreen(),
     ),
     GoRoute(
-      path: '/vault',
-      name: 'mediaVault',
-      parentNavigatorKey: _rootNavigatorKey,
-      builder: (context, state) => const MediaVaultScreen(),
-    ),
-    GoRoute(
       path: '/privacy-sync',
       name: 'privacySync',
       parentNavigatorKey: _rootNavigatorKey,
@@ -327,6 +355,18 @@ final appRouter = GoRouter(
             args: state.extra is OnboardingMcqArgs
                 ? state.extra! as OnboardingMcqArgs
                 : null,
+            returnToQuery: state.uri.queryParameters['returnTo'],
+          ),
+        ),
+        GoRoute(
+          path: 'questions',
+          name: 'onboardingQuestions',
+          parentNavigatorKey: _rootNavigatorKey,
+          builder: (context, state) => OnboardingMcqScreen(
+            args: state.extra is OnboardingMcqArgs
+                ? state.extra! as OnboardingMcqArgs
+                : null,
+            returnToQuery: state.uri.queryParameters['returnTo'],
           ),
         ),
         GoRoute(

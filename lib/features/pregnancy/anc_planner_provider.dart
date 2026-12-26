@@ -100,9 +100,7 @@ class AncPlannerState {
 class AncPlannerNotifier extends Notifier<AncPlannerState> {
   @override
   AncPlannerState build() {
-    final now = DateTime.now();
-
-    final preSeededVisits = [
+    const visits = [
       AncVisit(
         id: 'anc_visit_1',
         visitNumber: 1,
@@ -110,7 +108,7 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         title: 'Visit 1 — Early Registration & Baseline Screening',
         weekRange: 'Weeks 8–12',
         description: 'Baseline health assessment, official MCP registration, and fetal dating ultrasound.',
-        recommendedChecks: const [
+        recommendedChecks: [
           'Registration & Mother and Child Protection (MCP) card issuance',
           'Hemoglobin (Hb) test for baseline anemia check',
           'Blood Group & Rh typing',
@@ -118,9 +116,9 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
           'Fasting Blood Sugar test',
           'First Dating / Viability Ultrasound Scan',
         ],
-        isCompleted: true,
-        completedDate: now.subtract(const Duration(days: 38)),
-        doctorNotes: 'MCP Card issued. Blood Group O+ve, Hb 11.6 g/dL, TSH 1.9 mIU/L. Dating scan confirmed single active intrauterine fetus. EDD verified.',
+        isCompleted: false,
+        completedDate: null,
+        doctorNotes: '',
       ),
       AncVisit(
         id: 'anc_visit_2',
@@ -129,7 +127,7 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         title: 'Visit 2 — Anomaly Scan & Gestational Diabetes Screening',
         weekRange: 'Weeks 14–26',
         description: 'Mid-pregnancy anatomical survey, glucose tolerance check, and initiation of daily IFA & Calcium.',
-        recommendedChecks: const [
+        recommendedChecks: [
           'Anomaly / TIFFA (Targeted Imaging for Fetal Anomalies) scan (Weeks 18–20)',
           'Oral Glucose Tolerance Test (OGTT 75g) screening',
           'Maternal Blood Pressure (BP) & weight tracking',
@@ -137,7 +135,7 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         ],
         isCompleted: false,
         completedDate: null,
-        doctorNotes: 'Scheduled for TIFFA scan at 19 weeks. Prescribed daily IFA (after lunch) and Calcium (with evening meal). Reminded never to ingest both at the same time.',
+        doctorNotes: '',
       ),
       AncVisit(
         id: 'anc_visit_3',
@@ -146,7 +144,7 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         title: 'Visit 3 — Growth Scan, Preeclampsia Check & Kick Counting',
         weekRange: 'Weeks 28–34',
         description: 'Third-trimester maternal vitals, repeat hemoglobin, fetal growth scan, and daily kick counting habit.',
-        recommendedChecks: const [
+        recommendedChecks: [
           'Repeat Hemoglobin (Hb) to detect late-stage anemia',
           'Blood Pressure & Urine Albumin/Protein test (preeclampsia screening)',
           'Fetal Growth & Doppler Ultrasound scan',
@@ -155,7 +153,7 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         ],
         isCompleted: false,
         completedDate: null,
-        doctorNotes: 'Assess fetal position and amniotic fluid index. Re-confirm daily kick count routine using the PreNest Kick Counter tool.',
+        doctorNotes: '',
       ),
       AncVisit(
         id: 'anc_visit_4',
@@ -164,7 +162,7 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         title: 'Visit 4 — Birth Preparedness & Labor Safety Review',
         weekRange: 'Weeks 36–38',
         description: 'Final clinical review, presentation check, birth preparedness plan, and emergency 108 readiness.',
-        recommendedChecks: const [
+        recommendedChecks: [
           'Final Blood Pressure, Maternal Weight & Fetal Presentation check',
           'Birth Preparedness Plan review: chosen delivery hospital & hospital bag checklist',
           'Confirm emergency 108 ambulance transport & backup private vehicle driver',
@@ -173,15 +171,15 @@ class AncPlannerNotifier extends Notifier<AncPlannerState> {
         ],
         isCompleted: false,
         completedDate: null,
-        doctorNotes: 'Review labor signs and 5-1-1 contraction rule. Ensure hospital bag, Aadhaar/ID, and MCP card are packed.',
+        doctorNotes: '',
       ),
     ];
 
-    return AncPlannerState(
-      visits: preSeededVisits,
-      ifaTakenToday: true,
+    return const AncPlannerState(
+      visits: visits,
+      ifaTakenToday: false,
       calciumTakenToday: false,
-      ifaLoggedAt: now.subtract(const Duration(hours: 3)),
+      ifaLoggedAt: null,
       calciumLoggedAt: null,
     );
   }

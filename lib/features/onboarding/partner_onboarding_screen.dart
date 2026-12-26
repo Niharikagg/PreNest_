@@ -1,12 +1,18 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
+import '../../app/router.dart';
 import '../../app/theme.dart';
+import '../../core/config/supabase_config.dart';
 import '../profile/profile_provider.dart';
 import '../sync/couple_sync_repository.dart';
+import '../sync/supabase_couple_sync_repository.dart';
 import 'entry_state.dart';
+import 'onboarding_persistence.dart';
 
 /// Partner Login & Profile Link screen:
 /// 1. Ask for his Name (text field)
@@ -72,13 +78,36 @@ class _PartnerOnboardingScreenState
     // 3. Link pairing status & bind Mother's active stage/mode in entryProvider.
     ref.read(entryProvider.notifier).pairWithCode(rawCode);
 
+    // 4. Persist Father's role, name & onboarding completion locally.
+    unawaited(
+      ref.read(onboardingPersistenceProvider).setUserRole(UserRole.father.name),
+    );
+    unawaited(ref.read(onboardingPersistenceProvider).setDisplayName(name));
+    unawaited(
+      ref.read(onboardingPersistenceProvider).setOnboardingCompleted(true),
+    );
+    setOnboardingCompletedForRouter(true);
+
+    if (SupabaseConfig.isConfigured) {
+      final repo = ref.read(coupleSyncRepositoryProvider);
+      if (repo is SupabaseCoupleSyncRepository) {
+        unawaited(
+          repo.upsertProfile(
+            role: UserRole.father.name,
+            displayName: name,
+            preferredLang: 'en',
+          ),
+        );
+      }
+    }
+
     final matchedLocal = syncSnapshot != null && syncSnapshot.inviteActive;
     ScaffoldMessenger.of(context).showSnackBar(
       SnackBar(
         content: Text(
           matchedLocal
-              ? 'Connected as Father ($name). Synced to Mother\'s active stage.'
-              : 'Entered as Father ($name). No local Mother profile matched $rawCode yet — temporary unpaired state until cloud sync is connected.',
+              ? 'Connected as Him ($name). Synced to Her active stage.'
+              : 'Entered as Him ($name). No local Her profile matched $rawCode yet — temporary unpaired state until cloud sync is connected.',
         ),
         backgroundColor: matchedLocal
             ? const Color(0xFF15803D)
@@ -87,8 +116,8 @@ class _PartnerOnboardingScreenState
       ),
     );
 
-    // 4. Skip stage selection completely and route straight to Today.
-    context.go('/today');
+    // 5. Skip stage selection completely and route straight to Home (/timeline).
+    context.go('/timeline');
   }
 
   @override
@@ -119,7 +148,7 @@ class _PartnerOnboardingScreenState
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [_backgroundColor, Color(0xFFFFEBF0)],
+            colors: [_backgroundColor, AppTheme.warmRoseLight],
           ),
         ),
         child: Stack(
@@ -154,8 +183,8 @@ class _PartnerOnboardingScreenState
                     shape: BoxShape.circle,
                     gradient: RadialGradient(
                       colors: [
-                        const Color(0xFFF0A5B5).withValues(alpha: 0.15),
-                        const Color(0xFFF0A5B5).withValues(alpha: 0),
+                        AppTheme.warmRose.withValues(alpha: 0.15),
+                        AppTheme.warmRose.withValues(alpha: 0),
                       ],
                     ),
                   ),
@@ -341,7 +370,7 @@ class _PartnerOnboardingScreenState
                                     Expanded(
                                       child: Text(
                                         'Your stage is automatically synced from '
-                                        'the Mother\'s profile. We won\'t share '
+                                        'Her profile. We won\'t share '
                                         'your private answers with your partner.',
                                         style: TextStyle(
                                           fontSize: 12,

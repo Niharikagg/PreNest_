@@ -158,7 +158,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                     Container(
                       padding: const EdgeInsets.all(8),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF0F4),
+                        color: AppTheme.warmRoseLight,
                         borderRadius: BorderRadius.circular(10),
                       ),
                       child: const Icon(
@@ -254,9 +254,9 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1F2),
+                    color: AppTheme.warmRoseLight,
                     borderRadius: BorderRadius.circular(14),
-                    border: Border.all(color: const Color(0xFFFECDD3)),
+                    border: Border.all(color: AppTheme.borderLight),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -284,7 +284,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFF0F4),
+                              color: AppTheme.warmRoseLight,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -367,7 +367,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                 Container(
                   padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF5F7),
+                    color: AppTheme.surfaceMuted,
                     borderRadius: BorderRadius.circular(14),
                     border: Border.all(color: const Color(0xFF99F6E4)),
                   ),
@@ -397,7 +397,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: const Color(0xFFFFE9EF),
+                              color: AppTheme.primaryTealLight,
                               borderRadius: BorderRadius.circular(8),
                             ),
                             child: Text(
@@ -576,7 +576,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
       case 'Acne':
         return const Color(0xFFD97706);
       case 'Mood shifts':
-        return const Color(0xFFE83E62);
+        return AppTheme.primaryTeal;
       case 'Pelvic discomfort':
         return const Color(0xFFBE123C);
       case 'Hair thinning':
@@ -589,7 +589,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
   Color _getSymptomContainer(String symptom) {
     switch (symptom) {
       case 'Cramps':
-        return const Color(0xFFFFF0F4);
+        return AppTheme.warmRoseLight;
       case 'Bloating':
         return const Color(0xFFE0F2FE);
       case 'Fatigue':
@@ -597,13 +597,13 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
       case 'Acne':
         return const Color(0xFFFEF3C7);
       case 'Mood shifts':
-        return const Color(0xFFFFE9EF);
+        return AppTheme.primaryTealLight;
       case 'Pelvic discomfort':
-        return const Color(0xFFFFF1F2);
+        return AppTheme.warmRoseLight;
       case 'Hair thinning':
         return const Color(0xFFECFDF5);
       default:
-        return const Color(0xFFFFF0F4);
+        return AppTheme.warmRoseLight;
     }
   }
 
@@ -677,9 +677,9 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: const Color(0xFFFDF2F4).withValues(alpha: 0.5),
+        color: AppTheme.surfaceMuted.withValues(alpha: 0.5),
         borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: const Color(0xFFFECDD3)),
+        border: Border.all(color: AppTheme.borderLight),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -708,7 +708,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF0F4),
+                  color: AppTheme.warmRoseLight,
                   borderRadius: BorderRadius.circular(8),
                 ),
                 child: Text(
@@ -750,13 +750,13 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                       color: isToday
                           ? AppTheme.warmRose
                           : (isPast
-                                ? const Color(0xFFFFF0F4)
+                                ? AppTheme.warmRoseLight
                                 : const Color(0xFFF1F5F9)),
                       border: Border.all(
                         color: isToday
                             ? AppTheme.warmRoseDark
                             : (isPast
-                                  ? const Color(0xFFFDA4AF)
+                                  ? AppTheme.warmRose
                                   : AppTheme.borderLight),
                         width: isToday ? 2 : 1,
                       ),
@@ -870,13 +870,13 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                 Card(
                   elevation: 0,
                   color: state.irregularCycleMode
-                      ? const Color(0xFFFFF1F2)
-                      : const Color(0xFFFFF5F7),
+                      ? AppTheme.warmRoseLight
+                      : AppTheme.surfaceMuted,
                   shape: RoundedRectangleBorder(
                     borderRadius: BorderRadius.circular(18),
                     side: BorderSide(
                       color: state.irregularCycleMode
-                          ? const Color(0xFFFECDD3)
+                          ? AppTheme.borderLight
                           : const Color(0xFF99F6E4),
                       width: 1.2,
                     ),
@@ -892,8 +892,8 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
                                 color: state.irregularCycleMode
-                                    ? const Color(0xFFFFF0F4)
-                                    : const Color(0xFFFFE9EF),
+                                    ? AppTheme.warmRoseLight
+                                    : AppTheme.primaryTealLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: Icon(
@@ -931,7 +931,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                     style: TextStyle(
                                       fontSize: 12,
                                       color: state.irregularCycleMode
-                                          ? const Color(0xFF9F1239)
+                                          ? AppTheme.warmRoseDark
                                           : AppTheme.textMuted,
                                     ),
                                   ),
@@ -997,7 +997,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             color: Colors.white,
                             borderRadius: BorderRadius.circular(18),
                             border: Border.all(
-                              color: const Color(0xFFFECDD3),
+                              color: AppTheme.borderLight,
                               width: 1.2,
                             ),
                             boxShadow: [
@@ -1020,7 +1020,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFF0F4),
+                                      color: AppTheme.warmRoseLight,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Icon(
@@ -1035,7 +1035,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFF0F4),
+                                      color: AppTheme.warmRoseLight,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -1105,7 +1105,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                   Container(
                                     padding: const EdgeInsets.all(8),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFE9EF),
+                                      color: AppTheme.primaryTealLight,
                                       borderRadius: BorderRadius.circular(10),
                                     ),
                                     child: const Icon(
@@ -1120,7 +1120,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                                       vertical: 2,
                                     ),
                                     decoration: BoxDecoration(
-                                      color: const Color(0xFFFFE9EF),
+                                      color: AppTheme.primaryTealLight,
                                       borderRadius: BorderRadius.circular(8),
                                     ),
                                     child: Text(
@@ -1186,7 +1186,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                               style: OutlinedButton.styleFrom(
                                 foregroundColor: AppTheme.warmRose,
                                 side: const BorderSide(
-                                  color: Color(0xFFFECDD3),
+                                  color: AppTheme.borderLight,
                                 ),
                                 padding: const EdgeInsets.symmetric(
                                   horizontal: 10,
@@ -1321,7 +1321,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             return ChoiceChip(
                               label: Text(flow),
                               selected: isSelected,
-                              selectedColor: const Color(0xFFFFF0F4),
+                              selectedColor: AppTheme.warmRoseLight,
                               backgroundColor: AppTheme.scaffoldBg,
                               labelStyle: TextStyle(
                                 fontSize: 12,
@@ -1501,7 +1501,7 @@ class _CycleTrackerScreenState extends ConsumerState<CycleTrackerScreen> {
                             Container(
                               padding: const EdgeInsets.all(8),
                               decoration: BoxDecoration(
-                                color: const Color(0xFFFFE9EF),
+                                color: AppTheme.primaryTealLight,
                                 borderRadius: BorderRadius.circular(10),
                               ),
                               child: const Icon(

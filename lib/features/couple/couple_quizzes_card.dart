@@ -1,7 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 
-import '../../app/theme.dart';
 import '../../core/l10n/app_l10n.dart';
 import 'couple_hints_provider.dart';
 
@@ -13,6 +12,8 @@ class CoupleQuizzesCard extends StatelessWidget {
     required this.activePartnerId,
     required this.pendingCount,
     required this.activeHint,
+    this.isCompletedToday = false,
+    this.sentHintsCount = 0,
   });
 
   final AppLanguage language;
@@ -20,19 +21,29 @@ class CoupleQuizzesCard extends StatelessWidget {
   final String activePartnerId;
   final int pendingCount;
   final SmartPartnerHint? activeHint;
+  final bool isCompletedToday;
+  final int sentHintsCount;
 
   @override
   Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
     final activeHint = this.activeHint;
+    final statusLabel = isCompletedToday
+        ? 'Completed today — Retake anytime'
+        : "Today's quiz ready";
     final subtitle = pendingCount > 0
-        ? 'Take a 1-min check-in • $pendingCount reminders pending'
+        ? '$statusLabel • $pendingCount reminders pending'
+        : isCompletedToday
+        ? 'Retake anytime to send $partnerName a fresh gentle hint.'
         : 'Take a 1-min check-in to send $partnerName an effortless care hint.';
+
     return Card(
       elevation: 0,
-      color: Colors.white,
+      color: colorScheme.surface,
       shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.circular(16),
-        side: const BorderSide(color: AppTheme.borderLight),
+        side: BorderSide(color: colorScheme.outlineVariant),
       ),
       child: InkWell(
         onTap: () => context.push('/couple-quizzes'),
@@ -48,12 +59,12 @@ class CoupleQuizzesCard extends StatelessWidget {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFF0F4),
+                      color: colorScheme.primaryContainer,
                       borderRadius: BorderRadius.circular(12),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.volunteer_activism_rounded,
-                      color: Color(0xFFE11D48),
+                      color: colorScheme.onPrimaryContainer,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -61,22 +72,50 @@ class CoupleQuizzesCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          AppStrings.t('Couple Quizzes', language),
-                          style: const TextStyle(
-                            fontSize: 14.5,
-                            fontWeight: FontWeight.bold,
-                            color: AppTheme.textDark,
-                          ),
+                        Row(
+                          children: [
+                            Flexible(
+                              child: Text(
+                                AppStrings.t('Couple Quizzes', language),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: theme.textTheme.titleSmall?.copyWith(
+                                  color: colorScheme.onSurface,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                            const SizedBox(width: 6),
+                            Container(
+                              padding: const EdgeInsets.symmetric(
+                                horizontal: 7,
+                                vertical: 2,
+                              ),
+                              decoration: BoxDecoration(
+                                color: isCompletedToday
+                                    ? colorScheme.secondaryContainer
+                                    : colorScheme.primaryContainer,
+                                borderRadius: BorderRadius.circular(8),
+                              ),
+                              child: Text(
+                                isCompletedToday ? 'Done • Retake' : 'Daily',
+                                style: theme.textTheme.labelSmall?.copyWith(
+                                  color: isCompletedToday
+                                      ? colorScheme.onSecondaryContainer
+                                      : colorScheme.onPrimaryContainer,
+                                  fontWeight: FontWeight.w700,
+                                ),
+                              ),
+                            ),
+                          ],
                         ),
                         const SizedBox(height: 2),
                         Text(
                           subtitle,
                           maxLines: 2,
                           overflow: TextOverflow.ellipsis,
-                          style: const TextStyle(
-                            fontSize: 12,
-                            color: AppTheme.textMuted,
+                          style: theme.textTheme.bodySmall?.copyWith(
+                            color: colorScheme.onSurfaceVariant,
                           ),
                         ),
                       ],
@@ -89,24 +128,65 @@ class CoupleQuizzesCard extends StatelessWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: const Color(0xFFFFF0F4),
+                        color: colorScheme.primaryContainer,
                         borderRadius: BorderRadius.circular(12),
                       ),
                       child: Text(
                         '$pendingCount Pending',
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFFE11D48),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ),
                   const SizedBox(width: 4),
-                  const Icon(
+                  Icon(
                     Icons.arrow_forward_ios_rounded,
                     size: 14,
-                    color: Color(0xFFE11D48),
+                    color: colorScheme.primary,
                   ),
+                ],
+              ),
+              const SizedBox(height: 8),
+              Wrap(
+                spacing: 8,
+                runSpacing: 6,
+                children: [
+                  Container(
+                    padding: const EdgeInsets.symmetric(
+                      horizontal: 8,
+                      vertical: 3,
+                    ),
+                    decoration: BoxDecoration(
+                      color: colorScheme.surfaceContainerHighest,
+                      borderRadius: BorderRadius.circular(10),
+                    ),
+                    child: Text(
+                      'Daily Check-In Quiz • $statusLabel',
+                      style: theme.textTheme.labelSmall?.copyWith(
+                        color: colorScheme.onSurfaceVariant,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                  if (sentHintsCount > 0)
+                    Container(
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 8,
+                        vertical: 3,
+                      ),
+                      decoration: BoxDecoration(
+                        color: colorScheme.primaryContainer,
+                        borderRadius: BorderRadius.circular(10),
+                      ),
+                      child: Text(
+                        '$sentHintsCount ${sentHintsCount == 1 ? 'hint' : 'hints'} sent',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
+                          fontWeight: FontWeight.w700,
+                        ),
+                      ),
+                    ),
                 ],
               ),
               if (activeHint != null) ...[
@@ -118,9 +198,9 @@ class CoupleQuizzesCard extends StatelessWidget {
                     vertical: 8,
                   ),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1F2),
+                    color: colorScheme.primaryContainer,
                     borderRadius: BorderRadius.circular(10),
-                    border: Border.all(color: const Color(0xFFFDA4AF)),
+                    border: Border.all(color: colorScheme.outline),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
@@ -131,10 +211,9 @@ class CoupleQuizzesCard extends StatelessWidget {
                             : 'Gentle Hint from ${activeHint.fromPartnerName.trim().isEmpty ? 'Partner' : activeHint.fromPartnerName.trim()}:',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11,
-                          fontWeight: FontWeight.bold,
-                          color: Color(0xFF881337),
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          fontWeight: FontWeight.w700,
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                       const SizedBox(height: 3),
@@ -142,9 +221,8 @@ class CoupleQuizzesCard extends StatelessWidget {
                         activeHint.hintText,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          fontSize: 11.5,
-                          color: Color(0xFF881337),
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: colorScheme.onPrimaryContainer,
                         ),
                       ),
                     ],
